@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaeroFM — Панель управления</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Layout and typography */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif;
+      background-color: #ECEFF1;
+      color: #212121;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* APP BAR */
+    .app-bar {
+      background-color: #1976D2;
+      color: #FFFFFF;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.24);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .app-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+    .app-subtitle {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-left: 8px;
+      border-left: 1px solid rgba(255,255,255,0.3);
+      padding-left: 10px;
+    }
+    .app-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-live {
+      background-color: #2E7D32;
+      color: #FFFFFF;
+    }
+    .badge-info {
+      background-color: rgba(255,255,255,0.18);
+      color: #FFFFFF;
+    }
+
+    /* TABS */
+    .tabs-bar {
+      background-color: #1565C0;
+      display: flex;
+      padding: 0 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.7);
+      font-family: 'Roboto', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 16px 18px;
+      cursor: pointer;
+      position: relative;
+      outline: none;
+      white-space: nowrap;
+      transition: color 0.2s, background-color 0.2s;
+    }
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background-color: rgba(255,255,255,0.08);
+    }
+    .tab-btn.active {
+      color: #FFFFFF;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: #FFC107;
+    }
+
+    /* CONTAINER */
+    .main-container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* MATERIAL CARDS */
+    .md-card {
+      background-color: #FFFFFF;
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+      margin-bottom: 20px;
+      padding: 24px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #EEEEEE;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #212121;
+    }
+    .card-subtitle {
+      font-size: 13px;
+      color: #757575;
+      margin-top: 2px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0 16px;
+      height: 36px;
+      border-radius: 2px;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: box-shadow 0.2s, background-color 0.2s;
+    }
+    .btn-raised {
+      background-color: #1976D2;
+      color: #FFFFFF;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.2);
+    }
+    .btn-raised:hover {
+      background-color: #1565C0;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    }
+    .btn-amber {
+      background-color: #FFA000;
+      color: #212121;
+      font-weight: 500;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.2);
+    }
+    .btn-amber:hover {
+      background-color: #FF8F00;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    }
+    .btn-success {
+      background-color: #388E3C;
+      color: #FFFFFF;
+    }
+    .btn-success:hover {
+      background-color: #2E7D32;
+    }
+    .btn-danger {
+      background-color: #D32F2F;
+      color: #FFFFFF;
+    }
+    .btn-danger:hover {
+      background-color: #C62828;
+    }
+    .btn-flat {
+      background: transparent;
+      color: #1976D2;
+    }
+    .btn-flat:hover {
+      background-color: rgba(25, 118, 210, 0.08);
+    }
+    .btn-flat-light {
+      background: transparent;
+      color: #FFFFFF;
+    }
+    .btn-flat-light:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #1976D2;
+      border: 1px solid rgba(25, 118, 210, 0.45);
+    }
+    .btn-outline:hover {
+      background-color: rgba(25, 118, 210, 0.08);
+      border-color: #1976D2;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+    }
+    .btn-outline-danger {
+      background: transparent;
+      color: #D32F2F;
+      border: 1px solid rgba(211, 47, 47, 0.45);
+    }
+    .btn-outline-danger:hover {
+      background-color: rgba(211, 47, 47, 0.08);
+      border-color: #D32F2F;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+    }
+    .btn-sm {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    /* NOW PLAYING CARD */
+    .np-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .np-cover {
+      width: 160px;
+      height: 160px;
+      border-radius: 2px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      object-fit: cover;
+      background-color: #000000;
+      flex-shrink: 0;
+    }
+    .np-details {
+      flex: 1;
+      min-width: 260px;
+    }
+    .np-title {
+      font-size: 20px;
+      font-weight: 500;
+      color: #212121;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .np-artist {
+      font-size: 15px;
+      color: #1976D2;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .np-album {
+      font-size: 13px;
+      color: #757575;
+      margin-bottom: 14px;
+    }
+    .progress-box {
+      margin: 14px 0 10px 0;
+    }
+    .progress-track {
+      height: 6px;
+      background-color: #E0E0E0;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: #1976D2;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #757575;
+      margin-top: 6px;
+    }
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* TABLES */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .md-table th {
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 500;
+      color: #757575;
+      border-bottom: 2px solid #E0E0E0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .md-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #EEEEEE;
+      color: #212121;
+      vertical-align: middle;
+    }
+    .md-table tr:hover td {
+      background-color: #FAFAFA;
+    }
+    .table-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      object-fit: cover;
+      vertical-align: middle;
+      background-color: #000000;
+    }
+
+    /* SEARCH INPUT */
+    .search-box {
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      border: 1px solid #CFD8DC;
+      border-radius: 2px;
+      background-color: #FAFAFA;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: #1976D2;
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 1px #1976D2;
+    }
+
+    /* SNACKBAR / TOAST */
+    .snackbar {
+      visibility: hidden;
+      min-width: 280px;
+      background-color: #323232;
+      color: #FFFFFF;
+      text-align: left;
+      border-radius: 2px;
+      padding: 14px 20px;
+      position: fixed;
+      z-index: 1000;
+      right: 24px;
+      bottom: 24px;
+      font-size: 14px;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .snackbar.show {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* UPLOAD ROW */
+    .upload-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .file-input {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+    }
+
+    /* PAGINATION BAR */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 4px 6px 4px;
+      font-size: 13px;
+      color: #616161;
+      border-top: 1px solid #EEEEEE;
+      margin-top: 12px;
+    }
+    .pagination-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pagination-select {
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #CFD8DC;
+      border-radius: 2px;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      color: #37474F;
+      outline: none;
+      cursor: pointer;
+    }
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #E0E0E0;
+      background: #FFFFFF;
+      color: #424242;
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #EEEEEE;
+      border-color: #BDBDBD;
+      color: #212121;
+    }
+    .page-btn.active {
+      background: #1976D2;
+      border-color: #1976D2;
+      color: #FFFFFF;
+      font-weight: bold;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: #EEEEEE;
+    }
+    .page-ellipsis {
+      padding: 0 4px;
+      color: #9E9E9E;
+      font-weight: bold;
+    }
+
+    /* QUEUE DRAG & DROP AND MOVE BUTTONS */
+    .queue-row {
+      transition: background-color 0.15s ease;
+    }
+    .queue-row.dragging {
+      opacity: 0.45;
+      background-color: #E3F2FD !important;
+    }
+    .queue-row.drag-over-top td {
+      border-top: 2px solid #1976D2 !important;
+    }
+    .queue-row.drag-over-bottom td {
+      border-bottom: 2px solid #1976D2 !important;
+    }
+    .drag-handle {
+      cursor: grab;
+      color: #9E9E9E;
+      font-size: 16px;
+      padding: 0 4px;
+      user-select: none;
+      display: inline-block;
+      vertical-align: middle;
+      transition: color 0.15s ease;
+    }
+    .drag-handle:hover {
+      color: #1976D2;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .move-btn-group {
+      display: inline-flex;
+      flex-direction: row;
+      gap: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .move-btn {
+      width: auto;
+      height: 18px;
+      line-height: 16px;
+      padding: 0 5px;
+      font-size: 10px;
+      border: 1px solid #CFD8DC;
+      background: #FAFAFA;
+      color: #546E7A;
+      font-size: 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .move-btn:hover:not(:disabled) {
+      background: #1976D2;
+      border-color: #1976D2;
+      color: #FFFFFF;
+    }
+    .move-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- APP BAR -->
+  <header class="app-bar">
+    <div class="app-title-box">
+      <span class="app-title">FaeroFM</span>
+      <span class="app-subtitle">Студия управления эфиром</span>
+    </div>
+    <div class="app-bar-actions">
+      <div class="badge badge-live">В ЭФИРЕ</div>
+      <div class="badge badge-info" id="top-listeners">Слушателей: 0</div>
+      <div class="badge badge-info">192 kbps MP3</div>
+      <button class="btn btn-flat-light btn-sm" onclick="refreshAllData();">Обновить</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('nowplaying')">Эфир</button>
+    <button class="tab-btn" onclick="switchTab('queue')">Очередь</button>
+    <button class="tab-btn" onclick="switchTab('history')">История</button>
+    <button class="tab-btn" onclick="switchTab('library')">Фонотека</button>
+    <button class="tab-btn" onclick="switchTab('jingles')">Джинглы</button>
+    <button class="tab-btn" onclick="switchTab('ipstats')">Статистика</button>
+    <button class="tab-btn" onclick="switchTab('sound')">Звук и DSP</button>
+    <button class="tab-btn" onclick="switchTab('logs')">Журналы</button>
+    <button class="tab-btn" onclick="switchTab('services')">Службы</button>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+
+    <!-- TAB 1: NOW PLAYING -->
+    <section id="tab-nowplaying" class="tab-panel active">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Сейчас играет в эфире</h2>
+            <div class="card-subtitle">Текущий трек и оперативное управление станцией</div>
+          </div>
+          <a href="https://fm.faero.top" target="_blank" class="btn btn-flat btn-sm">Сайт станции</a>
+        </div>
+
+        <div class="np-layout">
+          <img id="np-cover-img" class="np-cover" src="/files/Cover.png" alt="Обложка" style="object-fit: contain; background: #000;" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }">
+          <div class="np-details">
+            <h1 id="np-title-txt" class="np-title">Загрузка эфира...</h1>
+            <h3 id="np-artist-txt" class="np-artist">FaeroFM</h3>
+            <div id="np-album-txt" class="np-album"></div>
+
+            <div class="progress-box">
+              <div class="progress-track">
+                <div id="np-progress-fill" class="progress-fill"></div>
+              </div>
+              <div class="progress-times">
+                <span id="np-elapsed-txt">00:00</span>
+                <span id="np-duration-txt">00:00</span>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <button class="btn btn-amber" onclick="triggerJingle();">
+                Сыграть джингл сейчас
+              </button>
+              <button class="btn btn-raised" onclick="skipTrack();">
+                Пропустить трек
+              </button>
+              <button class="btn btn-outline-danger" onclick="restartEngine();">
+                Перезапустить вещание
+              </button>
+              <button class="btn btn-outline" onclick="rescanLibrary();">
+                Пересканировать медиатеку
+              </button>
+            </div>
+
+            <div id="np-next-box" style="margin-top: 16px; padding: 12px 16px; background: #ECEFF1; border-radius: 4px; font-size: 13.5px; color: #37474F; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #1976D2;">
+              <div><strong>Далее в эфире:</strong> <span id="np-next-txt" style="color: #1565C0; font-weight: 500;">Загрузка очереди...</span></div>
+              <button class="btn btn-flat btn-sm" onclick="switchTab('queue');" style="color: #1976D2; font-weight: 500;">Вся очередь</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUEUE -->
+    <section id="tab-queue" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Очередь вещания</h2>
+            <div class="card-subtitle" id="queue-subtitle">Заказы слушателей и запланированные композиции. Передвигайте стрелочками или перетаскивайте мышкой.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-flat btn-sm" onclick="loadQueue();">Обновить</button>
+            <button class="btn btn-danger btn-sm" onclick="clearQueue();">Очистить очередь</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th style="width: 75px; text-align: center;">Порядок</th>
+                <th style="width: 50px;">Обложка</th>
+                <th>Трек</th>
+                <th>Исполнитель</th>
+                <th>Источник</th>
+                <th style="text-align: right; width: 220px;">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="queue-table-body">
+              <tr><td colspan="6" style="text-align: center; color: #757575;">Загрузка очереди...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: JINGLES -->
+    <section id="tab-jingles" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Загрузка нового джингла</h2>
+            <div class="card-subtitle">Файлы сохраняются в папку джинглов станции</div>
+          </div>
+        </div>
+        <form id="jingle-upload-form" class="upload-row" onsubmit="uploadJingle(event);">
+          <input type="file" id="jingle-file-input" class="file-input" accept=".mp3,.flac,.ogg,.wav" required>
+          <button type="submit" class="btn btn-raised">Загрузить джингл</button>
+        </form>
+      </div>
+
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Джинглы радиостанции</h2>
+            <div class="card-subtitle">Воспроизводятся автоматически каждые 4 трека с легким переходом</div>
+          </div>
+          <button class="btn btn-flat btn-sm" onclick="loadJingles();">Обновить</button>
+        </div>
+
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th>Имя файла</th>
+                <th>Размер</th>
+                <th style="text-align: right; width: 330px;">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="jingles-table-body">
+              <tr><td colspan="3" style="text-align: center; color: #757575;">Загрузка джинглов...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY -->
+    <section id="tab-library" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Фонотека станции</h2>
+            <div class="card-subtitle" id="library-count-subtitle">Всего треков: загрузка...</div>
+          </div>
+          <div style="white-space: nowrap;">
+            <input type="file" id="library-upload-input" accept=".mp3,.flac,.m4a,.ogg,.wav,audio/*" multiple style="display: none;" onchange="uploadTrackFiles(this);">
+            <button class="btn btn-raised btn-sm" onclick="uploadTrackClick();">Загрузить трек</button>
+            <button class="btn btn-flat btn-sm" onclick="rescanLibrary();">Пересканировать папку</button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="library-search-input" class="search-input" placeholder="Поиск по названию или исполнителю..." oninput="filterLibrary();">
+        </div>
+
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">Обложка</th>
+                <th>Название</th>
+                <th>Исполнитель</th>
+                <th>Альбом</th>
+                <th style="width: 80px;">Время</th>
+                <th style="text-align: right; width: 260px;">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="library-table-body">
+              <tr><td colspan="6" style="text-align: center; color: #757575;">Загрузка медиатеки...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="library-pagination" class="pagination-bar" style="display: none;">
+          <div class="pagination-info">
+            <span>Показывать по:</span>
+            <select id="library-per-page" class="pagination-select" onchange="changeLibraryPageSize(this.value);">
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <span id="library-page-info">Загрузка...</span>
+          </div>
+          <div id="library-page-controls" class="pagination-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">История эфира</h2>
+            <div class="card-subtitle">Недавно отзвучавшие композиции станции</div>
+          </div>
+          <button class="btn btn-flat btn-sm" onclick="loadHistory();">Обновить</button>
+        </div>
+
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">Обложка</th>
+                <th>Трек</th>
+                <th>Исполнитель</th>
+                <th>Время в эфире</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <tr><td colspan="4" style="text-align: center; color: #757575;">Загрузка истории...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: IP-СТАТИСТИКА -->
+    <section id="tab-ipstats" class="tab-panel">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px;">
+        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #2e7d32;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Сейчас в эфире</div>
+          <div id="stat-card-online" style="font-size: 28px; font-weight: 700; color: #2e7d32; margin-top: 4px;">0</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">активных слушателей</div>
+        </div>
+        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #005a9e;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Уникальных слушателей</div>
+          <div id="stat-card-unique" style="font-size: 28px; font-weight: 700; color: #005a9e; margin-top: 4px;">0</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">всего в базе потока</div>
+        </div>
+        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f57c00;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Передано трафика</div>
+          <div id="stat-card-traffic" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">0 МБ</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">объем аудиоданных</div>
+        </div>
+        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #7b1fa2;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Суммарное время</div>
+          <div id="stat-card-hours" style="font-size: 28px; font-weight: 700; color: #7b1fa2; margin-top: 4px;">0ч 0м</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">общее время эфира</div>
+        </div>
+      </div>
+
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">IP-статистика слушателей</h2>
+            <div class="card-subtitle">История подключений к потоку по IP-адресам, сетям и плеерам</div>
+          </div>
+          <button class="btn btn-flat btn-sm" onclick="loadIpStats();">Обновить</button>
+        </div>
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th>IP-адрес</th>
+                <th>Локация</th>
+                <th>Плеер / Устройство</th>
+                <th style="text-align: center;">Сессий</th>
+                <th style="text-align: center;">Трафик</th>
+                <th style="text-align: center;">Время</th>
+                <th>Последнее подключение</th>
+                <th style="text-align: center;">Статус</th>
+                <th style="text-align: center;">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="ipstats-table-body">
+              <tr><td colspan="9" style="text-align: center; color: #757575;">Загрузка...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SOUND & DSP -->
+    <section id="tab-sound" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Параметры сведения и звуковой процессор</h2>
+            <div class="card-subtitle">Настройка кроссфейда, затухания, компрессора и лимитера эфира</div>
+          </div>
+          <button class="btn btn-raised btn-sm" onclick="saveSoundConfig();">Сохранить и применить DSP</button>
+        </div>
+        <div style="padding: 24px; max-width: 680px;">
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Длительность сведения (Crossfade Overlap): <strong id="lbl-crossfade">3.5</strong> сек</label>
+            <input type="range" id="cfg-crossfade" min="1.0" max="8.0" step="0.5" value="3.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-crossfade').innerText = this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Плавное нарастание (Fade-in): <strong id="lbl-fadein">2.5</strong> сек</label>
+            <input type="range" id="cfg-fadein" min="0.5" max="6.0" step="0.5" value="2.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-fadein').innerText = this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Плавное затухание (Fade-out): <strong id="lbl-fadeout">3.0</strong> сек</label>
+            <input type="range" id="cfg-fadeout" min="0.5" max="6.0" step="0.5" value="3.0" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-fadeout').innerText = this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Порог обрезки тишины (Silence Threshold): <strong id="lbl-silence">-45</strong> dB</label>
+            <input type="range" id="cfg-silence" min="-60" max="-25" step="1" value="-45" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-silence').innerText = this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Порог компрессора (Compressor Threshold): <strong id="lbl-comp-thresh">-13</strong> dB</label>
+            <input type="range" id="cfg-comp-thresh" min="-30" max="-5" step="1" value="-13" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-comp-thresh').innerText = this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Усиление компрессора (Compressor Gain): <strong id="lbl-comp-gain">+1.5</strong> dB</label>
+            <input type="range" id="cfg-comp-gain" min="0" max="6" step="0.5" value="1.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-comp-gain').innerText = '+' + this.value;">
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:500; margin-bottom: 6px;">Пиковый лимитер (Limiter Ceiling): <strong id="lbl-limiter">-1.0</strong> dB</label>
+            <input type="range" id="cfg-limiter" min="-3.0" max="0.0" step="0.5" value="-1.0" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-limiter').innerText = this.value;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: LOGS -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Журналы вещания (Live Logs)</h2>
+            <div class="card-subtitle">Оперативные системные логи компонентов вещания</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-raised btn-sm" id="btn-log-liquidsoap" onclick="loadLogs('liquidsoap');">Liquidsoap</button>
+            <button class="btn btn-flat btn-sm" id="btn-log-icecast" onclick="loadLogs('icecast');">Icecast2</button>
+            <button class="btn btn-flat btn-sm" id="btn-log-panel" onclick="loadLogs('panel');">Панель</button>
+          </div>
+        </div>
+        <div style="padding: 16px;">
+          <pre id="log-viewer" style="background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:4px; font-family:monospace; font-size:12px; height:450px; overflow-y:auto; white-space:pre-wrap; word-break:break-all;">Загрузка журнала...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: SERVICES -->
+    <section id="tab-services" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Управление службами эфирного комплекса</h2>
+            <div class="card-subtitle">Мониторинг фоновых сервисов и перезапуск в один клик</div>
+          </div>
+          <button class="btn btn-flat btn-sm" onclick="loadServices();">Обновить статусы</button>
+        </div>
+        <div class="table-container">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th>Служба</th>
+                <th>Описание</th>
+                <th>Статус</th>
+                <th style="text-align: right; width: 170px;">Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;">faerofm-engine</td>
+                <td>Liquidsoap Smart Automix (Аудиопроцессор и поток)</td>
+                <td id="status-faerofm-engine"><span class="badge" style="background:#ECEFF1; color:#757575;">Проверка...</span></td>
+                <td style="text-align: right;">
+                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('faerofm-engine');">Перезапустить</button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">icecast2</td>
+                <td>Потоковый сервер Icecast (Порт 8000 /radio.mp3)</td>
+                <td id="status-icecast2"><span class="badge" style="background:#ECEFF1; color:#757575;">Проверка...</span></td>
+                <td style="text-align: right;">
+                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('icecast2');">Перезапустить</button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">faerofm-panel</td>
+                <td>Студия автоматизации и API (Порт 7492)</td>
+                <td id="status-faerofm-panel"><span class="badge" style="background:#ECEFF1; color:#757575;">Проверка...</span></td>
+                <td style="text-align: right;">
+                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('faerofm-panel');">Перезапустить</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SNACKBAR TOAST -->
+  <div id="snackbar" class="snackbar"></div>
+
+  <script>
+    let currentNowPlaying = null;
+    let fullLibrary = [];
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    // JavaScript arguments inside an HTML attribute need both encodings.
+    function htmlJsArg(value) {
+      return escapeHtml(JSON.stringify(String(value == null ? '' : value)));
+    }
+
+    function showSnackbar(msg) {
+      const s = document.getElementById('snackbar');
+      s.textContent = msg;
+      s.className = 'snackbar show';
+      setTimeout(() => { s.className = 'snackbar'; }, 3200);
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      sec = Math.floor(sec);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (targetBtn) targetBtn.classList.add('active');
+
+      const targetPanel = document.getElementById('tab-' + tabId);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      if (tabId === 'queue') loadQueue();
+      if (tabId === 'jingles') loadJingles();
+      if (tabId === 'library') loadLibrary();
+      if (tabId === 'history') loadHistory();
+      if (tabId === 'ipstats') loadIpStats();
+      if (tabId === 'sound') loadSoundConfig();
+      if (tabId === 'logs') loadLogs(currentLogType || 'liquidsoap');
+      if (tabId === 'services') loadServices();
+    }
+
+    let displayedAlbumTrack = '';
+    function albumTrackKey(song) {
+      const normalize = value => String(value || '').trim().toLowerCase();
+      return normalize(song.artist) + '\n' + normalize(song.title);
+    }
+
+    async function updateSiteAlbum(data) {
+      try {
+        const res = await fetch('https://fm.faero.top/api/status.php', { cache: 'no-store' });
+        if (!res.ok) return;
+        const status = await res.json();
+        const song = (data.now_playing && data.now_playing.song) || {};
+        const currentSong = (currentNowPlaying && currentNowPlaying.now_playing && currentNowPlaying.now_playing.song) || {};
+        if (albumTrackKey(song) === albumTrackKey(currentSong) &&
+            albumTrackKey(status) === albumTrackKey(song)) {
+          document.getElementById('np-album-txt').textContent = status.album || '';
+        }
+      } catch (e) {
+        console.warn('Site album unavailable:', e);
+      }
+    }
+
+    async function fetchNowPlaying() {
+      try {
+        const res = await fetch('/api/nowplaying/1');
+        if (!res.ok) return;
+        const data = await res.json();
+        currentNowPlaying = data;
+
+        const np = data.now_playing || {};
+        const song = np.song || {};
+        const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
+        const peak = (data.listeners && data.listeners.unique !== undefined) ? data.listeners.unique : listeners;
+
+        document.getElementById('top-listeners').textContent = 'Слушателей: ' + listeners + ' (пик: ' + peak + ')';
+        document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
+        document.getElementById('np-artist-txt').textContent = song.artist || 'FaeroFM';
+        const albumKey = albumTrackKey(song);
+        if (albumKey !== displayedAlbumTrack) {
+          document.getElementById('np-album-txt').textContent = '';
+          displayedAlbumTrack = albumKey;
+        }
+        updateSiteAlbum(data);
+
+        const coverEl = document.getElementById('np-cover-img');
+        const artSrc = song.art || '/files/Cover.png';
+        if (coverEl.getAttribute('src') !== artSrc) {
+          coverEl.src = artSrc;
+        }
+        if (!song.art || artSrc.includes('default=1') || artSrc.includes('Cover.png') || (song.artist && song.artist.toLowerCase() === 'faerofm')) {
+          coverEl.style.objectFit = 'contain';
+          coverEl.style.background = '#000';
+        } else {
+          coverEl.style.objectFit = 'cover';
+          coverEl.style.background = '#000';
+        }
+
+        const elapsed = np.elapsed || 0;
+        const duration = np.duration || 180;
+        document.getElementById('np-elapsed-txt').textContent = formatTime(elapsed);
+        document.getElementById('np-duration-txt').textContent = formatTime(duration);
+
+        const pct = Math.min(100, Math.max(0, (elapsed / (duration || 1)) * 100));
+        document.getElementById('np-progress-fill').style.width = pct + '%';
+      } catch (e) {
+        console.error('NP poll error:', e);
+      }
+    }
+
+    async function skipTrack() {
+      try {
+        const res = await fetch('/api/station/1/skip', { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || 'Трек пропущен');
+        setTimeout(fetchNowPlaying, 800);
+      } catch (e) {
+        showSnackbar('Ошибка при пропуске трека');
+      }
+    }
+
+    let isJingleDebounce = false;
+    async function triggerJingle() {
+      if (isJingleDebounce) {
+        showSnackbar('Джингл уже подается в эфир, подождите...');
+        return;
+      }
+      isJingleDebounce = true;
+      try {
+        const res = await fetch('/api/jingles/play', { credentials: 'same-origin', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+        const data = await res.json();
+        if (data && data.success) {
+          showSnackbar(data.message || 'Джингл запущен в эфир со сведением!');
+        } else {
+          showSnackbar((data && data.error) || 'Не удалось запустить джингл');
+        }
+        setTimeout(fetchNowPlaying, 1000);
+      } catch (e) {
+        showSnackbar('Ошибка при запуске джингла');
+      } finally {
+        setTimeout(() => { isJingleDebounce = false; }, 3000);
+      }
+    }
+
+    async function restartEngine() {
+      try {
+        const res = await fetch('/api/services/restart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: 'faerofm-engine' }) });
+        const data = await res.json();
+        showSnackbar(data.message || 'Перезапуск движка вещания...');
+        setTimeout(fetchNowPlaying, 2500);
+      } catch (e) {
+        showSnackbar('Ошибка при перезапуске');
+      }
+    }
+
+    async function rescanLibrary() {
+      try {
+        showSnackbar('Сканирование медиатеки...');
+        const res = await fetch('/api/station/1/rescan', { method: 'POST' });
+        const data = await res.json();
+        showSnackbar('Готово. Найдено треков: ' + (data.count || ''));
+        loadLibrary();
+      } catch (e) {
+        showSnackbar('Ошибка сканирования');
+      }
+    }
+
+    let currentQueueList = [];
+    let queueDragIdx = null;
+
+    async function loadQueue() {
+      try {
+        const res = await fetch('/api/station/1/queue');
+        const list = await res.json();
+        currentQueueList = list || [];
+        const tbody = document.getElementById('queue-table-body');
+        document.getElementById('queue-subtitle').textContent = 'В очереди: ' + currentQueueList.length + ' треков. Передвигайте стрелочками или перетаскивайте мышкой.';
+
+        if (!currentQueueList || currentQueueList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #757575;">Очередь вещания пуста</td></tr>';
+          return;
+        }
+
+        let html = '';
+        currentQueueList.forEach((item, idx) => {
+          const art = item.art || '/files/Cover.png';
+          const isDef = !item.art || art.includes('Cover.png') || art.includes('default=1');
+          const src = item.source || 'Ротация медиатеки';
+          const isReq = (src !== 'Ротация медиатеки');
+          const isFirst = (idx === 0);
+          const isLast = (idx === currentQueueList.length - 1);
+
+          html += `<tr class="queue-row" data-index="${idx}" data-qid="${escapeHtml(item.id)}" draggable="true"
+              ondragstart="queueDragStart(event, ${idx});"
+              ondragover="queueDragOver(event, ${idx});"
+              ondragleave="queueDragLeave(event, ${idx});"
+              ondrop="queueDrop(event, ${idx});"
+              ondragend="queueDragEnd(event);">
+            <td style="text-align: center; white-space: nowrap;">
+              <span class="drag-handle" title="Зажмите и перетащите для смены порядка">⋮⋮</span>
+              <div class="move-btn-group">
+                <button type="button" class="move-btn" title="Переместить выше" ${isFirst ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'up');">Выше</button>
+                <button type="button" class="move-btn" title="Переместить ниже" ${isLast ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'down');">Ниже</button>
+              </div>
+              <span style="font-weight: 500; color: #757575; font-size: 12px;">${idx + 1}</span>
+            </td>
+            <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
+            <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
+            <td style="color: #1976D2;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+            <td><span class="badge" style="background-color: ${isReq ? '#FFF3E0' : '#ECEFF1'}; color: ${isReq ? '#E65100' : '#455A64'};">${escapeHtml(src)}</span></td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button class="btn btn-flat btn-sm" style="color: #2E7D32; margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
+              <button class="btn btn-flat btn-sm" style="color: #D32F2F;" onclick="queueRemove(${htmlJsArg(item.id)});">Удалить</button>
+            </td>
+          </tr>`;
+        });
+        tbody.innerHTML = html;
+      } catch (e) {
+        document.getElementById('queue-table-body').innerHTML = '<tr><td colspan="6" style="color: red; text-align: center;">Ошибка загрузки очереди</td></tr>';
+      }
+    }
+
+    async function queueMoveItem(id, direction) {
+      try {
+        const res = await fetch('/api/station/1/queue/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, direction: direction })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showSnackbar('Позиция в очереди изменена');
+          loadQueue();
+          loadQueuePreview();
+        } else {
+          showSnackbar((data && data.message) || 'Не удалось переместить');
+        }
+      } catch (e) {
+        showSnackbar('Ошибка перемещения трека');
+      }
+    }
+
+    function queueDragStart(e, idx) {
+      queueDragIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', idx);
+      const row = e.currentTarget;
+      setTimeout(() => { row.classList.add('dragging'); }, 0);
+    }
+
+    function queueDragOver(e, idx) {
+      e.preventDefault();
+      if (queueDragIdx === null || queueDragIdx === idx) return;
+      e.dataTransfer.dropEffect = 'move';
+      const row = e.currentTarget;
+      const rect = row.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      if (e.clientY < midY) {
+        row.classList.add('drag-over-top');
+        row.classList.remove('drag-over-bottom');
+      } else {
+        row.classList.add('drag-over-bottom');
+        row.classList.remove('drag-over-top');
+      }
+    }
+
+    function queueDragLeave(e, idx) {
+      const row = e.currentTarget;
+      row.classList.remove('drag-over-top');
+      row.classList.remove('drag-over-bottom');
+    }
+
+    async function queueDrop(e, targetIdx) {
+      e.preventDefault();
+      const row = e.currentTarget;
+      const placeAfter = row.classList.contains('drag-over-bottom');
+      row.classList.remove('drag-over-top');
+      row.classList.remove('drag-over-bottom');
+
+      if (queueDragIdx === null || queueDragIdx === targetIdx) return;
+
+      const fromIdx = queueDragIdx;
+      queueDragIdx = null;
+
+      const itemToMove = currentQueueList[fromIdx];
+      currentQueueList.splice(fromIdx, 1);
+      let insertIdx = targetIdx;
+      if (fromIdx < targetIdx && !placeAfter) insertIdx--;
+      if (placeAfter && fromIdx > targetIdx) insertIdx++;
+      if (insertIdx < 0) insertIdx = 0;
+      if (insertIdx > currentQueueList.length) insertIdx = currentQueueList.length;
+
+      currentQueueList.splice(insertIdx, 0, itemToMove);
+
+      const orderIds = currentQueueList.map(it => it.id);
+      try {
+        const res = await fetch('/api/station/1/queue/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: orderIds })
+        });
+        const data = await res.json();
+        showSnackbar(data.message || (data.success ? 'Порядок очереди сохранён' : 'Не удалось изменить порядок'));
+        loadQueue();
+        loadQueuePreview();
+      } catch (err) {
+        showSnackbar('Ошибка сохранения порядка');
+        loadQueue();
+      }
+    }
+
+    function queueDragEnd(e) {
+      queueDragIdx = null;
+      document.querySelectorAll('.queue-row').forEach(r => {
+        r.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+      });
+    }
+
+    async function queuePlayNow(id) {
+      try {
+        const res = await fetch('/api/station/1/queue/play_now/' + id, { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || 'Трек запущен прямо сейчас');
+        setTimeout(loadQueue, 500);
+        setTimeout(fetchNowPlaying, 800);
+      } catch (e) {
+        showSnackbar('Ошибка воспроизведения');
+      }
+    }
+
+    async function queueRemove(id) {
+      try {
+        const res = await fetch('/api/station/1/queue/remove/' + id, { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || (data.success ? 'Удалено из очереди' : 'Не удалось удалить трек'));
+        loadQueue();
+      } catch (e) {
+        showSnackbar('Ошибка удаления');
+      }
+    }
+
+    async function clearQueue() {
+      if (!confirm('Очистить очередь полностью? Музыка продолжит играть из ротации медиатеки.')) return;
+      try {
+        const res = await fetch('/api/station/1/queue/clear', { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || (data.success ? 'Очередь очищена' : 'Не удалось очистить очередь'));
+        loadQueue();
+        loadQueuePreview();
+      } catch (e) {
+        showSnackbar('Ошибка очистки очереди');
+      }
+    }
+
+    async function loadJingles() {
+      try {
+        const res = await fetch('/api/jingles');
+        const data = await res.json();
+        const jingles = data.jingles || [];
+        const tbody = document.getElementById('jingles-table-body');
+
+        if (jingles.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #757575;">Джинглы не найдены в папке Jingles</td></tr>';
+          return;
+        }
+
+        let html = '';
+        jingles.forEach(j => {
+          html += `<tr>
+            <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
+            <td style="color: #757575;">${escapeHtml(j.size_mb || 0)} МБ</td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button class="btn btn-flat btn-sm" style="color: #1976D2;" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
+              <button class="btn btn-flat btn-sm" style="color: #D32F2F;" onclick="deleteJingle(${htmlJsArg(j.id)});">Удалить</button>
+            </td>
+          </tr>`;
+        });
+        tbody.innerHTML = html;
+      } catch (e) {
+        document.getElementById('jingles-table-body').innerHTML = '<tr><td colspan="3" style="color: red; text-align: center;">Ошибка загрузки джинглов</td></tr>';
+      }
+    }
+
+    async function playSingleJingle(id) {
+      if (isJingleDebounce) {
+        showSnackbar('Джингл уже подается в эфир, подождите...');
+        return;
+      }
+      isJingleDebounce = true;
+      try {
+        const res = await fetch('/api/jingles/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, jingle_id: id }) });
+        const data = await res.json();
+        if (data && data.success) {
+          showSnackbar(data.message || 'Джингл запущен в эфир со сведением!');
+        } else {
+          showSnackbar((data && data.error) || 'Не удалось запустить джингл');
+        }
+        setTimeout(fetchNowPlaying, 800);
+      } catch (e) {
+        showSnackbar('Ошибка запуска джингла');
+      } finally {
+        setTimeout(() => { isJingleDebounce = false; }, 3000);
+      }
+    }
+
+    async function deleteJingle(id) {
+      if (!confirm('Удалить этот джингл из папки станции?')) return;
+      try {
+        const res = await fetch('/api/jingles/delete/' + id, { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showSnackbar('Джингл удалён');
+          loadJingles();
+        } else {
+          showSnackbar(data.message || 'Не удалось удалить джингл');
+        }
+      } catch (e) {
+        showSnackbar('Ошибка при удалении');
+      }
+    }
+
+    async function uploadJingle(e) {
+      e.preventDefault();
+      const input = document.getElementById('jingle-file-input');
+      if (!input.files || input.files.length === 0) return;
+
+      const file = input.files[0];
+      const fd = new FormData();
+      fd.append('file', file);
+
+      try {
+        showSnackbar('Загрузка джингла ' + file.name + '...');
+        const res = await fetch('/api/jingles/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+          showSnackbar('Джингл успешно загружен');
+          input.value = '';
+          loadJingles();
+        } else {
+          showSnackbar('Ошибка: ' + (data.message || 'не удалось сохранить'));
+        }
+      } catch (e) {
+        showSnackbar('Ошибка при загрузке');
+      }
+    }
+
+    let libraryCurrentPage = 1;
+    let libraryPageSize = 25;
+    let currentFilteredLibrary = [];
+
+    function uploadTrackClick() {
+      const input = document.getElementById('library-upload-input');
+      if (input) input.click();
+    }
+
+    async function uploadTrackFiles(input) {
+      if (!input || !input.files || !input.files.length) return;
+      const fd = new FormData();
+      for (let i = 0; i < input.files.length; i++) {
+        fd.append('file', input.files[i]);
+      }
+      showSnackbar('Загрузка файлов...');
+      try {
+        const res = await fetch('/api/station/1/library/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        showSnackbar(data.message || (data.success ? 'Загружено' : 'Ошибка загрузки'));
+        if (data.success) {
+          fullLibrary = [];
+          await loadLibrary();
+        }
+      } catch (e) {
+        showSnackbar('Ошибка загрузки файла');
+      }
+      input.value = '';
+    }
+
+    async function deleteTrack(id) {
+      if (!id) return;
+      if (!confirm('Удалить трек из фонотеки? Файл будет стёрт с диска.')) return;
+      try {
+        const res = await fetch('/api/station/1/library/delete/' + encodeURIComponent(id), { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || (data.success ? 'Трек удалён' : 'Не удалось удалить'));
+        if (data.success) {
+          fullLibrary = [];
+          await loadLibrary();
+        }
+      } catch (e) {
+        showSnackbar('Ошибка удаления');
+      }
+    }
+
+    async function loadLibrary() {
+      try {
+        if (fullLibrary.length === 0) {
+          const res = await fetch('/api/station/1/requests');
+          fullLibrary = await res.json();
+        }
+        currentFilteredLibrary = fullLibrary || [];
+        renderLibraryPage(1);
+      } catch (e) {
+        document.getElementById('library-table-body').innerHTML = '<tr><td colspan="6" style="color: red; text-align: center;">Ошибка загрузки фонотеки</td></tr>';
+      }
+    }
+
+    function filterLibrary() {
+      const q = document.getElementById('library-search-input').value.toLowerCase().trim();
+      if (!q) {
+        currentFilteredLibrary = fullLibrary || [];
+      } else {
+        currentFilteredLibrary = (fullLibrary || []).filter(item => {
+          const t = (item.title || '').toLowerCase();
+          const a = (item.artist || '').toLowerCase();
+          const alb = (item.album || '').toLowerCase();
+          return t.includes(q) || a.includes(q) || alb.includes(q);
+        });
+      }
+      renderLibraryPage(1);
+    }
+
+    function renderLibraryPage(page = 1) {
+      const tbody = document.getElementById('library-table-body');
+      const paginBox = document.getElementById('library-pagination');
+      const pageInfo = document.getElementById('library-page-info');
+      const pageControls = document.getElementById('library-page-controls');
+
+      const totalItems = currentFilteredLibrary.length;
+      document.getElementById('library-count-subtitle').textContent = 'Всего композиций: ' + fullLibrary.length + (totalItems !== fullLibrary.length ? ' (найдено: ' + totalItems + ')' : '');
+
+      if (!currentFilteredLibrary || totalItems === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #757575;">Песни не найдены</td></tr>';
+        if (paginBox) paginBox.style.display = 'none';
+        return;
+      }
+
+      const totalPages = Math.ceil(totalItems / libraryPageSize) || 1;
+      libraryCurrentPage = Math.max(1, Math.min(page, totalPages));
+
+      const startIdx = (libraryCurrentPage - 1) * libraryPageSize;
+      const endIdx = Math.min(startIdx + libraryPageSize, totalItems);
+      const slice = currentFilteredLibrary.slice(startIdx, endIdx);
+
+      let html = '';
+      slice.forEach(item => {
+        const art = item.art || '/files/Cover.png';
+        const isDef = !item.art || art.includes('Cover.png') || art.includes('default=1');
+        html += `<tr>
+          <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
+          <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
+          <td style="color: #1976D2;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+          <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
+          <td style="color: #757575;">${formatTime(item.duration)}</td>
+          <td style="text-align: right; white-space: nowrap;">
+            <button class="btn btn-flat btn-sm" style="color: #D32F2F; margin-right: 6px;" onclick="deleteTrack(${htmlJsArg(item.request_id || item.id)});">Удалить</button>
+            <button class="btn btn-raised btn-sm" onclick="orderTrack(${htmlJsArg(item.request_id || item.id)});">Сыграть следующим</button>
+          </td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+
+      // Настройка панели пагинации
+      if (paginBox) paginBox.style.display = 'flex';
+      if (pageInfo) {
+        pageInfo.textContent = `Показано ${startIdx + 1}–${endIdx} из ${totalItems} (Стр. ${libraryCurrentPage} из ${totalPages})`;
+      }
+
+      if (pageControls) {
+        let btnsHtml = '';
+
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(1);" title="Первая страница">«</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage - 1});" title="Предыдущая страница">‹</button>`;
+
+        const maxButtons = 5;
+        let startPage = Math.max(1, libraryCurrentPage - Math.floor(maxButtons / 2));
+        let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+        if (endPage - startPage + 1 < maxButtons) {
+          startPage = Math.max(1, endPage - maxButtons + 1);
+        }
+
+        if (startPage > 1) {
+          btnsHtml += `<button type="button" class="page-btn" onclick="goToLibraryPage(1);">1</button>`;
+          if (startPage > 2) {
+            btnsHtml += `<span class="page-ellipsis">...</span>`;
+          }
+        }
+
+        for (let p = startPage; p <= endPage; p++) {
+          btnsHtml += `<button type="button" class="page-btn ${p === libraryCurrentPage ? 'active' : ''}" onclick="goToLibraryPage(${p});">${p}</button>`;
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            btnsHtml += `<span class="page-ellipsis">...</span>`;
+          }
+          btnsHtml += `<button type="button" class="page-btn" onclick="goToLibraryPage(${totalPages});">${totalPages}</button>`;
+        }
+
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage + 1});" title="Следующая страница">›</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${totalPages});" title="Последняя страница">»</button>`;
+
+        pageControls.innerHTML = btnsHtml;
+      }
+    }
+
+    function goToLibraryPage(page) {
+      renderLibraryPage(page);
+      const card = document.querySelector('#tab-library .md-card');
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function changeLibraryPageSize(val) {
+      libraryPageSize = parseInt(val, 10) || 25;
+      renderLibraryPage(1);
+    }
+
+    async function orderTrack(reqId) {
+      try {
+        const res = await fetch('/api/station/1/request/' + reqId, { method: 'POST' });
+        const data = await res.json();
+        showSnackbar(data.message || 'Трек добавлен в очередь вещания');
+      } catch (e) {
+        showSnackbar('Ошибка при заказе трека');
+      }
+    }
+
+    async function loadIpStats() {
+      const tbody = document.getElementById('ipstats-table-body');
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#757575;">Загрузка...</td></tr>';
+      try {
+        const res = await fetch('/api/station/1/ip_stats');
+        const data = await res.json();
+        if (data.error) {
+          tbody.innerHTML = `<tr><td colspan="9" style="color:red;text-align:center;">${escapeHtml(data.error)}</td></tr>`;
+          return;
+        }
+
+        const cardOnline = document.getElementById('stat-card-online');
+        const cardUnique = document.getElementById('stat-card-unique');
+        const cardTraffic = document.getElementById('stat-card-traffic');
+        const cardHours = document.getElementById('stat-card-hours');
+        if (cardOnline) cardOnline.textContent = data.online_count || 0;
+        if (cardUnique) cardUnique.textContent = data.total_unique || 0;
+        if (cardTraffic) cardTraffic.textContent = data.total_traffic_str || '0 МБ';
+        if (cardHours) cardHours.textContent = data.total_hours_str || '0ч 0м';
+
+        if (!data.items || data.items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#757575;">Нет данных о подключениях</td></tr>';
+          return;
+        }
+        let html = '';
+        data.items.forEach(ip => {
+          const statusBadge = ip.is_online
+            ? '<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#2e7d32;"></span>В эфире</span>'
+            : '<span style="background:#f5f5f5;color:#757575;padding:3px 8px;border-radius:12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#bdbdbd;"></span>Офлайн</span>';
+
+          const actionBtn = (ip.is_online && ip.client_id)
+            ? `<button class="btn btn-flat btn-sm" style="color:#d32f2f;padding:2px 8px;font-size:12px;" onclick="kickListener(${htmlJsArg(ip.client_id)}, ${htmlJsArg(ip.ip)})">Отключить</button>`
+            : '<span style="color:#bdbdbd;">—</span>';
+
+          const rawUa = escapeHtml(ip.raw_user_agent || '');
+
+          html += `<tr>
+            <td style="font-family:monospace;font-size:13px;font-weight:600;color:#212121;">${escapeHtml(ip.ip)}</td>
+            <td style="font-size:13px;color:#424242;">${escapeHtml(ip.location)}</td>
+            <td style="font-size:13px;color:#1565c0;" title="${rawUa}">${escapeHtml(ip.user_agent)}</td>
+            <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.connections)}</td>
+            <td style="text-align:center;font-size:13px;font-weight:600;color:#2e7d32;">${escapeHtml(ip.traffic_str)}</td>
+            <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.duration_str)}</td>
+            <td style="color:#757575;font-size:12px;">${escapeHtml(ip.last_seen)}</td>
+            <td style="text-align:center;">${statusBadge}</td>
+            <td style="text-align:center;">${actionBtn}</td>
+          </tr>`;
+        });
+        tbody.innerHTML = html;
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="9" style="color:red;text-align:center;">Ошибка загрузки</td></tr>';
+      }
+    }
+
+    async function kickListener(clientId, ip) {
+      if (!confirm('Отключить слушателя ' + ip + ' от прямого эфира?')) return;
+      try {
+        const res = await fetch('/api/station/1/listener/kick/' + clientId, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showSnackbar('Слушатель ' + ip + ' отключен');
+          setTimeout(loadIpStats, 600);
+        } else {
+          showSnackbar(data.message || 'Не удалось отключить слушателя');
+        }
+      } catch (e) {
+        showSnackbar('Ошибка при отключении слушателя');
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/station/1/history');
+        const list = await res.json();
+        const tbody = document.getElementById('history-table-body');
+
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #757575;">История эфира пуста</td></tr>';
+          return;
+        }
+
+        let html = '';
+        list.slice(0, 30).forEach(item => {
+          const song = item.song || {};
+          const art = song.art || '/files/Cover.png';
+          const isDef = !song.art || art.includes('Cover.png') || art.includes('default=1');
+          const playedAt = item.played_at ? new Date(item.played_at * 1000).toLocaleTimeString() : 'Недавно';
+          html += `<tr>
+            <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
+            <td style="font-weight: 500;">${escapeHtml(song.title || song.text || 'Трек')}</td>
+            <td style="color: #1976D2;">${escapeHtml(song.artist || 'FaeroFM')}</td>
+            <td style="color: #757575;">${escapeHtml(playedAt)}</td>
+          </tr>`;
+        });
+        tbody.innerHTML = html;
+      } catch (e) {
+        document.getElementById('history-table-body').innerHTML = '<tr><td colspan="4" style="color: red; text-align: center;">Ошибка загрузки истории</td></tr>';
+      }
+    }
+
+
+    // Sound & DSP
+    async function loadSoundConfig() {
+      try {
+        const res = await fetch('/api/sound/config');
+        const c = await res.json();
+        const setVal = (id, lbl, val, prefix) => {
+          const el = document.getElementById(id);
+          const lb = document.getElementById(lbl);
+          if (el && val !== undefined) el.value = val;
+          if (lb && val !== undefined) lb.innerText = (prefix || '') + val;
+        };
+        const fallback = (value, defaultValue) => value == null ? defaultValue : value;
+        setVal('cfg-crossfade', 'lbl-crossfade', fallback(c.crossfade_duration, 3.5));
+        setVal('cfg-fadein', 'lbl-fadein', fallback(c.fade_in, 2.5));
+        setVal('cfg-fadeout', 'lbl-fadeout', fallback(c.fade_out, 3.0));
+        setVal('cfg-silence', 'lbl-silence', fallback(c.silence_threshold, -45));
+        setVal('cfg-comp-thresh', 'lbl-comp-thresh', fallback(c.compressor_threshold, -13));
+        setVal('cfg-comp-gain', 'lbl-comp-gain', fallback(c.compressor_gain, 1.5), '+');
+        setVal('cfg-limiter', 'lbl-limiter', fallback(c.limiter_threshold, -1.0));
+      } catch (e) {}
+    }
+
+    async function saveSoundConfig() {
+      const payload = {
+        crossfade_duration: parseFloat(document.getElementById('cfg-crossfade').value),
+        fade_in: parseFloat(document.getElementById('cfg-fadein').value),
+        fade_out: parseFloat(document.getElementById('cfg-fadeout').value),
+        silence_threshold: parseFloat(document.getElementById('cfg-silence').value),
+        compressor_threshold: parseFloat(document.getElementById('cfg-comp-thresh').value),
+        compressor_gain: parseFloat(document.getElementById('cfg-comp-gain').value),
+        limiter_threshold: parseFloat(document.getElementById('cfg-limiter').value)
+      };
+      try {
+        showSnackbar('Применение параметров DSP...');
+        const res = await fetch('/api/sound/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        showSnackbar(d.message || d.error || (d.success
+          ? 'Параметры DSP сохранены и применены в эфир!'
+          : 'Не удалось сохранить параметры DSP'));
+      } catch (e) {
+        showSnackbar('Ошибка сохранения параметров');
+      }
+    }
+
+    // Logs
+    let currentLogType = 'liquidsoap';
+
+    async function loadLogs(type) {
+      currentLogType = type || 'liquidsoap';
+      ['liquidsoap', 'icecast', 'panel'].forEach(t => {
+        const btn = document.getElementById('btn-log-' + t);
+        if (btn) {
+          if (t === currentLogType) {
+            btn.classList.add('btn-raised');
+            btn.classList.remove('btn-flat');
+          } else {
+            btn.classList.remove('btn-raised');
+            btn.classList.add('btn-flat');
+          }
+        }
+      });
+      const viewer = document.getElementById('log-viewer');
+      if (!viewer) return;
+      try {
+        const res = await fetch('/api/logs/' + currentLogType);
+        const d = await res.json();
+        viewer.innerText = d.log || 'Лог пуст.';
+        viewer.scrollTop = viewer.scrollHeight;
+      } catch (e) {
+        viewer.innerText = 'Ошибка получения журнала.';
+      }
+    }
+
+    // Services
+    async function loadServices() {
+      try {
+        const res = await fetch('/api/services/status');
+        const data = await res.json();
+        const svcs = data.services || {};
+        for (const [name, active] of Object.entries(svcs)) {
+          const el = document.getElementById('status-' + name);
+          if (el) {
+            el.innerHTML = active
+              ? '<span class="badge" style="background:#2E7D32; color:#fff;">Активен</span>'
+              : '<span class="badge" style="background:#D32F2F; color:#fff;">Остановлен</span>';
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function restartServiceByName(svc) {
+      if (!confirm('Перезапустить системную службу ' + svc + '?')) return;
+      try {
+        showSnackbar('Перезапуск ' + svc + '...');
+        const res = await fetch('/api/services/restart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: svc })
+        });
+        const d = await res.json();
+        if (d.success) {
+          showSnackbar('Служба ' + svc + ' перезапускается');
+          setTimeout(loadServices, 2500);
+        } else {
+          showSnackbar(d.error || 'Ошибка перезапуска');
+        }
+      } catch (e) {
+        showSnackbar('Сбой запроса перезапуска');
+      }
+    }
+
+    async function loadQueuePreview() {
+      try {
+        const res = await fetch('/api/station/1/queue');
+        const list = await res.json();
+        const box = document.getElementById('np-next-txt');
+        if (box) {
+          if (list && list.length > 0) {
+            const nextTrack = list[0];
+            box.textContent = (nextTrack.artist || 'FaeroFM') + ' — ' + (nextTrack.title || 'Трек');
+          } else {
+            box.textContent = 'Ротация медиатеки';
+          }
+        }
+      } catch (e) {}
+    }
+
+    function refreshAllData() {
+      fetchNowPlaying();
+      loadQueuePreview();
+      const active = document.querySelector('.tab-panel.active');
+      if (active) {
+        const id = active.id.replace('tab-', '');
+        if (id === 'queue') loadQueue();
+        if (id === 'jingles') loadJingles();
+        if (id === 'library') loadLibrary();
+        if (id === 'history') loadHistory();
+        if (id === 'ipstats') loadIpStats();
+        if (id === 'sound') loadSoundConfig();
+        if (id === 'logs') loadLogs(currentLogType || 'liquidsoap');
+        if (id === 'services') loadServices();
+      }
+      showSnackbar('Данные обновлены');
+    }
+
+    // Init
+    fetchNowPlaying();
+    loadQueuePreview();
+    setInterval(fetchNowPlaying, 2500);
+    setInterval(loadQueuePreview, 5000);
+  </script>
+</body>
+</html>

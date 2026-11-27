@@ -1,0 +1,19 @@
+[Unit]
+Description=FaeroFM Liquidsoap engine
+After=network.target icecast2.service
+Requires=icecast2.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/faerofm
+EnvironmentFile=/etc/faerofm/secrets.env
+UMask=0077
+ExecStartPre=/opt/faerofm/venv/bin/python /opt/faerofm/generate_config.py
+ExecStart=/usr/bin/liquidsoap /opt/faerofm/radio.liq
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
