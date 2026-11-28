@@ -1,0 +1,159 @@
+import asyncio
+import ast
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+from playlist_sync import PlaylistSync, library_keys, normalize, playlist_url
+
+
+class PlaylistValidationTests(unittest.TestCase):
+    def test_corrupt_state_disables_schedule_without_breaking_panel_startup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            state_dir = root / "playlist-sync"
+            state_dir.mkdir()
+            config = {"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                      "times": ["03:00"], "enabled": True}
+            (state_dir / "config.json").write_text(json.dumps(config))
+            (state_dir / "state.json").write_text("{broken")
+            with self.assertLogs(level="ERROR"):
+                sync = PlaylistSync(root, root, lambda: [])
+            self.assertFalse(sync.config["enabled"])
+            self.assertIn("расписание выключено", sync.state["message"])
+            self.assertEqual((state_dir / "state.json").read_text(), "{broken")
+
+    def test_config_write_failure_does_not_enable_schedule(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sync = PlaylistSync(temp, temp, lambda: [])
+            with patch.object(sync, "save", side_effect=OSError("disk error")):
+                with self.assertRaises(OSError):
+                    sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                        "times": ["03:00"], "enabled": True})
+            self.assertFalse(sync.config["enabled"])
+
+    def test_url_accepts_only_youtube_playlists(self):
+        self.assertEqual(
+            playlist_url("https://music.youtube.com/playlist?list=PL0123456789abcd&si=tracking"),
+            "https://www.youtube.com/playlist?list=PL0123456789abcd",
+        )
+        for value in ("http://youtube.com/playlist?list=PL0123456789abcd",
+                      "https://youtube.com.example.org/playlist?list=PL0123456789abcd",
+                      "https://youtube.com/watch?list=PL0123456789abcd",
+                      "https://youtube.com/playlist?list=one&list=two"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                playlist_url(value)
+
+    def test_metadata_matching_preserves_remix_distinction(self):
+        keys = library_keys([{"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}])
+        self.assertIn(normalize("Artist - Song (Official Video)"), keys)
+        self.assertNotIn(normalize("Artist - Song (Remix)"), keys)
+
+
+class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
+    async def test_full_import_skips_known_tracks_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            existing = music / "youtube-AAAAAAAAAAA.mp3"
+            existing.write_bytes(b"existing")
+            sync = PlaylistSync(root / "data", music, lambda: [
+                {"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}
+            ])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00", "15:00"], "enabled": False})
+            commands = []
+
+            async def fake_command(args, stage, timeout):
+                commands.append(args)
+                if "--flat-playlist" in args:
+                    return 0, json.dumps({"entries": [
+                        {"id": "AAAAAAAAAAA", "title": "Existing"},
+                        {"id": "BBBBBBBBBBB", "title": "Artist - Song (Official Video)"},
+                        {"id": "CCCCCCCCCCC", "title": "Another - Track"},
+                        {"id": "DDDDDDDDDDD", "title": "Song"},
+                    ]}).encode(), b""
+                if "--extract-audio" in args:
+                    (stage / "CCCCCCCCCCC.mp3").write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                await sync.run()
+            self.assertEqual(existing.read_bytes(), b"existing")
+            self.assertEqual((music / "youtube-CCCCCCCCCCC.mp3").read_bytes(), b"audio")
+            self.assertEqual(sync.state["processed"]["BBBBBBBBBBB"], "already_in_library")
+            self.assertEqual(sync.state["processed"]["CCCCCCCCCCC"], "downloaded")
+            self.assertEqual(sync.state["review"], ["Song"])
+            self.assertNotIn("DDDDDDDDDDD", sync.state["processed"])
+            self.assertEqual(sum("--extract-audio" in args for args in commands), 1)
+            self.assertFalse(sync.config["enabled"])
+
+    async def test_failed_playlist_does_not_touch_music(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+
+            async def failed(*args):
+                return 1, b"", b"HTTP 429"
+
+            sync.command = failed
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                await sync.run()
+            self.assertEqual(list(music.iterdir()), [])
+            self.assertIn("Не удалось прочитать", sync.state["message"])
+            self.assertFalse(sync.config["enabled"])
+
+
+class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
+    async def test_config_validation_and_manual_start(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            started = asyncio.Event()
+
+            async def run_stub():
+                started.set()
+
+            sync.run = run_stub
+            source = Path(__file__).with_name("server.py").read_text(encoding="utf-8")
+            tree = ast.parse(source)
+            names = {"handle_playlist_sync_status", "handle_playlist_sync_config", "handle_playlist_sync_run"}
+            handlers = [node for node in tree.body if isinstance(node, ast.AsyncFunctionDef) and node.name in names]
+            self.assertEqual(len(handlers), 3)
+            namespace = {"web": web, "playlist_sync": sync}
+            exec(compile(ast.Module(body=handlers, type_ignores=[]), "server.py", "exec"), namespace)
+            app = web.Application()
+            app.router.add_get("/api/playlist-sync", namespace["handle_playlist_sync_status"])
+            app.router.add_post("/api/playlist-sync/config", namespace["handle_playlist_sync_config"])
+            app.router.add_post("/api/playlist-sync/run", namespace["handle_playlist_sync_run"])
+            async with TestClient(TestServer(app)) as client:
+                response = await client.post("/api/playlist-sync/config", json={
+                    "url": "https://example.com/playlist?list=PL0123456789abcd", "times": ["03:00"], "enabled": False
+                })
+                self.assertEqual(response.status, 400)
+                response = await client.post("/api/playlist-sync/config", json={
+                    "url": "https://music.youtube.com/playlist?list=PL0123456789abcd", "times": ["03:00", "15:00"], "enabled": False
+                })
+                self.assertEqual(response.status, 200)
+                self.assertFalse((await response.json())["config"]["enabled"])
+                response = await client.post("/api/playlist-sync/run")
+                self.assertEqual(response.status, 200)
+                await asyncio.wait_for(started.wait(), 2)
+                await sync.stop()
+
+
+if __name__ == "__main__":
+    unittest.main()

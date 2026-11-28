@@ -658,6 +658,7 @@
     <button class="tab-btn" onclick="switchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h12M4 16h9M17 15l4 2.5-4 2.5z"/></svg>Очередь</button>
     <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
     <button class="tab-btn" onclick="switchTab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5-1 2 15-5 1z"/></svg>Фонотека</button>
+    <button class="tab-btn" onclick="switchTab('downloads')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>Автозагрузка</button>
     <button class="tab-btn" onclick="switchTab('jingles')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 8l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Джинглы</button>
     <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
     <button class="tab-btn" onclick="switchTab('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16M3 8h4M10 15h4M17 10h4"/></svg>Звук и DSP</button>
@@ -843,6 +844,27 @@
           </div>
           <div id="library-page-controls" class="pagination-controls"></div>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-downloads" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header"><h2 class="card-title">Автозагрузка из YouTube</h2></div>
+        <form id="playlist-sync-form" onsubmit="savePlaylistSync(event)">
+          <label for="playlist-url">Ссылка на плейлист YouTube или YouTube Music</label>
+          <input class="search-input" id="playlist-url" type="url" placeholder="https://music.youtube.com/playlist?list=..." required style="margin: 8px 0 16px;">
+          <label for="playlist-times">Время проверки по часовому поясу сервера</label>
+          <input class="search-input" id="playlist-times" type="text" placeholder="03:00, 15:00" required style="margin: 8px 0 12px;">
+          <label><input type="checkbox" id="playlist-enabled"> Включить ежедневную проверку</label>
+          <div class="controls-row">
+            <button type="submit" class="btn btn-raised">Сохранить настройки</button>
+            <button type="button" class="btn btn-outline" onclick="runPlaylistSync()">Проверить сейчас</button>
+            <button type="button" class="btn btn-flat" onclick="loadPlaylistSync()">Обновить статус</button>
+          </div>
+        </form>
+        <div id="playlist-sync-status" role="status" style="margin-top: 20px; color: #e6d7b6;">Загрузка состояния...</div>
+        <div id="playlist-sync-review" style="margin-top: 10px; color: #e6d7b6; white-space: pre-wrap;"></div>
+        <div style="margin-top: 12px; color: #b7ad9a; font-size: 13px;">За один запуск — до 20 новых треков, проверяются первые 500 элементов плейлиста. Файлы сначала проверяются отдельно; существующие записи не перезаписываются. Неоднозначные совпадения пропускаются для ручной проверки.</div>
       </div>
     </section>
 
@@ -1101,6 +1123,7 @@
       if (tabId === 'queue') loadQueue();
       if (tabId === 'jingles') loadJingles();
       if (tabId === 'library') loadLibrary();
+      if (tabId === 'downloads') loadPlaylistSync();
       if (tabId === 'history') loadHistory();
       if (tabId === 'ipstats') loadIpStats();
       if (tabId === 'sound') loadSoundConfig();
@@ -1109,6 +1132,63 @@
     }
 
     let displayedAlbumTrack = '';
+    let savedPlaylistSettings = null;
+    function currentPlaylistSettings() {
+      return {
+        url: document.getElementById('playlist-url').value,
+        times: document.getElementById('playlist-times').value.split(',').map(s => s.trim()).filter(Boolean),
+        enabled: document.getElementById('playlist-enabled').checked
+      };
+    }
+
+    async function loadPlaylistSync(updateFields = true) {
+      const status = document.getElementById('playlist-sync-status');
+      try {
+        const res = await fetch('/api/playlist-sync', {cache: 'no-store'});
+        if (!res.ok) throw new Error('Ошибка загрузки состояния');
+        const data = await res.json();
+        if (updateFields) {
+          document.getElementById('playlist-url').value = data.config.url || '';
+          document.getElementById('playlist-times').value = (data.config.times || []).join(', ');
+          document.getElementById('playlist-enabled').checked = !!data.config.enabled;
+          savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
+        }
+        status.textContent = (data.running ? 'Выполняется. ' : '') + (data.message || 'Ожидание');
+        document.getElementById('playlist-sync-review').textContent = data.review && data.review.length
+          ? 'Проверьте вручную (совпадает название):\n' + data.review.join('\n') : '';
+      } catch (e) {
+        status.textContent = 'Не удалось получить состояние автозагрузки';
+      }
+    }
+
+    async function savePlaylistSync(event) {
+      event.preventDefault();
+      const data = currentPlaylistSettings();
+      try {
+        const res = await fetch('/api/playlist-sync/config', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Не удалось сохранить настройки');
+        showSnackbar('Настройки сохранены');
+        await loadPlaylistSync();
+      } catch (e) { showSnackbar(e.message || 'Ошибка сохранения'); }
+    }
+
+    async function runPlaylistSync() {
+      if (savedPlaylistSettings !== JSON.stringify(currentPlaylistSettings())) {
+        showSnackbar('Сначала сохраните настройки плейлиста');
+        return;
+      }
+      try {
+        const res = await fetch('/api/playlist-sync/run', {method: 'POST'});
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Не удалось запустить');
+        showSnackbar('Проверка плейлиста запущена');
+        await loadPlaylistSync();
+      } catch (e) { showSnackbar(e.message || 'Ошибка запуска'); }
+    }
+
     function albumTrackKey(song) {
       const normalize = value => String(value || '').trim().toLowerCase();
       return normalize(song.artist) + '\n' + normalize(song.title);
@@ -1933,6 +2013,7 @@
         if (id === 'queue') loadQueue();
         if (id === 'jingles') loadJingles();
         if (id === 'library') loadLibrary();
+        if (id === 'downloads') loadPlaylistSync();
         if (id === 'history') loadHistory();
         if (id === 'ipstats') loadIpStats();
         if (id === 'sound') loadSoundConfig();
@@ -1947,6 +2028,10 @@
     loadQueuePreview();
     setInterval(fetchNowPlaying, 2500);
     setInterval(loadQueuePreview, 5000);
+    setInterval(() => {
+      const panel = document.getElementById('tab-downloads');
+      if (panel && panel.classList.contains('active')) loadPlaylistSync(false);
+    }, 10000);
   </script>
 </body>
 </html>

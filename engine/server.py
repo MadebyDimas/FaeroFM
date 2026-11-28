@@ -3,6 +3,7 @@
 import os
 import math
 from automix import annotations as automix_annotations
+from playlist_sync import PlaylistSync
 import time
 import json
 import uuid
@@ -2811,6 +2812,28 @@ async def handle_restart_service(request):
         return web.json_response({"success": True})
     return web.json_response({"success": False, "error": "Недопустимая служба"}, status=400)
 
+playlist_sync = PlaylistSync(DATA_DIR, MUSIC_DIR, lambda: list(radio.library))
+
+
+async def handle_playlist_sync_status(request):
+    return web.json_response(playlist_sync.status())
+
+
+async def handle_playlist_sync_config(request):
+    try:
+        return web.json_response(playlist_sync.update_config(await request.json()))
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+
+
+async def handle_playlist_sync_run(request):
+    try:
+        playlist_sync.start()
+        return web.json_response(playlist_sync.status())
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+
+
 @web.middleware
 async def api_input_errors(request, handler):
     try:
@@ -2900,6 +2923,9 @@ def make_app():
     app.router.add_post("/api/station/1/skip", handle_skip)
     app.router.add_post("/api/station/1/backend/skip", handle_skip)
     app.router.add_post("/api/station/1/rescan", handle_rescan)
+    app.router.add_get("/api/playlist-sync", handle_playlist_sync_status)
+    app.router.add_post("/api/playlist-sync/config", handle_playlist_sync_config)
+    app.router.add_post("/api/playlist-sync/run", handle_playlist_sync_run)
 
     # DSP & Logs
     app.router.add_get("/api/sound/config", handle_sound_config_get)
@@ -2913,11 +2939,14 @@ def make_app():
 async def start_background_tasks(app):
     app["poll_task"] = asyncio.create_task(radio.poll_status_loop())
     app["music_watch_task"] = asyncio.create_task(radio.watch_music_library())
+    app["playlist_sync_task"] = asyncio.create_task(playlist_sync.scheduler())
 
 async def cleanup_background_tasks(app):
     app["poll_task"].cancel()
     app["music_watch_task"].cancel()
-    await asyncio.gather(app["poll_task"], app["music_watch_task"], return_exceptions=True)
+    app["playlist_sync_task"].cancel()
+    await asyncio.gather(app["poll_task"], app["music_watch_task"], app["playlist_sync_task"], return_exceptions=True)
+    await playlist_sync.stop()
 
 def main():
     app = make_app()
