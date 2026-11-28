@@ -623,6 +623,21 @@
     #ipstats-table-body td[style] { color: #ddd5c7 !important; }
     #tab-ipstats > div:first-child > div > div:first-child { color: #c4b9a4 !important; }
     #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
+    .sync-block { background: #171612; border: 1px solid #3b3527; border-radius: 2px; padding: 16px 18px; margin-bottom: 14px; }
+    .sync-block-title { font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #f2c458; margin-bottom: 10px; }
+    .sync-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sync-block-head .sync-block-title { margin-bottom: 0; }
+    .sync-block label { display: block; color: #d7d0c2; font-size: 14px; }
+    .sync-block .search-input { width: 100%; margin: 8px 0 0; box-sizing: border-box; }
+    .sync-check { display: flex !important; align-items: center; gap: 10px; margin-top: 16px; color: #e6dcc7; }
+    .sync-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #e1aa2f; }
+    .sync-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .sync-actions .btn { min-height: 40px; }
+    .sync-actions .btn:disabled, .sync-block-head .btn:disabled { opacity: .55; cursor: default; }
+    #playlist-sync-status { color: #e6d7b6; line-height: 1.55; overflow-wrap: anywhere; }
+    #playlist-sync-review { margin-top: 0; color: #e6d7b6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #playlist-sync-review:not(:empty) { margin-top: 14px; padding: 12px 14px; background: #221e16; border-left: 3px solid #e1aa2f; font-size: 13.5px; line-height: 1.6; }
+    .sync-note { margin-top: 2px; color: #b7ad9a; font-size: 13px; line-height: 1.55; }
     .menu-toggle { display: none; }
     .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .sidebar-backdrop { display: none; }
@@ -653,6 +668,14 @@
       .np-artist, .np-album { overflow-wrap: anywhere; }
       .controls-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .controls-row .btn { width: 100%; min-height: 44px; height: auto; padding: 10px; text-align: center; white-space: normal; }
+      .sync-block { padding: 14px; }
+      .sync-block-head { gap: 8px; }
+      .sync-block-head .btn { min-height: 40px; }
+      .sync-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .sync-actions .btn { width: 100%; min-height: 44px; height: auto; padding: 10px; white-space: normal; }
+      .sync-check { font-size: 15px; }
+      .sync-block .search-input { font-size: 16px; }
+      .sync-block-title { font-size: 11px; }
       #np-next-box { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
       #np-next-box > div { min-width: 0; flex: 1 1 180px; }
       #np-next-box .btn { min-height: 40px; }
@@ -896,20 +919,31 @@
       <div class="md-card">
         <div class="card-header"><h2 class="card-title">Автозагрузка из YouTube</h2></div>
         <form id="playlist-sync-form" onsubmit="savePlaylistSync(event)">
-          <label for="playlist-url">Ссылка на плейлист YouTube или YouTube Music</label>
-          <input class="search-input" id="playlist-url" type="url" placeholder="https://music.youtube.com/playlist?list=..." required style="margin: 8px 0 16px;">
-          <label for="playlist-times">Время проверки по часовому поясу сервера</label>
-          <input class="search-input" id="playlist-times" type="text" placeholder="03:00, 15:00" required style="margin: 8px 0 12px;">
-          <label><input type="checkbox" id="playlist-enabled"> Включить ежедневную проверку</label>
-          <div class="controls-row">
+          <div class="sync-block">
+            <div class="sync-block-title">Источник</div>
+            <label for="playlist-url">Ссылка на плейлист YouTube или YouTube Music</label>
+            <input class="search-input" id="playlist-url" type="url" placeholder="https://music.youtube.com/playlist?list=..." required>
+          </div>
+          <div class="sync-block">
+            <div class="sync-block-title">Расписание</div>
+            <label for="playlist-times">Время проверки по часовому поясу сервера</label>
+            <input class="search-input" id="playlist-times" type="text" placeholder="03:00, 15:00" required>
+            <label class="sync-check" for="playlist-enabled"><input type="checkbox" id="playlist-enabled"> Включить ежедневную проверку</label>
+          </div>
+          <div class="sync-block sync-actions">
             <button type="submit" class="btn btn-raised">Сохранить настройки</button>
             <button type="button" class="btn btn-outline" onclick="runPlaylistSync()">Проверить сейчас</button>
-            <button type="button" class="btn btn-flat" onclick="loadPlaylistSync()">Обновить статус</button>
           </div>
         </form>
-        <div id="playlist-sync-status" role="status" style="margin-top: 20px; color: #e6d7b6;">Загрузка состояния...</div>
-        <div id="playlist-sync-review" style="margin-top: 10px; color: #e6d7b6; white-space: pre-wrap;"></div>
-        <div style="margin-top: 12px; color: #b7ad9a; font-size: 13px;">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Файлы сначала проверяются отдельно; существующие записи не перезаписываются. Неоднозначные совпадения пропускаются для ручной проверки.</div>
+        <div class="sync-block">
+          <div class="sync-block-head">
+            <div class="sync-block-title">Состояние</div>
+            <button type="button" class="btn btn-outline btn-sm" id="playlist-sync-refresh" onclick="refreshPlaylistStatus()">Обновить статус</button>
+          </div>
+          <div id="playlist-sync-status" role="status">Загрузка состояния...</div>
+          <div id="playlist-sync-review"></div>
+        </div>
+        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Файлы сначала проверяются отдельно; существующие записи не перезаписываются. Неоднозначные совпадения пропускаются для ручной проверки.</div>
       </div>
     </section>
 
@@ -1203,6 +1237,16 @@
           ? 'Проверьте вручную (совпадает название):\n' + data.review.join('\n') : '';
       } catch (e) {
         status.textContent = 'Не удалось получить состояние автозагрузки';
+      }
+    }
+
+    async function refreshPlaylistStatus() {
+      const button = document.getElementById('playlist-sync-refresh');
+      if (button) button.disabled = true;
+      try {
+        await loadPlaylistSync(false);
+      } finally {
+        if (button) button.disabled = false;
       }
     }
 
