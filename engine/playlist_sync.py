@@ -165,7 +165,7 @@ class PlaylistSync:
                 "last_run": self.state.get("last_run"), "processed": len(self.state.get("processed", {})),
                 "review": self.state.get("review", [])}
 
-    async def command(self, args, stage, timeout):
+    async def command(self, args, stage, timeout, playlist=False):
         env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(stage), "LC_ALL": "C.UTF-8",
                "XDG_CONFIG_HOME": str(stage), "XDG_CACHE_HOME": str(stage),
                "PYTHONPATH": str(stage / "vendor"), "PYTHONNOUSERSITE": "1"}
@@ -175,8 +175,20 @@ class PlaylistSync:
             options = {"user": account.pw_uid, "group": account.pw_gid, "extra_groups": []}
         self.process = await asyncio.create_subprocess_exec(
             *args, cwd=stage, env=env, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE, start_new_session=True, **options)
+            stderr=asyncio.subprocess.DEVNULL if playlist else asyncio.subprocess.PIPE,
+            start_new_session=True, limit=2 * 1024 * 1024, **options)
         try:
+            if playlist:
+                async def read_playlist():
+                    entries = []
+                    async for line in self.process.stdout:
+                        item = json.loads(line)
+                        if not isinstance(item, dict):
+                            raise ValueError("Некорректный элемент плейлиста")
+                        entries.append({"id": item.get("id"), "title": item.get("title")})
+                    await self.process.wait()
+                    return self.process.returncode, entries, b""
+                return await asyncio.wait_for(read_playlist(), timeout)
             stdout, stderr = await asyncio.wait_for(self.process.communicate(), timeout)
             return self.process.returncode, stdout, stderr
         except BaseException:
@@ -221,13 +233,11 @@ class PlaylistSync:
                 common = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-plugin-dirs", "--no-cache-dir",
                           "--no-cookies", "--no-warnings", "--retries", "1",
                           "--socket-timeout", "20", "--sleep-requests", "1"]
-                code, out, err = await self.command(common + [
-                    "--flat-playlist", "--dump-single-json", "--playlist-end", "500",
-                    self.config["url"]], stage, 180)
+                code, entries, err = await self.command(common + [
+                    "--flat-playlist", "--dump-json", "--lazy-playlist",
+                    self.config["url"]], stage, 600, playlist=True)
                 if code != 0:
                     raise RuntimeError("Не удалось прочитать плейлист; проверьте доступ и ограничения YouTube")
-                data = json.loads(out)
-                entries = data.get("entries")
                 if not isinstance(entries, list):
                     raise RuntimeError("YouTube не вернул список треков")
                 library = self.get_library()
@@ -297,8 +307,6 @@ class PlaylistSync:
                 self.state["message"] = f"Готово: загружено {downloaded}, пропущено {skipped}, не распознано {uncertain}."
                 if downloaded >= MAX_PER_RUN:
                     self.state["message"] += " Лимит за запуск; остальные будут проверены при следующем запуске."
-                if len(entries) >= 500:
-                    self.state["message"] += " Проверены только первые 500 элементов плейлиста."
         except asyncio.CancelledError:
             self.state["message"] = "Загрузка прервана"
             raise

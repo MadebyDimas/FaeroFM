@@ -2,9 +2,10 @@ import asyncio
 import ast
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
@@ -69,15 +70,15 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                                 "times": ["03:00", "15:00"], "enabled": False})
             commands = []
 
-            async def fake_command(args, stage, timeout):
+            async def fake_command(args, stage, timeout, playlist=False):
                 commands.append(args)
                 if "--flat-playlist" in args:
-                    return 0, json.dumps({"entries": [
+                    return 0, [
                         {"id": "AAAAAAAAAAA", "title": "Existing"},
                         {"id": "BBBBBBBBBBB", "title": "Artist - Song (Official Video)"},
                         {"id": "CCCCCCCCCCC", "title": "Another - Track"},
                         {"id": "DDDDDDDDDDD", "title": "Song"},
-                    ]}).encode(), b""
+                    ], b""
                 if "--extract-audio" in args:
                     (stage / "CCCCCCCCCCC.mp3").write_bytes(b"audio")
                     return 0, b"", b""
@@ -95,6 +96,76 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(sum("--extract-audio" in args for args in commands), 1)
             self.assertFalse(sync.config["enabled"])
 
+    async def test_import_reaches_new_track_after_600_existing_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            (music / "youtube-AAAAAAAAAAA.mp3").write_bytes(b"existing")
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+            commands = []
+
+            async def fake_command(args, stage, timeout, playlist=False):
+                commands.append(args)
+                if playlist:
+                    return 0, ([{"id": "AAAAAAAAAAA", "title": "Existing"}] * 600
+                               + [{"id": "CCCCCCCCCCC", "title": "Artist - New"}]), b""
+                if "--extract-audio" in args:
+                    (stage / "CCCCCCCCCCC.mp3").write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                await sync.run()
+            self.assertEqual((music / "youtube-CCCCCCCCCCC.mp3").read_bytes(), b"audio")
+            self.assertNotIn("--playlist-end", commands[0])
+            self.assertIn("--dump-json", commands[0])
+
+    async def test_streamed_playlist_reads_more_than_500_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            sync = PlaylistSync(stage / "data", stage, lambda: [])
+            script = ("import json\n"
+                      "for i in range(650):\n"
+                      " print(json.dumps({'id':str(i),'title':'Track','extra':'x'*1024}))\n")
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                code, entries, _ = await sync.command([sys.executable, "-c", script], stage, 30, playlist=True)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(entries), 650)
+            self.assertEqual(entries[-1], {"id": "649", "title": "Track"})
+
+    async def test_download_limit_continues_on_next_run(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+            entries = [{"id": f"{i:011d}", "title": f"Artist - Track {i}"} for i in range(21)]
+
+            async def fake_command(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, entries, b""
+                if "--extract-audio" in args:
+                    video_id = args[-1].split("=")[-1]
+                    (stage / (video_id + ".mp3")).write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                await sync.run()
+                self.assertEqual(len(list(music.glob("*.mp3"))), 20)
+                self.assertIn("Лимит за запуск", sync.state["message"])
+                await sync.run()
+            self.assertEqual(len(list(music.glob("*.mp3"))), 21)
+            self.assertEqual(len(sync.state["processed"]), 21)
+
     async def test_failed_playlist_does_not_touch_music(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -104,7 +175,7 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
                                 "times": ["03:00"], "enabled": False})
 
-            async def failed(*args):
+            async def failed(*args, **kwargs):
                 return 1, b"", b"HTTP 429"
 
             sync.command = failed
