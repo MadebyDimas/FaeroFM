@@ -51,17 +51,22 @@ header("Expires: 0");
                     <h1 class="fm-page-title">О радиостанции FaeroFM</h1>
 
                     <div class="fm-content-text">
-                        <strong>FaeroFM</strong> — некоммерческое фанатское интернет-радио для тех, кто помнит или хочет впервые услышать музыку нулевых.<br>
-                        Те самые песни из поездок с родителями на море, из Galaxy S3 друга, MP3-плеера сестры или радиоприёмника. Хиты, которые когда-то играли повсюду и которые хочется услышать снова.<br>
+                        <strong>FaeroFM</strong> — некоммерческое фанатское интернет-радио для тех, кто помнит или хочет впервые услышать музыку нулевых.
+                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
+                        Те самые песни из поездок с родителями на море, из Galaxy S3 друга, MP3-плеера сестры или радиоприёмника. Хиты, которые когда-то играли повсюду и которые хочется услышать снова.
+                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
                         Мы собрали их в одном эфире — <strong>24/7, без регистрации, рекламы и прочего мусора.</strong>
                     </div>
                     <div class="fm-content-text">
-                        FaeroFM работает не только в браузере. Подключайтесь через <strong>Winamp, AIMP, VLC, Windows Media Player и другие</strong> — просто откройте наш <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" rel="noopener noreferrer">M3U</a> или <a href="/playlist.pls" target="_blank" download="FaeroFM.pls" rel="noopener noreferrer">PLS</a> плейлист или <a href="//potok.faero.top" target="_blank" rel="noopener noreferrer">potok.faero.top</a>.<br>
+                        FaeroFM работает не только в браузере. Подключайтесь через <strong>Winamp, AIMP, VLC, Windows Media Player и другие</strong> — просто откройте наш <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" rel="noopener noreferrer">M3U</a> или <a href="/playlist.pls" target="_blank" download="FaeroFM.pls" rel="noopener noreferrer">PLS</a> плейлист или <a href="//potok.faero.top" target="_blank" rel="noopener noreferrer">potok.faero.top</a>.
+                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
                         Сайт станции вроде бы похож на те самые старые станции — простые, ламповые. Он работает даже на <strong>Internet Explorer 6</strong>, что ж тут говорить.
                     </div>
                     <div class="fm-content-text">
-                        Есть любимый трек? Делитесь им, общайтесь с другими слушателями и просто заглядывайте к нам в <strong><a href="//faerochat.t.me" target="_blank" rel="noopener noreferrer">Telegram-чат</a></strong>.<br>
-                        FaeroFM — один из проектов <strong><a href="//faero.top" target="_blank" rel="noopener noreferrer">Faero.Top</a></strong> — портала, который пытается сохранить атмосферу классического веба и сделать её снова пригодной для повседневного использования.<br>
+                        Есть любимый трек? Делитесь им, общайтесь с другими слушателями и просто заглядывайте к нам в <strong><a href="//faerochat.t.me" target="_blank" rel="noopener noreferrer">Telegram-чат</a></strong>.
+                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
+                        FaeroFM — один из проектов <strong><a href="//faero.top" target="_blank" rel="noopener noreferrer">Faero.Top</a></strong> — портала, который пытается сохранить атмосферу классического веба и сделать её снова пригодной для повседневного использования.
+                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
                         Также исходный код проекта есть на <strong><a href="https://github.com/MadebyDimas/FaeroFM" target="_blank" rel="noopener noreferrer">GitHub</a></strong>.
                     </div>
                 </div>
