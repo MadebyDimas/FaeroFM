@@ -302,7 +302,7 @@
     .progress-track {
       height: 6px;
       background-color: #E0E0E0;
-      border-radius: 3px;
+      border-radius: 2px;
       overflow: hidden;
       position: relative;
     }
@@ -569,26 +569,26 @@
     .badge-source { background: #302e29; color: #d8d0c0; }
     .badge-source-request { background: #47351b; color: #f5d17a; }
     .badge-pending { background: #302e29; color: #c4baaa; }
-    .listener-status { padding: 3px 8px; border-radius: 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .listener-status { padding: 3px 8px; border-radius: 2px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
     .listener-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .listener-online { background: #253b29; color: #add8a9; }
     .listener-offline { background: #302e29; color: #c0b7a9; }
     .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; padding: 0 14px 20px; }
-    .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 4px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
+    .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 2px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
     .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
     .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
     .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; }
     .tab-btn.active::after { display: none; }
     .main-container { max-width: 1250px; margin: 24px auto 24px 230px; padding: 0 24px; }
-    .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
+    .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; border-radius: 2px; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
     .card-header, .pagination-bar { border-color: #423a2c; }
     .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
     .np-artist, .btn-flat, .btn-outline { color: #f2c458; }
     a:not(.btn) { color: #f2c458; }
     a:not(.btn):hover { color: #ffe19a; }
-    .btn { border-radius: 4px; text-transform: none; letter-spacing: .1px; font-weight: 500; }
+    .btn { border-radius: 2px; text-transform: none; letter-spacing: .1px; font-weight: 500; }
     .btn:focus-visible { outline: 2px solid #ffe19a; outline-offset: 2px; }
     .btn-amber, .btn-raised { background: #e1aa2f; color: #17130a; box-shadow: none; }
     .btn-amber:hover, .btn-raised:hover { background: #f5c550; box-shadow: none; }
@@ -609,9 +609,9 @@
     }
     .search-input:focus { background: #25231f; border-color: #e4b237; box-shadow: 0 0 0 1px #e4b237; }
     .file-input { max-width: 100%; color: #c9bfaa; font-family: 'Ubuntu', sans-serif; }
-    .file-input::file-selector-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 4px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
+    .file-input::file-selector-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 2px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
     .file-input::file-selector-button:hover { background: #4b4030; }
-    .file-input::-webkit-file-upload-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 4px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
+    .file-input::-webkit-file-upload-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 2px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
     input[type="range"] { accent-color: #e1aa2f; color-scheme: dark; cursor: pointer; }
     input[type="range"]:focus-visible { outline: 2px solid #ffe19a; outline-offset: 4px; }
     .page-btn:hover:not(:disabled), .move-btn:hover:not(:disabled) { background: #4a3a1c; color: #ffdc7b; border-color: #a58134; }
@@ -711,7 +711,7 @@
               </button>
             </div>
 
-            <div id="np-next-box" style="margin-top: 16px; padding: 12px 16px; background: #ECEFF1; border-radius: 4px; font-size: 13.5px; color: #37474F; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #1976D2;">
+            <div id="np-next-box" style="margin-top: 16px; padding: 12px 16px; background: #ECEFF1; border-radius: 2px; font-size: 13.5px; color: #37474F; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #1976D2;">
               <div><strong>Далее в эфире:</strong> <span id="np-next-txt" style="color: #1565C0; font-weight: 500;">Загрузка очереди...</span></div>
               <button class="btn btn-flat btn-sm" onclick="switchTab('queue');">Вся очередь</button>
             </div>
@@ -900,22 +900,22 @@
     <!-- TAB 6: IP-СТАТИСТИКА -->
     <section id="tab-ipstats" class="tab-panel">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px;">
-        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #2e7d32;">
+        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #2e7d32;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Сейчас в эфире</div>
           <div id="stat-card-online" style="font-size: 28px; font-weight: 700; color: #2e7d32; margin-top: 4px;">0</div>
           <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">подключений, кроме localhost</div>
         </div>
-        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #005a9e;">
+        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #005a9e;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">IP-адресов</div>
           <div id="stat-card-unique" style="font-size: 28px; font-weight: 700; color: #005a9e; margin-top: 4px;">0</div>
           <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">в доступных журналах и сейчас</div>
         </div>
-        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f57c00;">
+        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f57c00;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Передано трафика</div>
           <div id="stat-card-traffic" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">0 МБ</div>
           <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">журналы + оценка активных сессий</div>
         </div>
-        <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #7b1fa2;">
+        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #7b1fa2;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Суммарное время</div>
           <div id="stat-card-hours" style="font-size: 28px; font-weight: 700; color: #7b1fa2; margin-top: 4px;">0ч 0м</div>
           <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">сумма времени подключений</div>
@@ -1011,7 +1011,7 @@
           </div>
         </div>
         <div style="padding: 16px;">
-          <pre id="log-viewer" style="background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:4px; font-family:monospace; font-size:12px; height:450px; overflow-y:auto; white-space:pre-wrap; word-break:break-all;">Загрузка журнала...</pre>
+          <pre id="log-viewer" style="background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:2px; font-family:monospace; font-size:12px; height:450px; overflow-y:auto; white-space:pre-wrap; word-break:break-all;">Загрузка журнала...</pre>
         </div>
       </div>
     </section>
