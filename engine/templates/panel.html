@@ -163,9 +163,7 @@
       color: #212121;
     }
     .card-subtitle {
-      font-size: 13px;
-      color: #757575;
-      margin-top: 2px;
+      display: none;
     }
 
     /* BUTTONS */
@@ -1140,9 +1138,7 @@
         const np = data.now_playing || {};
         const song = np.song || {};
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
-        const peak = (data.listeners && data.listeners.unique !== undefined) ? data.listeners.unique : listeners;
-
-        document.getElementById('top-listeners').textContent = 'Подключений Icecast: ' + listeners + ' (пик: ' + peak + ')';
+        document.getElementById('top-listeners').textContent = 'Подключений: ' + listeners;
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
         document.getElementById('np-artist-txt').textContent = song.artist || 'FaeroFM';
         const albumKey = albumTrackKey(song);
