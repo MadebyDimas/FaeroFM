@@ -587,12 +587,19 @@
     .card-header, .pagination-bar { border-color: #423a2c; }
     .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
     .np-artist, .btn-flat, .btn-outline { color: #f2c458; }
+    a:not(.btn) { color: #f2c458; }
+    a:not(.btn):hover { color: #ffe19a; }
+    .btn { border-radius: 4px; text-transform: none; letter-spacing: .1px; font-weight: 500; }
+    .btn:focus-visible { outline: 2px solid #ffe19a; outline-offset: 2px; }
+    .btn-amber, .btn-raised { background: #e1aa2f; color: #17130a; box-shadow: none; }
+    .btn-amber:hover, .btn-raised:hover { background: #f5c550; box-shadow: none; }
+    .btn-outline { background: #373126; border: 0; color: #f0debb; }
+    .btn-outline:hover { background: #4b4030; border: 0; color: #fff0c7; box-shadow: none; }
+    .btn-outline-danger { background: #482522; border: 0; color: #ffc3b9; }
+    .btn-outline-danger:hover { background: #65312c; border: 0; color: #ffe0da; box-shadow: none; }
     #np-next-box { background: #29251d !important; border-color: #c99c35 !important; color: #e8dfcd !important; }
     #np-next-txt { color: #f2c458 !important; }
-    .btn-raised, .page-btn.active { background: #e1aa2f; color: #17130a; }
-    .btn-raised:hover { background: #f5c550; }
-    .btn-outline { border-color: #9b7b37; }
-    .btn-flat:hover, .btn-outline:hover { background: #3a301d; }
+    .btn-flat:hover { background: #3a301d; }
     .progress-track { background: #413a30; }
     .progress-fill { background: #e4b237; }
     .md-table th, .md-table td { border-color: #3c372d; }
@@ -633,7 +640,6 @@
     </div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
-      <div class="badge badge-info">192 kbps MP3</div>
       <button class="btn btn-flat-light btn-sm" onclick="refreshAllData();">Обновить</button>
     </div>
   </header>
@@ -685,8 +691,8 @@
             </div>
 
             <div class="controls-row">
-              <button class="btn btn-amber" onclick="triggerJingle();">
-                Сыграть джингл сейчас
+              <button class="btn btn-outline" onclick="triggerJingle();">
+                Сыграть джингл
               </button>
               <button class="btn btn-raised" onclick="skipTrack();">
                 Пропустить трек
@@ -695,13 +701,13 @@
                 Перезапустить вещание
               </button>
               <button class="btn btn-outline" onclick="rescanLibrary();">
-                Пересканировать медиатеку
+                Обновить медиатеку
               </button>
             </div>
 
             <div id="np-next-box" style="margin-top: 16px; padding: 12px 16px; background: #ECEFF1; border-radius: 4px; font-size: 13.5px; color: #37474F; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #1976D2;">
               <div><strong>Далее в эфире:</strong> <span id="np-next-txt" style="color: #1565C0; font-weight: 500;">Загрузка очереди...</span></div>
-              <button class="btn btn-flat btn-sm" onclick="switchTab('queue');" style="color: #1976D2; font-weight: 500;">Вся очередь</button>
+              <button class="btn btn-flat btn-sm" onclick="switchTab('queue');">Вся очередь</button>
             </div>
           </div>
         </div>
@@ -1264,7 +1270,7 @@
             </td>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-            <td style="color: #1976D2;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+            <td style="color: #f2c458;">${escapeHtml(item.artist || 'FaeroFM')}</td>
             <td><span class="badge ${isReq ? 'badge-source-request' : 'badge-source'}">${escapeHtml(src)}</span></td>
             <td style="text-align: right; white-space: nowrap;">
               <button class="btn btn-flat btn-sm" style="color: #2E7D32; margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
@@ -1428,7 +1434,7 @@
             <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
             <td style="color: #757575;">${escapeHtml(j.size_mb || 0)} МБ</td>
             <td style="text-align: right; white-space: nowrap;">
-              <button class="btn btn-flat btn-sm" style="color: #1976D2;" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
+              <button class="btn btn-flat btn-sm" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
               <button class="btn btn-flat btn-sm" style="color: #D32F2F;" onclick="deleteJingle(${htmlJsArg(j.id)});">Удалить</button>
             </td>
           </tr>`;
@@ -1605,7 +1611,7 @@
         html += `<tr>
           <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
           <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-          <td style="color: #1976D2;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+          <td style="color: #f2c458;">${escapeHtml(item.artist || 'FaeroFM')}</td>
           <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
           <td style="color: #757575;">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
@@ -1719,7 +1725,7 @@
           html += `<tr>
             <td style="font-family:monospace;font-size:13px;font-weight:600;color:#212121;">${escapeHtml(ip.ip)}</td>
             <td style="font-size:13px;color:#424242;">${escapeHtml(ip.location)}</td>
-            <td style="font-size:13px;color:#1565c0;" title="${rawUa}">${escapeHtml(ip.user_agent)}</td>
+            <td style="font-size:13px;color:#f2c458;" title="${rawUa}">${escapeHtml(ip.user_agent)}</td>
             <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.connections)}</td>
             <td style="text-align:center;font-size:13px;font-weight:600;color:#2e7d32;">${escapeHtml(ip.traffic_str)}</td>
             <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.duration_str)}</td>
@@ -1773,7 +1779,7 @@
           html += `<tr>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(song.title || song.text || 'Трек')}</td>
-            <td style="color: #1976D2;">${escapeHtml(song.artist || 'FaeroFM')}</td>
+            <td style="color: #f2c458;">${escapeHtml(song.artist || 'FaeroFM')}</td>
             <td style="color: #757575;">${escapeHtml(playedAt)}</td>
           </tr>`;
         });
