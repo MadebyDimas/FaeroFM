@@ -645,6 +645,7 @@
     </div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
+      <div class="badge badge-info" id="top-tracks">Песен: —</div>
       <a href="https://fm.faero.top" target="_blank" rel="noopener noreferrer" class="btn btn-flat btn-sm">Сайт станции</a>
       <button class="btn btn-flat btn-sm" onclick="refreshAllData();">Обновить</button>
     </div>
@@ -1637,12 +1638,26 @@
       }
     }
 
+    async function updateTrackCount() {
+      const badge = document.getElementById('top-tracks');
+      try {
+        const response = await fetch('/api/station/1/requests', {cache: 'no-store'});
+        if (!response.ok) throw new Error('Library unavailable');
+        const tracks = await response.json();
+        if (!Array.isArray(tracks)) throw new Error('Invalid library response');
+        badge.textContent = 'Песен: ' + tracks.length;
+      } catch (e) {
+        badge.textContent = 'Песен: —';
+      }
+    }
+
     async function loadLibrary() {
       try {
         if (fullLibrary.length === 0) {
           const res = await fetch('/api/station/1/requests');
           fullLibrary = await res.json();
         }
+        document.getElementById('top-tracks').textContent = 'Песен: ' + fullLibrary.length;
         currentFilteredLibrary = fullLibrary || [];
         renderLibraryPage(1);
       } catch (e) {
@@ -2007,6 +2022,7 @@
     function refreshAllData() {
       fetchNowPlaying();
       loadQueuePreview();
+      updateTrackCount();
       const active = document.querySelector('.tab-panel.active');
       if (active) {
         const id = active.id.replace('tab-', '');
@@ -2026,8 +2042,10 @@
     // Init
     fetchNowPlaying();
     loadQueuePreview();
+    updateTrackCount();
     setInterval(fetchNowPlaying, 2500);
     setInterval(loadQueuePreview, 5000);
+    setInterval(updateTrackCount, 60000);
     setInterval(() => {
       const panel = document.getElementById('tab-downloads');
       if (panel && panel.classList.contains('active')) loadPlaylistSync(false);

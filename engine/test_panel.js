@@ -30,6 +30,18 @@ async function main() {
   assert.strictEqual(elements['cfg-limiter'].value, 0);
   assert.strictEqual(elements['cfg-crossfade'].value, 3.5);
 
+  const trackElements = { 'top-tracks': { textContent: '' } };
+  const tracksCtx = vm.createContext({
+    document: { getElementById: id => trackElements[id] },
+    fetch: async () => ({ ok: true, json: async () => [{}, {}, {}] })
+  });
+  vm.runInContext(extract('    async function updateTrackCount()', '    async function loadLibrary()'), tracksCtx);
+  await tracksCtx.updateTrackCount();
+  assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: 3');
+  tracksCtx.fetch = async () => ({ ok: false });
+  await tracksCtx.updateTrackCount();
+  assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: —');
+
   const messages = [];
   let reloads = 0;
   const jingleCtx = vm.createContext({
