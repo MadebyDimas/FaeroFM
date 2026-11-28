@@ -19,7 +19,7 @@ python3 -m py_compile engine/*.py
 
 ```sh
 cd engine
-python3 -m unittest -v test_automix test_generated_config test_cover_hash test_wav_tags
+python3 -m unittest -v test_automix test_generated_config test_cover_hash test_wav_tags test_listener_stats
 node test_panel.js
 ```
 

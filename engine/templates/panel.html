@@ -563,6 +563,56 @@
       cursor: not-allowed;
     }
 
+    body { background: #0d0d0d; color: #eeeae0; }
+    .app-bar { background: #15130f; border-bottom: 1px solid #57451c; box-shadow: none; padding-left: 254px; }
+    .app-title, .card-title, .np-title { color: #f6f1e6; }
+    .app-title { color: #f8c849; font-weight: 700; }
+    .badge-info { background: #342c1b; color: #f5d982; }
+    .badge-live { background: #29422b; color: #c5e6be; }
+    .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
+    .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; padding: 0 14px 20px; }
+    .tab-btn { width: 100%; text-align: left; color: #c9bfaa; padding: 12px 14px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
+    .tab-btn:hover { background: #30291c; color: #fff0c7; }
+    .tab-btn.active { background: #45351a; color: #ffcd50; }
+    .tab-btn.active::after { top: 5px; bottom: 5px; left: 0; right: auto; width: 3px; height: auto; background: #f8c13d; }
+    .main-container { max-width: 1250px; margin: 24px auto 24px 230px; padding: 0 24px; }
+    .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
+    .card-header, .pagination-bar { border-color: #423a2c; }
+    .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
+    .np-artist, .btn-flat, .btn-outline { color: #f2c458; }
+    #np-next-box { background: #29251d !important; border-color: #c99c35 !important; color: #e8dfcd !important; }
+    #np-next-txt { color: #f2c458 !important; }
+    .btn-raised, .page-btn.active { background: #e1aa2f; color: #17130a; }
+    .btn-raised:hover { background: #f5c550; }
+    .btn-outline { border-color: #9b7b37; }
+    .btn-flat:hover, .btn-outline:hover { background: #3a301d; }
+    .progress-track { background: #413a30; }
+    .progress-fill { background: #e4b237; }
+    .md-table th, .md-table td { border-color: #3c372d; }
+    .md-table td { color: #e9e3d6; }
+    .md-table tr:hover td { background: #2b271f; }
+    .search-input, .pagination-select, .page-btn, .move-btn, input:not([type="range"]):not([type="file"]), select, textarea {
+      background: #25231f; border-color: #554b39; color: #f2ece0;
+    }
+    .search-input:focus { background: #25231f; border-color: #e4b237; box-shadow: 0 0 0 1px #e4b237; }
+    .page-btn:hover:not(:disabled), .move-btn:hover:not(:disabled) { background: #4a3a1c; color: #ffdc7b; border-color: #a58134; }
+    .page-btn.active { background: #e1aa2f; color: #17130a; border-color: #e1aa2f; }
+    .queue-row.dragging { background: #57421d !important; }
+    .queue-row.drag-over-top td { border-top-color: #e4b237 !important; }
+    .queue-row.drag-over-bottom td { border-bottom-color: #e4b237 !important; }
+    #ipstats-table-body td[style] { color: #ddd5c7 !important; }
+    #tab-ipstats > div:first-child > div > div:first-child { color: #c4b9a4 !important; }
+    #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
+    .menu-toggle { display: none; }
+    @media (max-width: 800px) {
+      .app-bar { padding: 12px 16px; position: static; }
+      .menu-toggle { display: inline-flex; }
+      .tabs-bar { transform: translateX(-100%); transition: transform .2s ease; width: 230px; box-shadow: 4px 0 18px rgba(0,0,0,.5); }
+      .tabs-bar.open { transform: translateX(0); }
+      .main-container { margin: 18px auto; padding: 0 14px; }
+      .app-subtitle { display: none; }
+      .md-card { padding: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -570,19 +620,21 @@
   <!-- APP BAR -->
   <header class="app-bar">
     <div class="app-title-box">
+      <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()">Меню</button>
       <span class="app-title">FaeroFM</span>
       <span class="app-subtitle">Студия управления эфиром</span>
     </div>
     <div class="app-bar-actions">
-      <div class="badge badge-live">В ЭФИРЕ</div>
-      <div class="badge badge-info" id="top-listeners">Слушателей: 0</div>
+      <div class="badge badge-info" id="top-listeners">Подключений: —</div>
       <div class="badge badge-info">192 kbps MP3</div>
       <button class="btn btn-flat-light btn-sm" onclick="refreshAllData();">Обновить</button>
     </div>
   </header>
 
   <!-- NAVIGATION TABS -->
-  <nav class="tabs-bar">
+  <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
+    <div class="sidebar-title">FaeroFM Studio</div>
+    <button class="btn btn-flat-light btn-sm menu-toggle" type="button" onclick="toggleMenu()">Закрыть меню</button>
     <button class="tab-btn active" onclick="switchTab('nowplaying')">Эфир</button>
     <button class="tab-btn" onclick="switchTab('queue')">Очередь</button>
     <button class="tab-btn" onclick="switchTab('history')">История</button>
@@ -811,22 +863,22 @@
         <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #2e7d32;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Сейчас в эфире</div>
           <div id="stat-card-online" style="font-size: 28px; font-weight: 700; color: #2e7d32; margin-top: 4px;">0</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">активных слушателей</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">подключений, кроме localhost</div>
         </div>
         <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #005a9e;">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Уникальных слушателей</div>
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">IP-адресов</div>
           <div id="stat-card-unique" style="font-size: 28px; font-weight: 700; color: #005a9e; margin-top: 4px;">0</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">всего в базе потока</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">в доступных журналах и сейчас</div>
         </div>
         <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #f57c00;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Передано трафика</div>
           <div id="stat-card-traffic" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">0 МБ</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">объем аудиоданных</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">журналы + оценка активных сессий</div>
         </div>
         <div style="background: #ffffff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #7b1fa2;">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Суммарное время</div>
           <div id="stat-card-hours" style="font-size: 28px; font-weight: 700; color: #7b1fa2; margin-top: 4px;">0ч 0м</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">общее время эфира</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">сумма времени подключений</div>
         </div>
       </div>
 
@@ -834,7 +886,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">IP-статистика слушателей</h2>
-            <div class="card-subtitle">История подключений к потоку по IP-адресам, сетям и плеерам</div>
+            <div class="card-subtitle">Текущий и предыдущий журнал Icecast. IP не равен человеку; прокси может скрывать слушателей.</div>
           </div>
           <button class="btn btn-flat btn-sm" onclick="loadIpStats();">Обновить</button>
         </div>
@@ -1010,7 +1062,15 @@
       return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
     }
 
+    function toggleMenu(force) {
+      const sidebar = document.getElementById('sidebar');
+      const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      document.querySelector('[aria-controls="sidebar"]').setAttribute('aria-expanded', String(open));
+    }
+
     function switchTab(tabId) {
+      toggleMenu(false);
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
@@ -1064,7 +1124,7 @@
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
         const peak = (data.listeners && data.listeners.unique !== undefined) ? data.listeners.unique : listeners;
 
-        document.getElementById('top-listeners').textContent = 'Слушателей: ' + listeners + ' (пик: ' + peak + ')';
+        document.getElementById('top-listeners').textContent = 'Подключений Icecast: ' + listeners + ' (пик: ' + peak + ')';
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
         document.getElementById('np-artist-txt').textContent = song.artist || 'FaeroFM';
         const albumKey = albumTrackKey(song);
@@ -1622,10 +1682,7 @@
       try {
         const res = await fetch('/api/station/1/ip_stats');
         const data = await res.json();
-        if (data.error) {
-          tbody.innerHTML = `<tr><td colspan="9" style="color:red;text-align:center;">${escapeHtml(data.error)}</td></tr>`;
-          return;
-        }
+        if (!res.ok || data.error) throw new Error(data.error || 'Ошибка загрузки');
 
         const cardOnline = document.getElementById('stat-card-online');
         const cardUnique = document.getElementById('stat-card-unique');
@@ -1648,7 +1705,7 @@
 
           const actionBtn = (ip.is_online && ip.client_id)
             ? `<button class="btn btn-flat btn-sm" style="color:#d32f2f;padding:2px 8px;font-size:12px;" onclick="kickListener(${htmlJsArg(ip.client_id)}, ${htmlJsArg(ip.ip)})">Отключить</button>`
-            : '<span style="color:#bdbdbd;">—</span>';
+            : (ip.is_online && ip.active_sessions > 1 ? '<span title="Несколько подключений с одного IP">Несколько сессий</span>' : '<span style="color:#bdbdbd;">—</span>');
 
           const rawUa = escapeHtml(ip.raw_user_agent || '');
 
@@ -1666,6 +1723,9 @@
         });
         tbody.innerHTML = html;
       } catch (e) {
+        ['stat-card-online', 'stat-card-unique', 'stat-card-traffic', 'stat-card-hours'].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
         tbody.innerHTML = '<tr><td colspan="9" style="color:red;text-align:center;">Ошибка загрузки</td></tr>';
       }
     }

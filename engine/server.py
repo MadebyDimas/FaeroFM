@@ -1582,9 +1582,9 @@ output.icecast(
                                 "connected_str": f"{conn // 60} мин {conn % 60} сек" if conn >= 60 else f"{conn} сек"
                             })
                         return clients
-        except Exception:
-            pass
-        return []
+                    raise RuntimeError(f"Icecast listclients: HTTP {resp.status}")
+        except Exception as exc:
+            raise RuntimeError("Не удалось получить список подключений Icecast") from exc
 
     async def kick_listener(self, client_id: str) -> bool:
         try:
@@ -2620,7 +2620,7 @@ def _read_ip_stats_sync(active_clients):
     for c in active_clients:
         cip = c.get("ip", "")
         if cip and cip not in ("127.0.0.1", "::1", "localhost"):
-            active_ips[cip] = c
+            active_ips.setdefault(cip, []).append(c)
 
     ip_data = {}
     log_files = ["/var/log/icecast2/access.log"]
@@ -2676,17 +2676,21 @@ def _read_ip_stats_sync(active_clients):
                             if ua and ua != "-":
                                 d["raw_user_agent"] = ua
                                 d["user_agent"] = clean_user_agent(ua)
-        except Exception:
-            pass
+        except FileNotFoundError:
+            if lf == log_files[0]:
+                raise
+        except OSError as exc:
+            raise RuntimeError("Не удалось прочитать журнал Icecast") from exc
 
-    for ip, ac in active_ips.items():
+    for ip, sessions in active_ips.items():
+        ac = sessions[0]
         ac_ua = ac.get("user_agent", "")
-        ac_conn = ac.get("connected", 0)
+        ac_conn = sum(max(0, int(session.get("connected", 0))) for session in sessions)
         if ip not in ip_data:
             ip_data[ip] = {
                 "ip": ip,
                 "location": ac.get("network") or resolve_ip_location(ip),
-                "connections": 1,
+                "connections": len(sessions),
                 "bytes": int(ac_conn * 24000),
                 "seconds": ac_conn,
                 "last_seen_ts": time.time(),
@@ -2695,13 +2699,16 @@ def _read_ip_stats_sync(active_clients):
                 "raw_user_agent": ac_ua,
                 "user_agent": clean_user_agent(ac_ua),
                 "is_online": True,
-                "client_id": ac.get("id")
+                "client_id": ac.get("id") if len(sessions) == 1 else None,
+                "active_sessions": len(sessions)
             }
         else:
             d = ip_data[ip]
             d["is_online"] = True
             d["last_seen"] = "В эфире прямо сейчас"
-            d["client_id"] = ac.get("id")
+            d["client_id"] = ac.get("id") if len(sessions) == 1 else None
+            d["active_sessions"] = len(sessions)
+            d["connections"] += len(sessions)
             d["seconds"] += ac_conn
             d["bytes"] += int(ac_conn * 24000)
             if ac_ua and ac_ua != "-":
@@ -2749,7 +2756,8 @@ def _read_ip_stats_sync(active_clients):
 
     return {
         "total_unique": len(stats),
-        "online_count": len(active_ips),
+        "online_count": sum(len(sessions) for sessions in active_ips.values()),
+        "online_ips": len(active_ips),
         "total_traffic_str": total_traffic_str,
         "total_hours_str": total_hours_str,
         "items": stats
