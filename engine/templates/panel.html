@@ -625,15 +625,54 @@
     #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
     .menu-toggle { display: none; }
     .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .sidebar-backdrop { display: none; }
+    .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dsp-controls { padding: 24px; max-width: 680px; }
     @media (max-width: 800px) {
-      .app-bar { padding: 12px 16px; position: static; justify-content: space-between; }
-      .app-title-box { display: flex; }
+      .app-bar { padding: 8px 12px 10px; position: static; justify-content: space-between; gap: 4px; }
+      .app-title-box { display: flex; width: 100%; gap: 8px; }
+      .app-title { font-size: 18px; }
+      .app-bar-actions { width: 100%; gap: 4px 6px; }
+      .app-bar-actions .badge { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
+      .app-bar-actions .btn { min-height: 40px; padding: 0 6px; font-size: 12px; }
       .menu-toggle { display: inline-flex; width: 44px; height: 44px; padding: 0; }
-      .tabs-bar { transform: translateX(-100%); transition: transform .2s ease; width: 230px; box-shadow: 4px 0 18px rgba(0,0,0,.5); }
-      .tabs-bar.open { transform: translateX(0); }
-      .main-container { margin: 18px auto; padding: 0 14px; }
+      .tabs-bar { transform: translateX(-100%); visibility: hidden; pointer-events: none; transition: transform .2s ease, visibility .2s; width: min(280px, 85vw); box-shadow: 4px 0 18px rgba(0,0,0,.5); }
+      .tabs-bar.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+      .tabs-bar.open + .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 105; border: 0; background: rgba(0,0,0,.65); }
+      .main-container { margin: 14px auto; padding: 0 12px; }
       .app-subtitle { display: none; }
-      .md-card { padding: 16px; }
+      .md-card { padding: 16px; min-width: 0; }
+      .card-header { align-items: flex-start; gap: 10px; }
+      .card-title { font-size: 17px; }
+      .card-actions { width: 100%; }
+      .card-actions .btn { min-height: 40px; }
+      .np-layout { flex-direction: column; gap: 16px; }
+      .np-cover { width: 128px; height: 128px; }
+      .np-details { min-width: 0; width: 100%; }
+      .np-title { font-size: 19px; overflow-wrap: anywhere; }
+      .np-artist, .np-album { overflow-wrap: anywhere; }
+      .controls-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .controls-row .btn { width: 100%; min-height: 44px; height: auto; padding: 10px; text-align: center; white-space: normal; }
+      #np-next-box { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+      #np-next-box > div { min-width: 0; flex: 1 1 180px; }
+      #np-next-box .btn { min-height: 40px; }
+      .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .table-container::before { content: 'Прокрутите таблицу вправо →'; display: block; color: #b7ad9a; font-size: 12px; margin-bottom: 8px; }
+      .md-table { min-width: 650px; }
+      #tab-ipstats .md-table { min-width: 950px; }
+      .md-table th, .md-table td { padding: 10px; }
+      .md-table .btn-sm { min-height: 40px; }
+      .move-btn { height: 36px; min-width: 42px; padding: 0 6px; font-size: 11px; }
+      .pagination-bar, .pagination-info, .pagination-controls { gap: 8px; flex-wrap: wrap; }
+      .page-btn, .pagination-select { min-width: 40px; height: 40px; }
+      .search-input, .pagination-select { font-size: 16px; }
+      .upload-row { align-items: stretch; }
+      .file-input { width: 100%; }
+      .dsp-controls { padding: 4px 0; }
+      #tab-ipstats > div:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+      #tab-ipstats > div:first-child > div { padding: 12px !important; min-width: 0; overflow-wrap: anywhere; }
+      #tab-ipstats > div:first-child > div > div:nth-child(2) { font-size: 23px !important; }
+      .snackbar { min-width: 0; left: 12px; right: 12px; bottom: 12px; }
     }
   </style>
 </head>
@@ -670,6 +709,7 @@
     <button class="tab-btn" onclick="switchTab('logs')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg>Журналы</button>
     <button class="tab-btn" onclick="switchTab('services')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1"/><rect x="4" y="13" width="16" height="7" rx="1"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5"/></svg>Службы</button>
   </nav>
+  <button class="sidebar-backdrop" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"></button>
 
   <!-- MAIN CONTAINER -->
   <main class="main-container">
@@ -733,7 +773,7 @@
             <h2 class="card-title">Очередь вещания</h2>
             <div class="card-subtitle" id="queue-subtitle">Заказы слушателей и запланированные композиции. Передвигайте стрелочками или перетаскивайте мышкой.</div>
           </div>
-          <div style="display: flex; gap: 8px;">
+          <div class="card-actions">
             <button class="btn btn-flat btn-sm" onclick="loadQueue();">Обновить</button>
             <button class="btn btn-danger btn-sm" onclick="clearQueue();">Очистить очередь</button>
           </div>
@@ -808,7 +848,7 @@
             <h2 class="card-title">Фонотека станции</h2>
             <div class="card-subtitle" id="library-count-subtitle">Всего треков: загрузка...</div>
           </div>
-          <div style="white-space: nowrap;">
+          <div class="card-actions">
             <input type="file" id="library-upload-input" accept=".mp3,.flac,.m4a,.ogg,.wav,audio/*" multiple style="display: none;" onchange="uploadTrackFiles(this);">
             <button class="btn btn-raised btn-sm" onclick="uploadTrackClick();">Загрузить трек</button>
             <button class="btn btn-flat btn-sm" onclick="rescanLibrary();">Пересканировать папку</button>
@@ -968,7 +1008,7 @@
           </div>
           <button class="btn btn-raised btn-sm" onclick="saveSoundConfig();">Сохранить и применить DSP</button>
         </div>
-        <div style="padding: 24px; max-width: 680px;">
+        <div class="dsp-controls">
           <div style="margin-bottom: 20px;">
             <label style="display:block; font-weight:500; margin-bottom: 6px;">Длительность сведения (Crossfade Overlap): <strong id="lbl-crossfade">3.5</strong> сек</label>
             <input type="range" id="cfg-crossfade" min="1.0" max="8.0" step="0.5" value="3.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-crossfade').innerText = this.value;">
