@@ -42,6 +42,25 @@ async function main() {
   await tracksCtx.updateTrackCount();
   assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: —');
 
+  let menuOpen = false;
+  let expanded = '';
+  const menuCtx = vm.createContext({
+    document: {
+      getElementById: () => ({ classList: {
+        contains: () => menuOpen,
+        toggle: (_, value) => { menuOpen = value; }
+      } }),
+      querySelector: () => ({ setAttribute: (_, value) => { expanded = value; } })
+    }
+  });
+  vm.runInContext(extract('    function toggleMenu(force)', '    function switchTab(tabId)'), menuCtx);
+  menuCtx.toggleMenu();
+  assert.strictEqual(menuOpen, true);
+  assert.strictEqual(expanded, 'true');
+  menuCtx.toggleMenu(false);
+  assert.strictEqual(menuOpen, false);
+  assert.strictEqual(expanded, 'false');
+
   const messages = [];
   let reloads = 0;
   const jingleCtx = vm.createContext({

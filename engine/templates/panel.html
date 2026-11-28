@@ -574,7 +574,8 @@
     .listener-online { background: #253b29; color: #add8a9; }
     .listener-offline { background: #302e29; color: #c0b7a9; }
     .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
-    .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; padding: 0 14px 20px; }
+    .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 20px 14px; }
+    .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; }
     .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 2px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
     .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
@@ -623,10 +624,11 @@
     #tab-ipstats > div:first-child > div > div:first-child { color: #c4b9a4 !important; }
     #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
     .menu-toggle { display: none; }
+    .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     @media (max-width: 800px) {
       .app-bar { padding: 12px 16px; position: static; justify-content: space-between; }
       .app-title-box { display: flex; }
-      .menu-toggle { display: inline-flex; }
+      .menu-toggle { display: inline-flex; width: 44px; height: 44px; padding: 0; }
       .tabs-bar { transform: translateX(-100%); transition: transform .2s ease; width: 230px; box-shadow: 4px 0 18px rgba(0,0,0,.5); }
       .tabs-bar.open { transform: translateX(0); }
       .main-container { margin: 18px auto; padding: 0 14px; }
@@ -640,7 +642,7 @@
   <!-- APP BAR -->
   <header class="app-bar">
     <div class="app-title-box">
-      <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()">Меню</button>
+      <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <span class="app-title">FaeroFM Studio</span>
     </div>
     <div class="app-bar-actions">
@@ -653,8 +655,10 @@
 
   <!-- NAVIGATION TABS -->
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
-    <div class="sidebar-title">FaeroFM Studio</div>
-    <button class="btn btn-flat-light btn-sm menu-toggle" type="button" onclick="toggleMenu()">Закрыть меню</button>
+    <div class="sidebar-heading">
+      <div class="sidebar-title">FaeroFM Studio</div>
+      <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
     <button class="tab-btn active" onclick="switchTab('nowplaying')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>Эфир</button>
     <button class="tab-btn" onclick="switchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h12M4 16h9M17 15l4 2.5-4 2.5z"/></svg>Очередь</button>
     <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
