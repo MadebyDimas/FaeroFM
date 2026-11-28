@@ -571,10 +571,12 @@
     .badge-live { background: #29422b; color: #c5e6be; }
     .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; padding: 0 14px 20px; }
-    .tab-btn { width: 100%; text-align: left; color: #c9bfaa; padding: 12px 14px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
-    .tab-btn:hover { background: #30291c; color: #fff0c7; }
-    .tab-btn.active { background: #45351a; color: #ffcd50; }
-    .tab-btn.active::after { top: 5px; bottom: 5px; left: 0; right: auto; width: 3px; height: auto; background: #f8c13d; }
+    .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 4px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
+    .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
+    .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
+    .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; }
+    .tab-btn.active::after { display: none; }
     .main-container { max-width: 1250px; margin: 24px auto 24px 230px; padding: 0 24px; }
     .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
     .card-header, .pagination-bar { border-color: #423a2c; }
@@ -635,15 +637,15 @@
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
     <div class="sidebar-title">FaeroFM Studio</div>
     <button class="btn btn-flat-light btn-sm menu-toggle" type="button" onclick="toggleMenu()">Закрыть меню</button>
-    <button class="tab-btn active" onclick="switchTab('nowplaying')">Эфир</button>
-    <button class="tab-btn" onclick="switchTab('queue')">Очередь</button>
-    <button class="tab-btn" onclick="switchTab('history')">История</button>
-    <button class="tab-btn" onclick="switchTab('library')">Фонотека</button>
-    <button class="tab-btn" onclick="switchTab('jingles')">Джинглы</button>
-    <button class="tab-btn" onclick="switchTab('ipstats')">Статистика</button>
-    <button class="tab-btn" onclick="switchTab('sound')">Звук и DSP</button>
-    <button class="tab-btn" onclick="switchTab('logs')">Журналы</button>
-    <button class="tab-btn" onclick="switchTab('services')">Службы</button>
+    <button class="tab-btn active" onclick="switchTab('nowplaying')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>Эфир</button>
+    <button class="tab-btn" onclick="switchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h12M4 16h9M17 15l4 2.5-4 2.5z"/></svg>Очередь</button>
+    <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
+    <button class="tab-btn" onclick="switchTab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5-1 2 15-5 1z"/></svg>Фонотека</button>
+    <button class="tab-btn" onclick="switchTab('jingles')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 8l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Джинглы</button>
+    <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
+    <button class="tab-btn" onclick="switchTab('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16M3 8h4M10 15h4M17 10h4"/></svg>Звук и DSP</button>
+    <button class="tab-btn" onclick="switchTab('logs')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg>Журналы</button>
+    <button class="tab-btn" onclick="switchTab('services')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1"/><rect x="4" y="13" width="16" height="7" rx="1"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5"/></svg>Службы</button>
   </nav>
 
   <!-- MAIN CONTAINER -->
