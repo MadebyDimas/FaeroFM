@@ -562,7 +562,8 @@
     }
 
     body { background: #0d0d0d; color: #eeeae0; }
-    .app-bar { background: #15130f; border-bottom: 1px solid #57451c; box-shadow: none; padding-left: 254px; }
+    .app-bar { background: #15130f; border-bottom: 1px solid #57451c; box-shadow: none; padding-left: 254px; justify-content: flex-end; }
+    .app-title-box { display: none; }
     .app-title, .card-title, .np-title { color: #f6f1e6; }
     .app-title { color: #f8c849; font-weight: 700; }
     .badge-info { background: #342c1b; color: #f5d982; }
@@ -574,7 +575,7 @@
     .listener-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .listener-online { background: #253b29; color: #add8a9; }
     .listener-offline { background: #302e29; color: #c0b7a9; }
-    .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
+    .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; padding: 0 14px 20px; }
     .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 4px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
     .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -609,6 +610,10 @@
       background: #25231f; border-color: #554b39; color: #f2ece0;
     }
     .search-input:focus { background: #25231f; border-color: #e4b237; box-shadow: 0 0 0 1px #e4b237; }
+    .file-input { max-width: 100%; color: #c9bfaa; font-family: 'Ubuntu', sans-serif; }
+    .file-input::file-selector-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 4px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
+    .file-input::file-selector-button:hover { background: #4b4030; }
+    .file-input::-webkit-file-upload-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 4px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
     .page-btn:hover:not(:disabled), .move-btn:hover:not(:disabled) { background: #4a3a1c; color: #ffdc7b; border-color: #a58134; }
     .page-btn.active { background: #e1aa2f; color: #17130a; border-color: #e1aa2f; }
     .queue-row.dragging { background: #57421d !important; }
@@ -619,7 +624,8 @@
     #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
     .menu-toggle { display: none; }
     @media (max-width: 800px) {
-      .app-bar { padding: 12px 16px; position: static; }
+      .app-bar { padding: 12px 16px; position: static; justify-content: space-between; }
+      .app-title-box { display: flex; }
       .menu-toggle { display: inline-flex; }
       .tabs-bar { transform: translateX(-100%); transition: transform .2s ease; width: 230px; box-shadow: 4px 0 18px rgba(0,0,0,.5); }
       .tabs-bar.open { transform: translateX(0); }
@@ -635,8 +641,7 @@
   <header class="app-bar">
     <div class="app-title-box">
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()">Меню</button>
-      <span class="app-title">FaeroFM</span>
-      <span class="app-subtitle">Студия управления эфиром</span>
+      <span class="app-title">FaeroFM Studio</span>
     </div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
