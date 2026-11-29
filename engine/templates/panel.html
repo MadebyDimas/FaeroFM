@@ -635,8 +635,6 @@
     .sync-actions .btn { min-height: 40px; }
     .sync-actions .btn:disabled, .sync-block-head .btn:disabled { opacity: .55; cursor: default; }
     #playlist-sync-status { color: #e6d7b6; line-height: 1.55; overflow-wrap: anywhere; }
-    #playlist-sync-review { margin-top: 0; color: #e6d7b6; white-space: pre-wrap; overflow-wrap: anywhere; }
-    #playlist-sync-review:not(:empty) { margin-top: 14px; padding: 12px 14px; background: #221e16; border-left: 3px solid #e1aa2f; font-size: 13.5px; line-height: 1.6; }
     .sync-note { margin-top: 2px; color: #b7ad9a; font-size: 13px; line-height: 1.55; }
     .menu-toggle { display: none; }
     .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -942,7 +940,6 @@
             <button type="button" class="btn btn-outline btn-sm" id="playlist-sync-refresh" onclick="refreshPlaylistStatus()">Обновить статус</button>
           </div>
           <div id="playlist-sync-status" role="status">Загрузка состояния...</div>
-          <div id="playlist-sync-review"></div>
         </div>
         <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
       </div>
@@ -1245,8 +1242,6 @@
           savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
         }
         status.textContent = (data.running ? 'Выполняется. ' : '') + (data.message || 'Ожидание');
-        document.getElementById('playlist-sync-review').textContent = data.review && data.review.length
-          ? 'Проверьте вручную (совпадает название):\n' + data.review.join('\n') : '';
       } catch (e) {
         status.textContent = 'Не удалось получить состояние автозагрузки';
       }
