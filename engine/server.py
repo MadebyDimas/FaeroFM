@@ -2633,7 +2633,7 @@ async def handle_media_waveform(request):
             process = await asyncio.create_subprocess_exec(
                 "nice", "-n", "10", "ffmpeg", "-nostdin", "-v", "error",
                 "-threads", "1", "-filter_threads", "1", "-i", str(source),
-                "-filter_complex", "aformat=channel_layouts=mono,showwavespic=s=1200x120:colors=0xe1aa2f:scale=sqrt",
+                "-filter_complex", "aformat=channel_layouts=mono,showwavespic=s=1200x120:colors=0xe1aa2f:scale=lin",
                 "-frames:v", "1", "-c:v", "png", "-threads", "1",
                 "-f", "image2pipe", "pipe:1",
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)

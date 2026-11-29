@@ -2,7 +2,7 @@
 
 Enabled 2026-11-17. Source music files are never rewritten.
 
-`automix.py` analyzes 40-second heads and tails via ffmpeg/librosa in a separate venv. File-stat validated JSON caches live in `/srv/Data/Faero.Top/FaeroFM/Automix`. Conservative rhythm/tempo gates reject unstable tracks. Cues trim at most 1.5 seconds from the beginning and 2 seconds from the end.
+`automix.py` analyzes 40-second heads and tails via ffmpeg/librosa in a separate venv. File-stat validated JSON caches live in `/srv/Data/Faero.Top/FaeroFM/Automix`. Conservative rhythm/tempo gates reject unstable tracks. Beat cues trim at most 1.5 seconds from the beginning and 2 seconds from the end. Separate silence detection may set cues for near-silent edges up to 5 seconds at the beginning and 10 seconds at the end; longer or uncertain edges are left unchanged.
 
 The panel annotates request/priority tracks using cached beat/cue metadata. `cue_cut` applies cue points. For analyzed pairs within +/-4% BPM, `automix.liq` uses an eight-beat-length logarithmic crossfade. SoundTouch tempo adjustment is disabled because it caused audible dropouts; BPM selection does not synchronize beats or change tempo. Other pairs and jingles use the regular transition function. Unannotated fallback-library tracks also use ordinary transitions.
 

@@ -39,7 +39,7 @@ def annotations(path):
     return ''
 
 def detect_silence_edges(path, duration):
-    """Detect only short silent edges offline; never trim long/uncertain edges."""
+    """Detect short silent edges offline; leave long or uncertain edges untouched."""
     result = subprocess.run(
         ['ffmpeg', '-nostdin', '-hide_banner', '-i', str(path),
          '-af', 'silencedetect=noise=-50dB:d=0.3', '-f', 'null', '-'],
@@ -59,7 +59,7 @@ def detect_silence_edges(path, duration):
         return None
     lead = next((b for a, b in segments if a <= 0.02), 0.0)
     tail = next((a for a, b in reversed(segments) if b >= duration - 0.15), duration)
-    if lead > 5 or duration - tail > 5 or tail <= lead:
+    if lead > 5 or duration - tail > 10 or tail <= lead:
         return None
     return [max(0.0, lead - 0.1), min(duration, tail + 0.1)]
 
