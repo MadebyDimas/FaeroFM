@@ -15,6 +15,35 @@ from aiohttp.test_utils import TestClient, TestServer
 
 
 class MediaTrimTests(unittest.IsolatedAsyncioTestCase):
+    async def test_waveform_uses_real_audio_and_is_cached(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "original.wav"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                            "sine=frequency=440:duration=3", str(source)], check=True)
+            before = hashlib.sha256(source.read_bytes()).digest()
+            radio = SimpleNamespace(library_by_id={"id": {"path": str(source), "duration": 3}})
+            tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
+            handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
+                           and node.name == "handle_media_waveform")
+            import logging
+            cache = {}
+            namespace = {"web": web, "radio": radio, "MUSIC_DIR": root, "Path": Path,
+                         "math": math, "asyncio": asyncio, "waveform_lock": asyncio.Lock(),
+                         "waveform_cache": cache, "logging": logging}
+            exec(compile(ast.Module(body=[handler], type_ignores=[]), "server.py", "exec"), namespace)
+            app = web.Application()
+            app.router.add_get("/waveform/{id}", namespace["handle_media_waveform"])
+            async with TestClient(TestServer(app)) as client:
+                response = await client.get("/waveform/id")
+                image = await response.read()
+                self.assertEqual(response.status, 200)
+                self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(len(cache), 1)
+                response = await client.get("/waveform/id")
+                self.assertEqual(await response.read(), image)
+                self.assertEqual(hashlib.sha256(source.read_bytes()).digest(), before)
+
     async def test_trim_creates_copy_without_changing_original(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

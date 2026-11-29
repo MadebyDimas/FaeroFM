@@ -86,8 +86,9 @@ async function main() {
 
   const trimElements = {};
   for (const id of ['trim-start', 'trim-end', 'trim-preview', 'trim-selected', 'trim-start-label',
-                    'trim-end-label', 'trim-length-label', 'trim-playhead', 'trim-position']) {
-    trimElements[id] = {style: {}, value: '', textContent: ''};
+                    'trim-end-label', 'trim-length-label', 'trim-playhead', 'trim-position',
+                    'trim-start-text', 'trim-end-text']) {
+    trimElements[id] = {style: {}, value: '', textContent: '', setCustomValidity: () => {}};
   }
   trimElements['trim-start'].value = '50';
   trimElements['trim-end'].value = '150';
@@ -106,6 +107,10 @@ async function main() {
   trimElements['trim-start'].value = '150';
   trimCtx.updateTrimSelection('start');
   assert.strictEqual(trimElements['trim-start'].value, 149);
+  trimElements['trim-start-text'].value = '01:20';
+  trimCtx.setTrimTime('start');
+  assert.strictEqual(trimElements['trim-start'].value, 80);
+  assert.strictEqual(trimElements['trim-preview'].currentTime, 80);
   console.log('Panel tests passed');
 }
 

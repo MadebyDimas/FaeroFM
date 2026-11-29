@@ -593,24 +593,27 @@
     .trim-editor { margin-top: 18px; padding: 16px; background: #14130f; border: 1px solid #423a2c; border-radius: 2px; }
     .trim-track-name { font-weight: 500; color: #f6f1e6; overflow-wrap: anywhere; }
     .trim-hint { color: #b7ad9a; font-size: 12px; margin-top: 4px; }
-    .trim-timeline { position: relative; height: 48px; margin: 20px 10px 4px; touch-action: pan-y; }
-    .trim-rail, .trim-selected { position: absolute; top: 20px; height: 8px; border-radius: 2px; }
-    .trim-rail { left: 0; right: 0; background: #4a4439; }
-    .trim-selected { background: #e1aa2f; }
-    .trim-playhead { position: absolute; top: 13px; width: 2px; height: 22px; background: #fff2c4; pointer-events: none; z-index: 4; }
-    .trim-timeline input[type=range] { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 48px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; }
+    #trim-dialog { width: min(860px, calc(100% - 32px)); }
+    .trim-timeline { position: relative; height: 120px; margin: 18px 10px 10px; touch-action: pan-y; background: #211e17; }
+    .trim-waveform { display: block; position: absolute; width: 100%; height: 100%; object-fit: fill; }
+    .trim-selected { position: absolute; top: 0; bottom: 0; background: rgba(225,170,47,.15); border-left: 2px solid #f8c13d; border-right: 2px solid #f8c13d; pointer-events: none; }
+    .trim-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff2c4; pointer-events: none; z-index: 4; }
+    .trim-timeline input[type=range] { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 120px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; }
     .trim-timeline input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
     .trim-timeline input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 20px; height: 32px; margin-top: -12px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
     .trim-timeline input[type=range]::-moz-range-track { height: 8px; background: transparent; }
     .trim-timeline input[type=range]::-moz-range-thumb { width: 16px; height: 28px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
     .trim-values { display: flex; justify-content: space-between; gap: 12px; color: #b7ad9a; font-size: 12px; }
     .trim-values strong { display: block; font-size: 16px; color: #f6f1e6; }
+    .trim-times { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .trim-times label { flex: 1 1 120px; margin: 0; font-size: 12px; }
+    .trim-times input { margin-top: 5px; font-variant-numeric: tabular-nums; }
     .trim-transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-    .row-actions { display: inline-block; text-align: left; vertical-align: top; }
-    .row-actions summary { list-style: none; cursor: pointer; min-width: 44px; min-height: 40px; display: flex; align-items: center; justify-content: center; background: #373126; color: #f0debb; font-size: 20px; border-radius: 2px; }
-    .row-actions summary::-webkit-details-marker { display: none; }
-    .row-actions-menu { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 4px; }
-    .row-actions-menu .btn { justify-content: flex-start; min-height: 40px; white-space: normal; }
+    .row-actions-trigger { min-width: 44px; min-height: 40px; font-size: 20px; }
+    .row-actions-menu { position: fixed; z-index: 1000; width: 220px; max-width: calc(100vw - 16px); padding: 6px; background: #24211b; border: 1px solid #594b30; box-shadow: 0 8px 25px rgba(0,0,0,.55); border-radius: 2px; }
+    .row-actions-menu[hidden] { display: none; }
+    .row-actions-menu .btn { display: flex; width: 100%; justify-content: flex-start; min-height: 42px; white-space: normal; background: transparent; }
+    .row-actions-menu .btn:hover { background: #403725; }
     .duplicate-audio { display: block; width: min(100%, 380px); height: 40px; margin: 8px 0 14px; color-scheme: dark; }
     .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; border-radius: 2px; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
     .card-header, .pagination-bar { border-color: #423a2c; }
@@ -1229,16 +1232,20 @@
       <h2 id="trim-title" class="card-title">Обрезать аудио</h2>
       <div class="trim-editor">
         <div id="trim-track-name" class="trim-track-name"></div>
-        <div class="trim-hint">Перетащите маркеры, чтобы выбрать фрагмент.</div>
+        <div id="trim-hint" class="trim-hint">Перетащите маркеры, чтобы выбрать фрагмент.</div>
         <audio id="trim-preview" preload="metadata"></audio>
         <div class="trim-timeline">
-          <div class="trim-rail"></div>
+          <img id="trim-waveform" class="trim-waveform" alt="">
           <div id="trim-selected" class="trim-selected"></div>
           <div id="trim-playhead" class="trim-playhead"></div>
           <input id="trim-start" type="range" min="0" step="1" aria-label="Начало фрагмента" oninput="updateTrimSelection('start')">
           <input id="trim-end" type="range" min="0" step="1" aria-label="Конец фрагмента" oninput="updateTrimSelection('end')">
         </div>
         <div class="trim-values"><div>Начало<strong id="trim-start-label">0:00</strong></div><div>Длительность<strong id="trim-length-label">0:00</strong></div><div>Конец<strong id="trim-end-label">0:00</strong></div></div>
+        <div class="trim-times">
+          <label for="trim-start-text">Точное начало (мм:сс)<input id="trim-start-text" class="search-input" type="text" inputmode="numeric" pattern="[0-9]+:[0-5][0-9]" required onchange="setTrimTime('start')"></label>
+          <label for="trim-end-text">Точный конец (мм:сс)<input id="trim-end-text" class="search-input" type="text" inputmode="numeric" pattern="[0-9]+:[0-5][0-9]" required onchange="setTrimTime('end')"></label>
+        </div>
         <div class="trim-transport">
           <button id="trim-play" class="btn btn-outline" type="button" onclick="toggleTrimPreview()">Слушать фрагмент</button>
           <span id="trim-position" class="sync-note">0:00 / 0:00</span>
@@ -1253,6 +1260,7 @@
     </form>
   </dialog>
 
+  <div id="row-actions-popup" class="row-actions-menu" role="menu" hidden></div>
   <!-- SNACKBAR TOAST -->
   <div id="snackbar" class="snackbar"></div>
 
@@ -1270,6 +1278,51 @@
     function htmlJsArg(value) {
       return escapeHtml(JSON.stringify(String(value == null ? '' : value)));
     }
+
+    let rowActionsButton = null;
+    function closeRowActions() {
+      const popup = document.getElementById('row-actions-popup');
+      popup.hidden = true;
+      if (rowActionsButton) rowActionsButton.setAttribute('aria-expanded', 'false');
+      rowActionsButton = null;
+    }
+    function openRowActions(event, kind, id) {
+      const button = event.currentTarget;
+      if (rowActionsButton === button) { closeRowActions(); return; }
+      closeRowActions();
+      const popup = document.getElementById('row-actions-popup');
+      const actions = kind === 'track'
+        ? [['Сыграть следующим', () => orderTrack(id)], ['Метаданные', () => openMetadataEditor(id)],
+           ['Обрезать аудио', () => openTrimEditor(id)], ['Удалить', () => deleteTrack(id)]]
+        : [['Сыграть сейчас', () => playSingleJingle(id)], ['Удалить', () => deleteJingle(id)]];
+      popup.textContent = '';
+      actions.forEach(([label, action]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'btn btn-outline';
+        item.setAttribute('role', 'menuitem');
+        item.textContent = label;
+        if (label === 'Удалить') item.style.color = '#ffc3b9';
+        item.onclick = () => { closeRowActions(); action(); };
+        popup.appendChild(item);
+      });
+      popup.hidden = false;
+      rowActionsButton = button;
+      button.setAttribute('aria-expanded', 'true');
+      const rect = button.getBoundingClientRect();
+      const width = popup.offsetWidth, height = popup.offsetHeight;
+      popup.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width)) + 'px';
+      const below = rect.bottom + 4;
+      popup.style.top = (below + height <= window.innerHeight - 8
+        ? below : Math.max(8, rect.top - height - 4)) + 'px';
+    }
+    document.addEventListener('click', event => {
+      const popup = document.getElementById('row-actions-popup');
+      if (rowActionsButton && !popup.contains(event.target) && !rowActionsButton.contains(event.target)) closeRowActions();
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && rowActionsButton) closeRowActions(); });
+    window.addEventListener('scroll', () => { if (rowActionsButton) closeRowActions(); }, true);
+    window.addEventListener('resize', () => { if (rowActionsButton) closeRowActions(); });
 
     function showSnackbar(msg) {
       const s = document.getElementById('snackbar');
@@ -1820,10 +1873,7 @@
             <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
             <td style="color: #757575;">${escapeHtml(j.size_mb || 0)} МБ</td>
             <td style="text-align: right; white-space: nowrap;">
-              <details class="row-actions"><summary aria-label="Действия с джинглом">⋯</summary><div class="row-actions-menu">
-                <button class="btn btn-outline btn-sm" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
-                <button class="btn btn-outline-danger btn-sm" onclick="deleteJingle(${htmlJsArg(j.id)});">Удалить</button>
-              </div></details>
+              <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с джинглом" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'jingle', ${htmlJsArg(j.id)});">⋯</button>
             </td>
           </tr>`;
         });
@@ -1969,6 +2019,18 @@
       document.getElementById('trim-end').value = trimDuration;
       document.getElementById('trim-track-name').textContent = (track.artist || '') + ' — ' + (track.title || 'Трек');
       document.getElementById('trim-error').textContent = '';
+      const waveform = document.getElementById('trim-waveform');
+      waveform.style.display = 'none';
+      document.getElementById('trim-hint').textContent = 'Строим звуковую волну...';
+      waveform.onload = () => {
+        waveform.style.display = 'block';
+        document.getElementById('trim-hint').textContent = 'Перетащите маркеры, чтобы выбрать фрагмент.';
+      };
+      waveform.onerror = () => {
+        waveform.style.display = 'none';
+        document.getElementById('trim-hint').textContent = 'Не удалось построить волну. Вы всё равно можете выбрать фрагмент.';
+      };
+      waveform.src = '/api/media/waveform/' + encodeURIComponent(id) + '?v=' + Date.now();
       const audio = document.getElementById('trim-preview');
       audio.src = '/api/media/preview/' + encodeURIComponent(id);
       audio.ontimeupdate = () => {
@@ -2004,9 +2066,28 @@
       document.getElementById('trim-start-label').textContent = formatTime(start);
       document.getElementById('trim-end-label').textContent = formatTime(end);
       document.getElementById('trim-length-label').textContent = formatTime(end - start);
+      document.getElementById('trim-start-text').value = formatTime(start);
+      document.getElementById('trim-end-text').value = formatTime(end);
+      document.getElementById('trim-start-text').setCustomValidity('');
+      document.getElementById('trim-end-text').setCustomValidity('');
       const audio = document.getElementById('trim-preview');
       if (changed) { audio.pause(); audio.currentTime = start; }
       updateTrimPlayhead();
+    }
+    function setTrimTime(which) {
+      const field = document.getElementById('trim-' + which + '-text');
+      const match = /^(\d+):([0-5]\d)$/.exec(field.value.trim());
+      const value = match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
+      const other = Number(document.getElementById(which === 'start' ? 'trim-end' : 'trim-start').value);
+      if (!Number.isFinite(value) || value < 0 || value > trimDuration ||
+          (which === 'start' ? value >= other : value <= other)) {
+        field.setCustomValidity('Введите время в пределах трека: начало должно быть раньше конца.');
+        field.reportValidity();
+        return;
+      }
+      field.setCustomValidity('');
+      document.getElementById('trim-' + which).value = value;
+      updateTrimSelection(which);
     }
     async function toggleTrimPreview() {
       const audio = document.getElementById('trim-preview');
@@ -2145,12 +2226,7 @@
           <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
           <td style="color: #757575;">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
-            <details class="row-actions"><summary aria-label="Действия с треком">⋯</summary><div class="row-actions-menu">
-              <button class="btn btn-outline btn-sm" onclick="openMetadataEditor(${htmlJsArg(item.request_id || item.id)});">Метаданные</button>
-              <button class="btn btn-outline btn-sm" onclick="openTrimEditor(${htmlJsArg(item.request_id || item.id)});">Обрезать копию</button>
-              <button class="btn btn-outline-danger btn-sm" onclick="deleteTrack(${htmlJsArg(item.request_id || item.id)});">Удалить</button>
-              <button class="btn btn-raised btn-sm" onclick="orderTrack(${htmlJsArg(item.request_id || item.id)});">Сыграть следующим</button>
-            </div></details>
+            <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с треком" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'track', ${htmlJsArg(item.request_id || item.id)});">⋯</button>
           </td>
         </tr>`;
       });

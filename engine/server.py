@@ -2589,6 +2589,60 @@ async def handle_media_preview(request):
     return web.FileResponse(track["path"])
 
 
+waveform_lock = asyncio.Lock()
+waveform_cache = {}
+
+
+async def handle_media_waveform(request):
+    track = radio.library_by_id.get(request.match_info.get("id"))
+    if not track:
+        return web.Response(text="Трек не найден", status=404)
+    source = Path(track["path"])
+    if source.is_symlink() or not source.is_file():
+        return web.Response(text="Файл недоступен", status=404)
+    try:
+        source.resolve().relative_to(MUSIC_DIR.resolve())
+        info = source.stat()
+        duration = float(track.get("duration") or 0)
+        if not math.isfinite(duration) or duration <= 0 or duration > 7200:
+            raise ValueError()
+    except (ValueError, OSError):
+        return web.Response(text="Не удалось построить волну для этого файла", status=400)
+    key = (str(source), info.st_size, info.st_mtime_ns)
+    if key in waveform_cache:
+        return web.Response(body=waveform_cache[key], content_type="image/png")
+    if waveform_lock.locked():
+        return web.Response(text="Другая волна строится, попробуйте ещё раз", status=429)
+    async with waveform_lock:
+        process = None
+        try:
+            process = await asyncio.create_subprocess_exec(
+                "nice", "-n", "10", "ffmpeg", "-nostdin", "-v", "error",
+                "-threads", "1", "-filter_threads", "1", "-i", str(source),
+                "-filter_complex", "aformat=channel_layouts=mono,showwavespic=s=1200x120:colors=0xe1aa2f:scale=sqrt",
+                "-frames:v", "1", "-c:v", "png", "-threads", "1",
+                "-f", "image2pipe", "pipe:1",
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+            try:
+                image, _ = await asyncio.wait_for(process.communicate(), 90)
+            except BaseException:
+                if process.returncode is None:
+                    process.kill()
+                    await process.wait()
+                raise
+            if process.returncode != 0 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
+                return web.Response(text="Не удалось построить волну", status=500)
+            if len(waveform_cache) >= 32:
+                waveform_cache.pop(next(iter(waveform_cache)))
+            waveform_cache[key] = image
+            return web.Response(body=image, content_type="image/png")
+        except asyncio.TimeoutError:
+            return web.Response(text="Построение волны заняло слишком много времени", status=504)
+        except OSError:
+            logging.exception("Cannot generate media waveform")
+            return web.Response(text="Не удалось построить волну", status=500)
+
+
 trim_lock = asyncio.Lock()
 
 
@@ -3038,6 +3092,7 @@ def make_app():
 
     # Media & Tracks
     app.router.add_get("/api/media/preview/{id}", handle_media_preview)
+    app.router.add_get("/api/media/waveform/{id}", handle_media_waveform)
     app.router.add_post("/api/media/trim/{id}", handle_media_trim)
     app.router.add_get("/api/media/download/{id}", handle_media_download)
     app.router.add_post("/api/media/edit/{id}", handle_media_edit)
