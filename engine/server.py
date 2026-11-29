@@ -2581,6 +2581,68 @@ async def handle_media_preview(request):
         return web.Response(text="Файл не найден", status=404)
     return web.FileResponse(track["path"])
 
+
+trim_lock = asyncio.Lock()
+
+
+async def handle_media_trim(request):
+    data = await request.json()
+    if not isinstance(data, dict):
+        return web.json_response({"error": "Некорректные данные"}, status=400)
+    track = radio.library_by_id.get(request.match_info.get("id"))
+    if not track:
+        return web.json_response({"error": "Трек не найден"}, status=404)
+    try:
+        start, end = float(data["start"]), float(data["end"])
+        duration = float(track.get("duration") or 0)
+        if (not all(math.isfinite(v) for v in (start, end, duration))
+                or start < 0 or end <= start or duration <= 0 or end > duration
+                or end - start > 7200):
+            raise ValueError()
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return web.json_response({"error": "Укажите допустимые начало и конец в секундах"}, status=400)
+    source = Path(track["path"])
+    if source.is_symlink() or not source.is_file():
+        return web.json_response({"error": "Исходный файл недоступен"}, status=404)
+    try:
+        source.resolve().relative_to(MUSIC_DIR.resolve())
+    except ValueError:
+        return web.json_response({"error": "Недопустимый путь"}, status=400)
+    if trim_lock.locked():
+        return web.json_response({"error": "Дождитесь завершения предыдущей обработки"}, status=409)
+    async with trim_lock:
+        fd, temporary = tempfile.mkstemp(prefix=".trim-", suffix=".part", dir=MUSIC_DIR)
+        os.close(fd)
+        target = MUSIC_DIR / ("trimmed-" + uuid.uuid4().hex + ".mp3")
+        process = None
+        try:
+            process = await asyncio.create_subprocess_exec(
+                "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source),
+                "-ss", str(start), "-t", str(end - start), "-map", "0:a:0",
+                "-map_metadata", "0", "-vn", "-c:a", "libmp3lame", "-b:a", "192k",
+                "-f", "mp3", temporary, stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL)
+            try:
+                code = await asyncio.wait_for(process.wait(), 900)
+            except BaseException:
+                if process.returncode is None:
+                    process.kill()
+                    await process.wait()
+                raise
+            if code != 0 or os.path.getsize(temporary) == 0:
+                return web.json_response({"error": "Не удалось обработать аудио"}, status=500)
+            os.chmod(temporary, 0o644)
+            os.link(temporary, target)
+            return web.json_response({"success": True, "filename": target.name})
+        except asyncio.TimeoutError:
+            return web.json_response({"error": "Обработка заняла слишком много времени"}, status=504)
+        except OSError:
+            logging.exception("Cannot trim media")
+            return web.json_response({"error": "Ошибка обработки или записи файла"}, status=500)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
 async def handle_media_download(request):
     track_id = request.match_info.get("id")
     track = radio.library_by_id.get(track_id)
@@ -2850,7 +2912,35 @@ async def handle_playlist_sync_run(request):
 
 
 async def handle_playlist_duplicates(request):
-    return web.json_response(playlist_sync.duplicate_list())
+    pairs = playlist_sync.duplicate_list()
+    by_path = {track.get("path"): track.get("request_id") for track in radio.library}
+    for pair in pairs:
+        stored = playlist_sync.state["duplicates"][pair["id"]]
+        pair["existing_media_id"] = by_path.get(stored["existing_path"])
+        downloaded = str(MUSIC_DIR / ("youtube-" + stored["video_id"] + ".mp3"))
+        pair["downloaded_media_id"] = by_path.get(downloaded)
+    return web.json_response(pairs)
+
+
+async def handle_studio_health(request):
+    warnings = []
+    try:
+        async with ClientSession() as session:
+            async with session.get("http://127.0.0.1:8000/status-json.xsl", timeout=3) as response:
+                if response.status != 200:
+                    raise RuntimeError("Icecast недоступен")
+                data = await response.json(content_type=None)
+                sources = data.get("icestats", {}).get("source", [])
+                if isinstance(sources, dict):
+                    sources = [sources]
+                if not any(str(item.get("listenurl", "")).split("?")[0].endswith("/radio.mp3")
+                           for item in sources if isinstance(item, dict)):
+                    warnings.append("Источник потока /radio.mp3 не подключён к Icecast.")
+    except Exception:
+        warnings.append("Не удалось проверить состояние Icecast.")
+    if playlist_sync.state.get("last_error"):
+        warnings.append("Ошибка последней проверки плейлиста: " + playlist_sync.state["last_error"])
+    return web.json_response({"warnings": warnings})
 
 
 async def handle_playlist_duplicate_resolve(request):
@@ -2940,6 +3030,7 @@ def make_app():
 
     # Media & Tracks
     app.router.add_get("/api/media/preview/{id}", handle_media_preview)
+    app.router.add_post("/api/media/trim/{id}", handle_media_trim)
     app.router.add_get("/api/media/download/{id}", handle_media_download)
     app.router.add_post("/api/media/edit/{id}", handle_media_edit)
     app.router.add_post("/api/media/upload", handle_media_upload)
@@ -2982,6 +3073,7 @@ def make_app():
     app.router.add_post("/api/playlist-sync/config", handle_playlist_sync_config)
     app.router.add_post("/api/playlist-sync/run", handle_playlist_sync_run)
     app.router.add_get("/api/playlist-sync/duplicates", handle_playlist_duplicates)
+    app.router.add_get("/api/studio/health", handle_studio_health)
     app.router.add_post("/api/playlist-sync/duplicates/resolve", handle_playlist_duplicate_resolve)
 
     # DSP & Logs

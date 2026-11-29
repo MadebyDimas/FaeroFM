@@ -589,6 +589,12 @@
     .metadata-dialog input { display: block; width: 100%; margin-top: 6px; font-size: 16px; }
     .metadata-dialog .sync-actions { margin-top: 20px; }
     .metadata-error { color: #ffc3b9; margin-top: 12px; }
+    .row-actions { display: inline-block; text-align: left; vertical-align: top; }
+    .row-actions summary { list-style: none; cursor: pointer; min-width: 44px; min-height: 40px; display: flex; align-items: center; justify-content: center; background: #373126; color: #f0debb; font-size: 20px; border-radius: 2px; }
+    .row-actions summary::-webkit-details-marker { display: none; }
+    .row-actions-menu { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 4px; }
+    .row-actions-menu .btn { justify-content: flex-start; min-height: 40px; white-space: normal; }
+    .duplicate-audio { display: block; width: min(100%, 380px); height: 40px; margin: 8px 0 14px; color-scheme: dark; }
     .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; border-radius: 2px; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
     .card-header, .pagination-bar { border-color: #423a2c; }
     .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
@@ -727,6 +733,7 @@
     </div>
     <button class="tab-btn active" onclick="switchTab('nowplaying')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>Эфир</button>
     <button class="tab-btn" onclick="switchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h12M4 16h9M17 15l4 2.5-4 2.5z"/></svg>Очередь</button>
+    <button class="tab-btn" onclick="switchTab('orders')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Заказы</button>
     <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
     <button class="tab-btn" onclick="switchTab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5-1 2 15-5 1z"/></svg>Фонотека</button>
     <button class="tab-btn" onclick="switchTab('downloads')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>Автозагрузка</button>
@@ -741,6 +748,7 @@
 
   <!-- MAIN CONTAINER -->
   <main class="main-container">
+    <div id="studio-warnings" class="sync-block metadata-error" role="status" hidden></div>
 
     <!-- TAB 1: NOW PLAYING -->
     <section id="tab-nowplaying" class="tab-panel active">
@@ -824,6 +832,19 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-orders" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header"><h2 class="card-title">История заказов</h2>
+          <button type="button" class="btn btn-outline" onclick="loadOrders()">Обновить</button>
+        </div>
+        <p class="sync-note">Последние 50 заказов сайта. IP не указывает имя слушателя и может быть общим.</p>
+        <div class="table-container"><table class="md-table">
+          <thead><tr><th>Время</th><th>Исполнитель</th><th>Трек</th><th>IP</th></tr></thead>
+          <tbody id="orders-table-body"><tr><td colspan="4">Загрузка...</td></tr></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -946,6 +967,10 @@
             <button type="button" class="btn btn-outline btn-sm" id="playlist-sync-refresh" onclick="refreshPlaylistStatus()">Обновить статус</button>
           </div>
           <div id="playlist-sync-status" role="status">Загрузка состояния...</div>
+        </div>
+        <div class="sync-block">
+          <div class="sync-block-title">История автозагрузки</div>
+          <div id="playlist-sync-history" class="sync-note">История появится после следующей проверки.</div>
         </div>
         <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
       </div>
@@ -1179,6 +1204,22 @@
       </div>
     </form>
   </dialog>
+  <dialog id="trim-dialog" class="metadata-dialog" aria-labelledby="trim-title" onclose="document.getElementById('trim-preview').pause()">
+    <form onsubmit="saveTrim(event)">
+      <h2 id="trim-title" class="card-title">Обрезать аудио</h2>
+      <p class="sync-note">Создаётся отдельная MP3-копия, исходный файл не изменится. Время укажите в секундах.</p>
+      <audio id="trim-preview" class="duplicate-audio" controls preload="metadata"></audio>
+      <label for="trim-start">Начало, сек.</label>
+      <input class="search-input" id="trim-start" type="number" min="0" step="0.1" required>
+      <label for="trim-end">Конец, сек.</label>
+      <input class="search-input" id="trim-end" type="number" min="0.1" step="0.1" required>
+      <div id="trim-error" class="metadata-error" role="alert"></div>
+      <div class="sync-actions">
+        <button id="trim-save" class="btn btn-raised" type="submit">Создать копию</button>
+        <button class="btn btn-outline" type="button" onclick="closeTrimEditor()">Отмена</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- SNACKBAR TOAST -->
   <div id="snackbar" class="snackbar"></div>
@@ -1232,6 +1273,7 @@
       if (targetPanel) targetPanel.classList.add('active');
 
       if (tabId === 'queue') loadQueue();
+      if (tabId === 'orders') loadOrders();
       if (tabId === 'jingles') loadJingles();
       if (tabId === 'library') loadLibrary();
       if (tabId === 'downloads') loadPlaylistSync();
@@ -1245,6 +1287,41 @@
 
     let displayedAlbumTrack = '';
     let savedPlaylistSettings = null;
+    async function loadOrders() {
+      const tbody = document.getElementById('orders-table-body');
+      try {
+        const response = await fetch('/api/station/1/orders', {cache: 'no-store'});
+        if (!response.ok) throw new Error();
+        const orders = await response.json();
+        tbody.textContent = '';
+        if (!orders.length) { tbody.innerHTML = '<tr><td colspan="4">Заказов пока нет.</td></tr>'; return; }
+        orders.forEach(item => {
+          const row = document.createElement('tr');
+          const time = Number(item.time);
+          const date = time ? new Date(time * 1000).toLocaleString('ru-RU') : 'Неизвестно';
+          [date, item.artist || '—', item.title || '—', item.ip || 'Неизвестно'].forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+          tbody.appendChild(row);
+        });
+      } catch (e) { tbody.textContent = 'Не удалось загрузить историю заказов.'; }
+    }
+
+    async function updateStudioHealth() {
+      const box = document.getElementById('studio-warnings');
+      try {
+        const response = await fetch('/api/studio/health', {cache: 'no-store'});
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        box.textContent = (data.warnings || []).join(' ');
+        box.hidden = !(data.warnings && data.warnings.length);
+      } catch (e) {
+        box.textContent = 'Не удалось проверить состояние панели.';
+        box.hidden = false;
+      }
+    }
     function currentPlaylistSettings() {
       return {
         url: document.getElementById('playlist-url').value,
@@ -1266,6 +1343,20 @@
           savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
         }
         status.textContent = (data.running ? 'Выполняется. ' : '') + (data.message || 'Ожидание');
+        const history = document.getElementById('playlist-sync-history');
+        history.textContent = '';
+        if (!data.history || !data.history.length) {
+          history.textContent = 'История появится после следующей проверки.';
+        } else {
+          data.history.forEach(entry => {
+            const row = document.createElement('p');
+            const date = new Date(entry.time);
+            const time = isNaN(date.getTime()) ? entry.time : date.toLocaleString('ru-RU');
+            row.textContent = time + ' — ' + (entry.kind === 'downloaded' ? 'Загружено: ' : 'Ошибка: ') +
+              (entry.title || 'Проверка плейлиста') + (entry.message ? ' — ' + entry.message : '');
+            history.appendChild(row);
+          });
+        }
       } catch (e) {
         status.textContent = 'Не удалось получить состояние автозагрузки';
       }
@@ -1297,6 +1388,20 @@
           first.textContent = '1. В медиатеке: ' + pair.existing_title;
           const second = document.createElement('p');
           second.textContent = '2. Из плейлиста: ' + pair.title;
+          function addPreview(id) {
+            if (!id) {
+              const missing = document.createElement('p');
+              missing.className = 'sync-note';
+              missing.textContent = 'Предпрослушивание недоступно: обновите медиатеку.';
+              return missing;
+            }
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.preload = 'none';
+            audio.className = 'duplicate-audio';
+            audio.src = '/api/media/preview/' + encodeURIComponent(id);
+            return audio;
+          }
           const buttons = document.createElement('div');
           buttons.className = 'sync-actions';
           [['Удалить 1', 'existing'], ['Удалить 2', 'downloaded'], ['Оставить оба', 'both']].forEach(([label, choice]) => {
@@ -1307,7 +1412,8 @@
             button.onclick = () => resolveDuplicate(pair.id, choice, label);
             buttons.appendChild(button);
           });
-          block.append(first, second, buttons);
+          block.append(first, addPreview(pair.existing_media_id),
+                       second, addPreview(pair.downloaded_media_id), buttons);
           list.appendChild(block);
         });
       } catch (e) { list.textContent = 'Не удалось загрузить список дубликатов.'; }
@@ -1682,8 +1788,10 @@
             <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
             <td style="color: #757575;">${escapeHtml(j.size_mb || 0)} МБ</td>
             <td style="text-align: right; white-space: nowrap;">
-              <button class="btn btn-flat btn-sm" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
-              <button class="btn btn-flat btn-sm" style="color: #D32F2F;" onclick="deleteJingle(${htmlJsArg(j.id)});">Удалить</button>
+              <details class="row-actions"><summary aria-label="Действия с джинглом">⋯</summary><div class="row-actions-menu">
+                <button class="btn btn-outline btn-sm" onclick="playSingleJingle(${htmlJsArg(j.id)});">Сыграть сейчас</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteJingle(${htmlJsArg(j.id)});">Удалить</button>
+              </div></details>
             </td>
           </tr>`;
         });
@@ -1816,6 +1924,45 @@
     }
 
     let editingMetadataId = null;
+    let trimmingTrackId = null;
+    function openTrimEditor(id) {
+      const track = fullLibrary.find(item => String(item.request_id || item.id) === String(id));
+      if (!track || !track.duration) { showSnackbar('Длительность трека неизвестна'); return; }
+      trimmingTrackId = id;
+      document.getElementById('trim-start').value = 0;
+      document.getElementById('trim-end').value = track.duration;
+      document.getElementById('trim-end').max = track.duration;
+      document.getElementById('trim-error').textContent = '';
+      document.getElementById('trim-preview').src = '/api/media/preview/' + encodeURIComponent(id);
+      document.getElementById('trim-dialog').showModal();
+    }
+    function closeTrimEditor() {
+      const audio = document.getElementById('trim-preview');
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      document.getElementById('trim-dialog').close();
+    }
+    async function saveTrim(event) {
+      event.preventDefault();
+      const button = document.getElementById('trim-save');
+      const error = document.getElementById('trim-error');
+      button.disabled = true;
+      error.textContent = '';
+      try {
+        const response = await fetch('/api/media/trim/' + encodeURIComponent(trimmingTrackId), {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({start: document.getElementById('trim-start').value,
+                                end: document.getElementById('trim-end').value})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Не удалось создать копию');
+        closeTrimEditor();
+        showSnackbar('Копия создана; она появится в фонотеке после обновления');
+        fullLibrary = [];
+      } catch (e) { error.textContent = e.message || 'Ошибка обработки'; }
+      finally { button.disabled = false; }
+    }
     function openMetadataEditor(id) {
       const track = fullLibrary.find(item => String(item.request_id || item.id) === String(id));
       if (!track) { showSnackbar('Трек не найден'); return; }
@@ -1917,9 +2064,12 @@
           <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
           <td style="color: #757575;">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
-            <button class="btn btn-outline btn-sm" onclick="openMetadataEditor(${htmlJsArg(item.request_id || item.id)});">Метаданные</button>
-            <button class="btn btn-flat btn-sm" style="color: #D32F2F; margin-right: 6px;" onclick="deleteTrack(${htmlJsArg(item.request_id || item.id)});">Удалить</button>
-            <button class="btn btn-raised btn-sm" onclick="orderTrack(${htmlJsArg(item.request_id || item.id)});">Сыграть следующим</button>
+            <details class="row-actions"><summary aria-label="Действия с треком">⋯</summary><div class="row-actions-menu">
+              <button class="btn btn-outline btn-sm" onclick="openMetadataEditor(${htmlJsArg(item.request_id || item.id)});">Метаданные</button>
+              <button class="btn btn-outline btn-sm" onclick="openTrimEditor(${htmlJsArg(item.request_id || item.id)});">Обрезать копию</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteTrack(${htmlJsArg(item.request_id || item.id)});">Удалить</button>
+              <button class="btn btn-raised btn-sm" onclick="orderTrack(${htmlJsArg(item.request_id || item.id)});">Сыграть следующим</button>
+            </div></details>
           </td>
         </tr>`;
       });
@@ -2246,9 +2396,11 @@
 
     // Init
     fetchNowPlaying();
+    updateStudioHealth();
     loadQueuePreview();
     updateTrackCount();
     setInterval(fetchNowPlaying, 2500);
+    setInterval(updateStudioHealth, 30000);
     setInterval(loadQueuePreview, 5000);
     setInterval(updateTrackCount, 60000);
     setInterval(() => {

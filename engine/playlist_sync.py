@@ -61,6 +61,19 @@ def library_titles(tracks):
     return {normalize(track.get("title")) for track in tracks if track.get("title")}
 
 
+def download_error(stderr):
+    text = stderr.decode("utf-8", errors="replace").casefold()
+    if "429" in text or "too many requests" in text:
+        return "YouTube ограничил частоту запросов"
+    if "sign in" in text or "login" in text or "confirm you’re not a bot" in text:
+        return "YouTube требует подтверждение или вход"
+    if "unavailable" in text or "private video" in text:
+        return "Видео недоступно или закрыто"
+    if "timed out" in text or "network is unreachable" in text:
+        return "Ошибка сети или истекло время ожидания"
+    return "Не удалось скачать трек; точная причина неизвестна"
+
+
 def install_audio(audio, music_dir, destination):
     fd, temporary = tempfile.mkstemp(prefix=".playlist-", suffix=".part", dir=music_dir)
     try:
@@ -164,7 +177,15 @@ class PlaylistSync:
         return {"config": self.config, "running": self.task is not None and not self.task.done(),
                 "message": self.state.get("message", "Ожидание"),
                 "last_run": self.state.get("last_run"), "processed": len(self.state.get("processed", {})),
-                "review": self.state.get("review", [])}
+                "review": self.state.get("review", []),
+                "history": self.state.get("history", []),
+                "last_error": self.state.get("last_error", "")}
+
+    def record_event(self, kind, title="", message=""):
+        events = self.state.setdefault("history", [])
+        events.insert(0, {"time": datetime.now().astimezone().isoformat(timespec="seconds"),
+                          "kind": kind, "title": title[:200], "message": message[:250]})
+        del events[200:]
 
     def duplicate_list(self):
         return [{key: pair[key] for key in ("id", "title", "existing_title")}
@@ -272,6 +293,7 @@ class PlaylistSync:
         self.state["last_run"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.state["review"] = []
         downloaded = skipped = uncertain = 0
+        current_title = ""
         try:
             self.save("state")
             package = importlib.util.find_spec("yt_dlp")
@@ -313,6 +335,7 @@ class PlaylistSync:
                     if destination.exists() or processed.get(video_id) == "removed_by_user":
                         skipped += 1
                         continue
+                    current_title = title
                     matches = [track for track in library
                                if normalize(title) in library_keys([track])
                                or normalize(title) in library_titles([track])]
@@ -320,14 +343,14 @@ class PlaylistSync:
                         raise RuntimeError("Недостаточно свободного места: требуется не менее 1 ГБ")
                     self.state["message"] = "Загрузка: " + title[:150]
                     self.save("state")
-                    result, _, _ = await self.command(common + [
+                    result, _, download_stderr = await self.command(common + [
                         "--no-playlist", "--no-progress", "--no-overwrites", "--max-filesize", "150M",
                         "--extract-audio", "--audio-format", "mp3", "--audio-quality", "192K",
                         "--embed-metadata", "--output", str(stage / (video_id + ".%(ext)s")),
                         "https://www.youtube.com/watch?v=" + video_id], stage, 900)
                     audio = stage / (video_id + ".mp3")
                     if result != 0 or not audio.is_file() or audio.is_symlink():
-                        raise RuntimeError("Не удалось скачать трек; проверка остановлена до следующего запуска")
+                        raise RuntimeError(download_error(download_stderr))
                     result, probe, _ = await self.command([ffprobe, "-v", "error", "-select_streams", "a:0",
                         "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(audio)], stage, 30)
                     if result != 0 or b"audio" not in probe:
@@ -343,6 +366,7 @@ class PlaylistSync:
                         skipped += 1
                         continue
                     processed[video_id] = "downloaded"
+                    self.record_event("downloaded", title)
                     for match in matches:
                         self.add_duplicate(video_id, title, match)
                     self.save("state")
@@ -350,8 +374,10 @@ class PlaylistSync:
                                     "title": title, "text": title})
                     audio.unlink()
                     downloaded += 1
+                    current_title = ""
                     await asyncio.sleep(5)
                 self.state["message"] = f"Готово: загружено {downloaded}, пропущено {skipped}, не распознано {uncertain}."
+                self.state["last_error"] = ""
                 if downloaded >= MAX_PER_RUN:
                     self.state["message"] += " Лимит за запуск; остальные будут проверены при следующем запуске."
         except asyncio.CancelledError:
@@ -360,6 +386,8 @@ class PlaylistSync:
         except Exception as exc:
             logging.exception("Playlist sync failed")
             self.state["message"] = str(exc)[:250]
+            self.state["last_error"] = str(exc)[:250]
+            self.record_event("error", current_title, self.state["last_error"])
         finally:
             try:
                 self.save("state")

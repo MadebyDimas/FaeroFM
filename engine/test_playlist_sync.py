@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-from playlist_sync import PlaylistSync, library_keys, normalize, playlist_url
+from playlist_sync import PlaylistSync, download_error, library_keys, normalize, playlist_url
 
 
 class PlaylistValidationTests(unittest.TestCase):
@@ -57,6 +57,11 @@ class PlaylistValidationTests(unittest.TestCase):
         keys = library_keys([{"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}])
         self.assertIn(normalize("Artist - Song (Official Video)"), keys)
         self.assertNotIn(normalize("Artist - Song (Remix)"), keys)
+
+    def test_download_errors_are_human_readable(self):
+        self.assertIn("ограничил", download_error(b"HTTP Error 429: Too Many Requests"))
+        self.assertIn("подтверждение", download_error(b"Sign in to confirm you're not a bot"))
+        self.assertIn("неизвестна", download_error(b"unknown error"))
 
     def test_duplicate_decisions_survive_restart_and_failed_delete(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -125,6 +130,7 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((music / "youtube-CCCCCCCCCCC.mp3").read_bytes(), b"audio")
             self.assertEqual(sync.state["processed"]["BBBBBBBBBBB"], "downloaded")
             self.assertEqual(sync.state["processed"]["CCCCCCCCCCC"], "downloaded")
+            self.assertEqual(sum(event["kind"] == "downloaded" for event in sync.status()["history"]), 3)
             self.assertEqual(sync.state["processed"]["DDDDDDDDDDD"], "downloaded")
             self.assertEqual(len(sync.duplicate_list()), 2)
             self.assertEqual(sum("--extract-audio" in args for args in commands), 3)
@@ -225,6 +231,8 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                 await sync.run()
             self.assertEqual(list(music.iterdir()), [])
             self.assertIn("Не удалось прочитать", sync.state["message"])
+            self.assertEqual(sync.state["history"][0]["kind"], "error")
+            self.assertEqual(sync.state["last_error"], sync.state["message"])
             self.assertFalse(sync.config["enabled"])
 
 
