@@ -20,7 +20,7 @@ import urllib.parse
 import gzip
 import re
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 import xml.etree.ElementTree as ET
@@ -88,14 +88,28 @@ def parse_access_date(d_str: str) -> Tuple[float, str]:
     if not d_str:
         return 0.0, "—"
     try:
-        part = d_str.split()[0]
+        pieces = d_str.split()
+        part = pieces[0]
         date_part, time_part = part.split(":", 1)
         day, mon_str, year = date_part.split("/")
-        month = _MONTHS.get(mon_str, 1)
+        month = _MONTHS[mon_str]
         h, m, s = [int(x) for x in time_part.split(":")]
-        dt = datetime(int(year), month, int(day), h, m, s)
+        if len(pieces) > 1:
+            offset = pieces[1]
+            if not re.fullmatch(r"[+-]\d{4}", offset):
+                raise ValueError("Invalid timezone")
+            minutes = int(offset[1:3]) * 60 + int(offset[3:5])
+            if int(offset[3:5]) >= 60 or minutes >= 24 * 60:
+                raise ValueError("Invalid timezone")
+            if offset[0] == "-":
+                minutes = -minutes
+            zone = timezone(timedelta(minutes=minutes))
+            dt = datetime(int(year), month, int(day), h, m, s, tzinfo=zone).astimezone()
+        else:
+            dt = datetime(int(year), month, int(day), h, m, s).astimezone()
         ts = dt.timestamp()
-        now_dt = datetime.now()
+        now_dt = datetime.now().astimezone()
+        h, m = dt.hour, dt.minute
         if dt.date() == now_dt.date():
             formatted = f"Сегодня в {h:02d}:{m:02d}"
         elif (now_dt.date() - dt.date()).days == 1:
@@ -2754,7 +2768,11 @@ async def handle_media_delete(request):
     success = radio.delete_track(req_id)
     return web.json_response({"success": success})
 
-def _read_ip_stats_sync(active_clients):
+def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
+    if days not in (7, 30):
+        raise ValueError("Выберите период 7 или 30 дней")
+    now = time.time()
+    cutoff = now - days * 86400
     active_ips = {}
     for c in active_clients:
         cip = c.get("ip", "")
@@ -2762,16 +2780,24 @@ def _read_ip_stats_sync(active_clients):
             active_ips.setdefault(cip, []).append(c)
 
     ip_data = {}
-    log_files = ["/var/log/icecast2/access.log"]
-    if os.path.exists("/var/log/icecast2/access.log.1.gz"):
-        log_files.append("/var/log/icecast2/access.log.1.gz")
+    current_log = Path(log_dir) / "access.log"
+    if not current_log.is_file():
+        raise FileNotFoundError("Текущий журнал Icecast недоступен")
+    log_files = [current_log]
+    archive_pattern = re.compile(r"access\.log\.(?:\d+(?:\.gz)?|\d{8}_\d{6}(?:\.gz)?)$")
+    archives = sorted(p for p in Path(log_dir).glob("access.log.*")
+                      if archive_pattern.fullmatch(p.name) and p.is_file())
+    archive_names = {p.name for p in archives}
+    log_files.extend(p for p in archives
+                     if not (p.name.endswith(".gz") and p.name[:-3] in archive_names)
+                     and p.stat().st_mtime >= cutoff)
 
     pattern = re.compile(
-        r'^(\S+) \S+ \S+ \[([^\]]+)\] "(?:GET|HEAD) (/(?:radio\.mp3|stream|live)(?:\?[^\s"]*)?) HTTP/[^"]+" (\d+) (\d+) "[^"]*" "([^"]*)" (\d+)?'
+        r'^(\S+) \S+ \S+ \[([^\]]+)\] "GET (/(?:radio\.mp3|stream|live)(?:\?[^\s"]*)?) HTTP/[^"]+" (\d+) (\d+) "[^"]*" "([^"]*)" (\d+)?'
     )
 
     for lf in log_files:
-        opener = gzip.open if lf.endswith(".gz") else open
+        opener = gzip.open if lf.suffix == ".gz" else open
         try:
             with opener(lf, "rb") as f:
                 for line in f:
@@ -2784,10 +2810,10 @@ def _read_ip_stats_sync(active_clients):
                         if status not in ("200", "206"):
                             continue
                         b_sent = int(bytes_sent) if bytes_sent else 0
-                        if b_sent <= 0:
-                            continue
                         dur_sec = int(duration) if duration else 0
                         ts, date_fmt = parse_access_date(date_raw)
+                        if not cutoff <= ts <= now:
+                            continue
 
                         if ip not in ip_data:
                             ip_data[ip] = {
@@ -2824,7 +2850,7 @@ def _read_ip_stats_sync(active_clients):
     for ip, sessions in active_ips.items():
         ac = sessions[0]
         ac_ua = ac.get("user_agent", "")
-        ac_conn = sum(max(0, int(session.get("connected", 0))) for session in sessions)
+        ac_conn = sum(min(days * 86400, max(0, int(session.get("connected", 0)))) for session in sessions)
         if ip not in ip_data:
             ip_data[ip] = {
                 "ip": ip,
@@ -2832,7 +2858,7 @@ def _read_ip_stats_sync(active_clients):
                 "connections": len(sessions),
                 "bytes": int(ac_conn * 24000),
                 "seconds": ac_conn,
-                "last_seen_ts": time.time(),
+                "last_seen_ts": now,
                 "last_seen": "В эфире прямо сейчас",
                 "last_seen_raw": "online",
                 "raw_user_agent": ac_ua,
@@ -2844,6 +2870,7 @@ def _read_ip_stats_sync(active_clients):
         else:
             d = ip_data[ip]
             d["is_online"] = True
+            d["last_seen_ts"] = now
             d["last_seen"] = "В эфире прямо сейчас"
             d["client_id"] = ac.get("id") if len(sessions) == 1 else None
             d["active_sessions"] = len(sessions)
@@ -2895,6 +2922,8 @@ def _read_ip_stats_sync(active_clients):
 
     return {
         "total_unique": len(stats),
+        "total_connections": sum(s["connections"] for s in stats),
+        "period_days": days,
         "online_count": sum(len(sessions) for sessions in active_ips.values()),
         "online_ips": len(active_ips),
         "total_traffic_str": total_traffic_str,
@@ -2902,10 +2931,17 @@ def _read_ip_stats_sync(active_clients):
         "items": stats
     }
 
+ip_stats_lock = asyncio.Lock()
+
+
 async def handle_station_ip_stats(request):
     try:
-        active_clients = await radio.fetch_detailed_listeners()
-        data = await asyncio.to_thread(_read_ip_stats_sync, active_clients)
+        period = request.query.get("days", "7")
+        if period not in ("7", "30"):
+            return web.json_response({"error": "Выберите период 7 или 30 дней", "items": []}, status=400)
+        async with ip_stats_lock:
+            active_clients = await radio.fetch_detailed_listeners()
+            data = await asyncio.to_thread(_read_ip_stats_sync, active_clients, int(period))
         return web.json_response(data)
     except Exception as e:
         return web.json_response({"error": str(e), "items": []}, status=500)

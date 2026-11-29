@@ -1047,14 +1047,19 @@
     <section id="tab-ipstats" class="tab-panel">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px;">
         <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Сейчас в эфире</div>
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Подключено сейчас</div>
           <div id="stat-card-online" style="font-size: 28px; font-weight: 700; color: #2e7d32; margin-top: 4px;">0</div>
           <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">подключений, кроме localhost</div>
         </div>
         <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">IP-адресов</div>
           <div id="stat-card-unique" style="font-size: 28px; font-weight: 700; color: #005a9e; margin-top: 4px;">0</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">в доступных журналах и сейчас</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">за выбранный период и сейчас</div>
+        </div>
+        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Подключений за период</div>
+          <div id="stat-card-connections" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">—</div>
+          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">записи журнала и активные сессии</div>
         </div>
         <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Передано трафика</div>
@@ -1072,10 +1077,17 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">IP-статистика слушателей</h2>
-            <div class="card-subtitle">Текущий и предыдущий журнал Icecast. IP не равен человеку; прокси может скрывать слушателей.</div>
           </div>
-          <button class="btn btn-flat btn-sm" onclick="loadIpStats();">Обновить</button>
+          <div class="card-actions">
+            <label for="ipstats-period">Период:</label>
+            <select id="ipstats-period" class="pagination-select" onchange="loadIpStats()">
+              <option value="7">7 дней</option>
+              <option value="30">30 дней</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadIpStats();">Обновить</button>
+          </div>
         </div>
+        <p class="sync-note" style="margin-bottom: 16px;">Последние 7 или 30 суток по сохранившимся журналам Icecast и текущим подключениям. IP не равен человеку, прокси может скрывать настоящие адреса. Трафик активных сессий приблизительный; завершённые сессии учитываются целиком.</p>
         <div class="table-container">
           <table class="md-table">
             <thead>
@@ -1083,7 +1095,7 @@
                 <th>IP-адрес</th>
                 <th>Локация</th>
                 <th>Плеер / Устройство</th>
-                <th style="text-align: center;">Сессий</th>
+                <th style="text-align: center;">Подключений</th>
                 <th style="text-align: center;">Трафик</th>
                 <th style="text-align: center;">Время</th>
                 <th>Последнее подключение</th>
@@ -2304,20 +2316,26 @@
       }
     }
 
+    let ipStatsRequest = 0;
     async function loadIpStats() {
       const tbody = document.getElementById('ipstats-table-body');
+      const requestId = ++ipStatsRequest;
+      const days = document.getElementById('ipstats-period').value;
       tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#757575;">Загрузка...</td></tr>';
       try {
-        const res = await fetch('/api/station/1/ip_stats');
+        const res = await fetch('/api/station/1/ip_stats?days=' + encodeURIComponent(days), {cache: 'no-store'});
         const data = await res.json();
+        if (requestId !== ipStatsRequest) return;
         if (!res.ok || data.error) throw new Error(data.error || 'Ошибка загрузки');
 
         const cardOnline = document.getElementById('stat-card-online');
         const cardUnique = document.getElementById('stat-card-unique');
+        const cardConnections = document.getElementById('stat-card-connections');
         const cardTraffic = document.getElementById('stat-card-traffic');
         const cardHours = document.getElementById('stat-card-hours');
         if (cardOnline) cardOnline.textContent = data.online_count || 0;
         if (cardUnique) cardUnique.textContent = data.total_unique || 0;
+        if (cardConnections) cardConnections.textContent = data.total_connections || 0;
         if (cardTraffic) cardTraffic.textContent = data.total_traffic_str || '0 МБ';
         if (cardHours) cardHours.textContent = data.total_hours_str || '0ч 0м';
 
@@ -2328,7 +2346,7 @@
         let html = '';
         data.items.forEach(ip => {
           const statusBadge = ip.is_online
-            ? '<span class="listener-status listener-online">В эфире</span>'
+            ? '<span class="listener-status listener-online">Подключён</span>'
             : '<span class="listener-status listener-offline">Офлайн</span>';
 
           const actionBtn = (ip.is_online && ip.client_id)
@@ -2351,7 +2369,8 @@
         });
         tbody.innerHTML = html;
       } catch (e) {
-        ['stat-card-online', 'stat-card-unique', 'stat-card-traffic', 'stat-card-hours'].forEach(id => {
+        if (requestId !== ipStatsRequest) return;
+        ['stat-card-online', 'stat-card-unique', 'stat-card-connections', 'stat-card-traffic', 'stat-card-hours'].forEach(id => {
           document.getElementById(id).textContent = '—';
         });
         tbody.innerHTML = '<tr><td colspan="9" style="color:red;text-align:center;">Ошибка загрузки</td></tr>';
