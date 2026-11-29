@@ -48,9 +48,6 @@ if (!function_exists('is_legacy_browser')) {
 }
 $isLegacyIE = is_legacy_browser();
 
-// iOS does not allow scripts to control HTML5 audio volume.
-$isIOS = (bool) preg_match('/iPhone|iPad|iPod/i', isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '');
-
 // Initial metadata fetch for server-side rendering
 require_once __DIR__ . '/api/status.php';
 $initArtist = "FaeroFM";
