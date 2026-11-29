@@ -574,7 +574,7 @@
     .listener-online { background: #253b29; color: #add8a9; }
     .listener-offline { background: #302e29; color: #c0b7a9; }
     .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
-    .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 20px 14px; }
+    .sidebar-heading { display: flex; align-items: center; justify-content: center; padding: 0 0 20px; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; }
     .studio-logo { display: block; width: 145px; height: auto; max-width: 100%; }
     .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 2px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
@@ -679,6 +679,8 @@
       .app-bar-actions .badge { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
       .app-bar-actions .btn { min-height: 40px; padding: 0 6px; font-size: 12px; }
       .menu-toggle { display: inline-flex; width: 44px; height: 44px; padding: 0; }
+      .sidebar-heading { justify-content: space-between; }
+      .sidebar-heading .sidebar-title { flex: 1; display: flex; justify-content: center; }
       .tabs-bar { transform: translateX(-100%); visibility: hidden; pointer-events: none; transition: transform .2s ease, visibility .2s; width: min(280px, 85vw); box-shadow: 4px 0 18px rgba(0,0,0,.5); }
       .tabs-bar.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
       .tabs-bar.open + .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 105; border: 0; background: rgba(0,0,0,.65); }
