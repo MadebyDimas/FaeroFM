@@ -2834,6 +2834,46 @@ async def handle_playlist_sync_run(request):
         return web.json_response({"error": str(exc)}, status=400)
 
 
+async def handle_playlist_duplicates(request):
+    return web.json_response(playlist_sync.duplicate_list())
+
+
+async def handle_playlist_duplicate_resolve(request):
+    if playlist_sync.task and not playlist_sync.task.done():
+        return web.json_response({"error": "Дождитесь окончания автозагрузки"}, status=409)
+    try:
+        data = await request.json()
+
+        def move_to_trash(path_string):
+            track = next((t for t in radio.library if t.get("path") == path_string), None)
+            path = Path(path_string)
+            if not track or path.is_symlink() or not path.is_file():
+                raise ValueError("Трек не найден в медиатеке; обновите страницу")
+            try:
+                path.resolve().relative_to(MUSIC_DIR.resolve())
+            except ValueError:
+                raise ValueError("Недопустимый путь к треку")
+            if radio.track_delete_guard(str(path)) is not True:
+                raise ValueError("Трек играет или подготовлен к эфиру; попробуйте позже")
+            trash = MUSIC_DIR.parent / ".faerofm-duplicate-trash"
+            trash.mkdir(mode=0o700, exist_ok=True)
+            if trash.is_symlink() or trash.resolve().parent != MUSIC_DIR.parent.resolve():
+                raise ValueError("Недопустимый путь к корзине")
+            target = trash / (uuid.uuid4().hex + "-" + path.name)
+            os.rename(path, target)
+            try:
+                radio.queue = [item for item in radio.queue if item.get("path") != str(path)]
+                radio.scan_library()
+                radio.reload_library_in_engine()
+            except Exception:
+                logging.exception("Cannot refresh library after moving duplicate to trash")
+
+        playlist_sync.resolve_duplicate(data.get("id"), data.get("choice"), move_to_trash)
+        return web.json_response({"success": True})
+    except (ValueError, OSError) as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+
+
 @web.middleware
 async def api_input_errors(request, handler):
     try:
@@ -2926,6 +2966,8 @@ def make_app():
     app.router.add_get("/api/playlist-sync", handle_playlist_sync_status)
     app.router.add_post("/api/playlist-sync/config", handle_playlist_sync_config)
     app.router.add_post("/api/playlist-sync/run", handle_playlist_sync_run)
+    app.router.add_get("/api/playlist-sync/duplicates", handle_playlist_duplicates)
+    app.router.add_post("/api/playlist-sync/duplicates/resolve", handle_playlist_duplicate_resolve)
 
     # DSP & Logs
     app.router.add_get("/api/sound/config", handle_sound_config_get)

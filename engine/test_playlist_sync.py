@@ -5,6 +5,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import os
+import uuid
+import logging
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from aiohttp import web
@@ -54,6 +58,32 @@ class PlaylistValidationTests(unittest.TestCase):
         self.assertIn(normalize("Artist - Song (Official Video)"), keys)
         self.assertNotIn(normalize("Artist - Song (Remix)"), keys)
 
+    def test_duplicate_decisions_survive_restart_and_failed_delete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sync = PlaylistSync(root / "data", root / "music", lambda: [])
+            sync.add_duplicate("AAAAAAAAAAA", "Artist - Song",
+                               {"path": "/music/song.mp3", "title": "Song"})
+            sync.save("state")
+            pair = sync.duplicate_list()[0]
+            with self.assertRaises(OSError):
+                sync.resolve_duplicate(pair["id"], "downloaded",
+                                       lambda path: (_ for _ in ()).throw(OSError("failed")))
+            self.assertNotIn("AAAAAAAAAAA", sync.state["processed"])
+            self.assertEqual(len(sync.duplicate_list()), 1)
+            sync.resolve_duplicate(pair["id"], "downloaded", lambda path: None)
+            reloaded = PlaylistSync(root / "data", root / "music", lambda: [])
+            self.assertEqual(reloaded.state["processed"]["AAAAAAAAAAA"], "removed_by_user")
+            self.assertEqual(reloaded.duplicate_list(), [])
+
+    def test_keep_both_does_not_remove_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sync = PlaylistSync(temp, temp, lambda: [])
+            sync.add_duplicate("AAAAAAAAAAA", "Song", {"path": "/music/song.mp3"})
+            sync.resolve_duplicate(sync.duplicate_list()[0]["id"], "both",
+                                   lambda path: self.fail("must not delete"))
+            self.assertEqual(sync.duplicate_list(), [])
+
 
 class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
     async def test_full_import_skips_known_tracks_and_never_overwrites(self):
@@ -63,8 +93,10 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             music.mkdir()
             existing = music / "youtube-AAAAAAAAAAA.mp3"
             existing.write_bytes(b"existing")
+            old = music / "Artist - Song.mp3"
+            old.write_bytes(b"old")
             sync = PlaylistSync(root / "data", music, lambda: [
-                {"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}
+                {"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3", "path": str(old)}
             ])
             sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
                                 "times": ["03:00", "15:00"], "enabled": False})
@@ -80,20 +112,30 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                         {"id": "DDDDDDDDDDD", "title": "Song"},
                     ], b""
                 if "--extract-audio" in args:
-                    (stage / "CCCCCCCCCCC.mp3").write_bytes(b"audio")
+                    video_id = args[-1].split("=")[-1]
+                    (stage / (video_id + ".mp3")).write_bytes(b"audio")
                     return 0, b"", b""
                 return 0, b"audio\n", b""
 
             sync.command = fake_command
-            with patch("playlist_sync.os.geteuid", return_value=1000):
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
                 await sync.run()
             self.assertEqual(existing.read_bytes(), b"existing")
             self.assertEqual((music / "youtube-CCCCCCCCCCC.mp3").read_bytes(), b"audio")
-            self.assertEqual(sync.state["processed"]["BBBBBBBBBBB"], "already_in_library")
+            self.assertEqual(sync.state["processed"]["BBBBBBBBBBB"], "downloaded")
             self.assertEqual(sync.state["processed"]["CCCCCCCCCCC"], "downloaded")
-            self.assertEqual(sync.state["review"], ["Song"])
-            self.assertNotIn("DDDDDDDDDDD", sync.state["processed"])
-            self.assertEqual(sum("--extract-audio" in args for args in commands), 1)
+            self.assertEqual(sync.state["processed"]["DDDDDDDDDDD"], "downloaded")
+            self.assertEqual(len(sync.duplicate_list()), 2)
+            self.assertEqual(sum("--extract-audio" in args for args in commands), 3)
+            pair = next(p for p in sync.duplicate_list() if p["title"] == "Song")
+            sync.resolve_duplicate(pair["id"], "downloaded", lambda path: Path(path).unlink())
+            self.assertEqual(sync.state["processed"]["DDDDDDDDDDD"], "removed_by_user")
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                await sync.run()
+            self.assertFalse((music / "youtube-DDDDDDDDDDD.mp3").exists())
+            self.assertEqual(sum("--extract-audio" in args for args in commands), 3)
             self.assertFalse(sync.config["enabled"])
 
     async def test_import_reaches_new_track_after_600_existing_entries(self):
@@ -187,6 +229,42 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
+    async def test_duplicate_delete_moves_to_trash_and_checks_engine(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            old = music / "song.mp3"
+            old.write_bytes(b"old")
+            new = music / "youtube-AAAAAAAAAAA.mp3"
+            new.write_bytes(b"new")
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.add_duplicate("AAAAAAAAAAA", "Song", {"path": str(old), "title": "Song"})
+            pair = sync.duplicate_list()[0]
+            radio = SimpleNamespace(library=[{"path": str(old)}, {"path": str(new)}],
+                                    queue=[], track_delete_guard=lambda path: False,
+                                    scan_library=lambda: None, reload_library_in_engine=lambda: None)
+            tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
+            handlers = [n for n in tree.body if isinstance(n, ast.AsyncFunctionDef)
+                        and n.name == "handle_playlist_duplicate_resolve"]
+            namespace = {"web": web, "playlist_sync": sync, "radio": radio, "Path": Path,
+                         "MUSIC_DIR": music, "os": os, "uuid": uuid, "logging": logging}
+            exec(compile(ast.Module(body=handlers, type_ignores=[]), "server.py", "exec"), namespace)
+            app = web.Application()
+            app.router.add_post("/resolve", namespace["handle_playlist_duplicate_resolve"])
+            async with TestClient(TestServer(app)) as client:
+                response = await client.post("/resolve", json={"id": pair["id"], "choice": "downloaded"})
+                self.assertEqual(response.status, 400)
+                self.assertEqual(new.read_bytes(), b"new")
+                self.assertNotIn("AAAAAAAAAAA", sync.state["processed"])
+                radio.track_delete_guard = lambda path: True
+                response = await client.post("/resolve", json={"id": pair["id"], "choice": "downloaded"})
+                self.assertEqual(response.status, 200)
+                self.assertFalse(new.exists())
+                self.assertEqual(old.read_bytes(), b"old")
+                self.assertEqual(next((root / ".faerofm-duplicate-trash").iterdir()).read_bytes(), b"new")
+                self.assertEqual(sync.state["processed"]["AAAAAAAAAAA"], "removed_by_user")
+
     async def test_config_validation_and_manual_start(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

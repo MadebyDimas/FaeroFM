@@ -1,5 +1,6 @@
 """Scheduled YouTube playlist import; no work is scheduled until enabled."""
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -165,6 +166,63 @@ class PlaylistSync:
                 "last_run": self.state.get("last_run"), "processed": len(self.state.get("processed", {})),
                 "review": self.state.get("review", [])}
 
+    def duplicate_list(self):
+        return [{key: pair[key] for key in ("id", "title", "existing_title")}
+                for pair in self.state.get("duplicates", {}).values()
+                if not pair.get("resolved")]
+
+    def add_duplicate(self, video_id, title, track):
+        path = track.get("path")
+        if not path:
+            return
+        key = hashlib.sha256((video_id + "\0" + path).encode()).hexdigest()
+        pairs = self.state.setdefault("duplicates", {})
+        if key not in pairs:
+            pairs[key] = {
+                "id": key, "video_id": video_id, "title": title,
+                "existing_path": path,
+                "existing_title": str(track.get("text") or track.get("title") or Path(path).name),
+                "resolved": False,
+            }
+
+    def resolve_duplicate(self, key, choice, delete_track):
+        pair = self.state.get("duplicates", {}).get(key)
+        if not pair or pair.get("resolved"):
+            raise ValueError("Пара не найдена или уже проверена")
+        if choice not in ("existing", "downloaded", "both"):
+            raise ValueError("Некорректный выбор")
+        if choice != "both":
+            path = (pair["existing_path"] if choice == "existing" else
+                    str(self.music_dir / ("youtube-" + pair["video_id"] + ".mp3")))
+            name = Path(path).name
+            marked_id = None
+            old_value = None
+            if name.startswith("youtube-") and name.endswith(".mp3"):
+                video_id = name[8:-4]
+                if VIDEO_ID.fullmatch(video_id):
+                    processed = self.state.setdefault("processed", {})
+                    marked_id, old_value = video_id, processed.get(video_id)
+                    processed[video_id] = "removed_by_user"
+                    self.save("state")
+            try:
+                delete_track(path)
+            except Exception:
+                if marked_id:
+                    if old_value is None:
+                        processed.pop(marked_id, None)
+                    else:
+                        processed[marked_id] = old_value
+                    self.save("state")
+                raise
+            for other in self.state.get("duplicates", {}).values():
+                other_download = str(self.music_dir / ("youtube-" + other["video_id"] + ".mp3"))
+                if path in (other.get("existing_path"), other_download):
+                    other["resolved"] = True
+                    other["choice"] = "file_removed"
+        pair["resolved"] = True
+        pair["choice"] = choice
+        self.save("state")
+
     async def command(self, args, stage, timeout, playlist=False):
         env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(stage), "LC_ALL": "C.UTF-8",
                "XDG_CONFIG_HOME": str(stage), "XDG_CACHE_HOME": str(stage),
@@ -241,8 +299,6 @@ class PlaylistSync:
                 if not isinstance(entries, list):
                     raise RuntimeError("YouTube не вернул список треков")
                 library = self.get_library()
-                keys = library_keys(library)
-                titles = library_titles(library)
                 processed = self.state.setdefault("processed", {})
                 for entry in entries:
                     if downloaded >= MAX_PER_RUN:
@@ -254,18 +310,12 @@ class PlaylistSync:
                         uncertain += 1
                         continue
                     destination = self.music_dir / ("youtube-" + video_id + ".mp3")
-                    if destination.exists():
+                    if destination.exists() or processed.get(video_id) == "removed_by_user":
                         skipped += 1
                         continue
-                    if normalize(title) in keys:
-                        processed[video_id] = "already_in_library"
-                        self.save("state")
-                        skipped += 1
-                        continue
-                    if normalize(title) in titles:
-                        uncertain += 1
-                        self.state["review"].append(title[:200])
-                        continue
+                    matches = [track for track in library
+                               if normalize(title) in library_keys([track])
+                               or normalize(title) in library_titles([track])]
                     if shutil.disk_usage(self.music_dir).free < 1024 ** 3:
                         raise RuntimeError("Недостаточно свободного места: требуется не менее 1 ГБ")
                     self.state["message"] = "Загрузка: " + title[:150]
@@ -282,12 +332,6 @@ class PlaylistSync:
                         "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(audio)], stage, 30)
                     if result != 0 or b"audio" not in probe:
                         raise RuntimeError("Скачанный файл не прошёл проверку аудио")
-                    if normalize(title) in library_keys(self.get_library()):
-                        processed[video_id] = "already_in_library"
-                        self.save("state")
-                        skipped += 1
-                        audio.unlink()
-                        continue
                     transfer = asyncio.create_task(asyncio.to_thread(
                         install_audio, audio, self.music_dir, destination))
                     try:
@@ -299,8 +343,11 @@ class PlaylistSync:
                         skipped += 1
                         continue
                     processed[video_id] = "downloaded"
+                    for match in matches:
+                        self.add_duplicate(video_id, title, match)
                     self.save("state")
-                    keys.add(normalize(title))
+                    library.append({"path": str(destination), "filename": destination.name,
+                                    "title": title, "text": title})
                     audio.unlink()
                     downloaded += 1
                     await asyncio.sleep(5)

@@ -726,6 +726,7 @@
     <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
     <button class="tab-btn" onclick="switchTab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5-1 2 15-5 1z"/></svg>Фонотека</button>
     <button class="tab-btn" onclick="switchTab('downloads')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>Автозагрузка</button>
+    <button class="tab-btn" onclick="switchTab('duplicates')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></svg>Дубликаты</button>
     <button class="tab-btn" onclick="switchTab('jingles')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 8l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Джинглы</button>
     <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
     <button class="tab-btn" onclick="switchTab('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16M3 8h4M10 15h4M17 10h4"/></svg>Звук и DSP</button>
@@ -943,7 +944,17 @@
           <div id="playlist-sync-status" role="status">Загрузка состояния...</div>
           <div id="playlist-sync-review"></div>
         </div>
-        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Файлы сначала проверяются отдельно; существующие записи не перезаписываются. Неоднозначные совпадения пропускаются для ручной проверки.</div>
+        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
+      </div>
+    </section>
+
+    <section id="tab-duplicates" class="tab-panel">
+      <div class="md-card">
+        <div class="card-header"><h2 class="card-title">Возможные дубликаты</h2>
+          <button class="btn btn-outline" type="button" onclick="loadDuplicates()">Обновить</button>
+        </div>
+        <p class="sync-note">Проверьте похожие треки: совпадение названия не всегда означает дубликат. Удалённый трек перемещается в корзину на сервере.</p>
+        <div id="duplicates-list" style="margin-top: 16px;">Загрузка...</div>
       </div>
     </section>
 
@@ -1203,6 +1214,7 @@
       if (tabId === 'jingles') loadJingles();
       if (tabId === 'library') loadLibrary();
       if (tabId === 'downloads') loadPlaylistSync();
+      if (tabId === 'duplicates') loadDuplicates();
       if (tabId === 'history') loadHistory();
       if (tabId === 'ipstats') loadIpStats();
       if (tabId === 'sound') loadSoundConfig();
@@ -1248,6 +1260,51 @@
       } finally {
         if (button) button.disabled = false;
       }
+    }
+
+    async function loadDuplicates() {
+      const list = document.getElementById('duplicates-list');
+      list.textContent = 'Загрузка...';
+      try {
+        const res = await fetch('/api/playlist-sync/duplicates', {cache: 'no-store'});
+        if (!res.ok) throw new Error();
+        const pairs = await res.json();
+        list.textContent = '';
+        if (!pairs.length) { list.textContent = 'Нет пар для проверки.'; return; }
+        pairs.forEach(pair => {
+          const block = document.createElement('div');
+          block.className = 'sync-block';
+          const first = document.createElement('p');
+          first.textContent = '1. В медиатеке: ' + pair.existing_title;
+          const second = document.createElement('p');
+          second.textContent = '2. Из плейлиста: ' + pair.title;
+          const buttons = document.createElement('div');
+          buttons.className = 'sync-actions';
+          [['Удалить 1', 'existing'], ['Удалить 2', 'downloaded'], ['Оставить оба', 'both']].forEach(([label, choice]) => {
+            const button = document.createElement('button');
+            button.className = 'btn btn-outline';
+            button.type = 'button';
+            button.textContent = label;
+            button.onclick = () => resolveDuplicate(pair.id, choice, label);
+            buttons.appendChild(button);
+          });
+          block.append(first, second, buttons);
+          list.appendChild(block);
+        });
+      } catch (e) { list.textContent = 'Не удалось загрузить список дубликатов.'; }
+    }
+
+    async function resolveDuplicate(id, choice, label) {
+      if (choice !== 'both' && !confirm(label + '? Трек будет перемещён в корзину на сервере.')) return;
+      try {
+        const res = await fetch('/api/playlist-sync/duplicates/resolve', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, choice})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Не удалось сохранить выбор');
+        showSnackbar('Выбор сохранён');
+        await loadDuplicates();
+      } catch (e) { showSnackbar(e.message || 'Ошибка сохранения'); }
     }
 
     async function savePlaylistSync(event) {
