@@ -1224,6 +1224,8 @@ class RadioController:
                 mf["album"] = [new_album]
                 if new_year:
                     mf["date"] = [new_year]
+                elif "date" in mf:
+                    del mf["date"]
                 mf.save()
 
             item["title"] = new_title
@@ -2590,10 +2592,23 @@ async def handle_media_download(request):
 async def handle_media_edit(request):
     track_id = request.match_info.get("id")
     data = await request.json()
-    title = (data.get("title") or "").strip()
-    artist = (data.get("artist") or "").strip()
-    album = (data.get("album") or "").strip()
-    year = (data.get("year") or "").strip()
+    if not isinstance(data, dict) or any(not isinstance(data.get(k, ""), str)
+                                         for k in ("title", "artist", "album", "year")):
+        return web.json_response({"success": False, "error": "Некорректные данные"}, status=400)
+    title = data.get("title", "").strip()
+    artist = data.get("artist", "").strip()
+    album = data.get("album", "").strip()
+    year = data.get("year", "").strip()
+    if not title or any(len(value) > 300 for value in (title, artist, album)) or (year and not re.fullmatch(r"[0-9]{4}", year)):
+        return web.json_response({"success": False, "error": "Проверьте название и год"}, status=400)
+    track = radio.library_by_id.get(track_id)
+    if not track:
+        return web.json_response({"success": False, "error": "Трек не найден"}, status=404)
+    safe = radio.track_delete_guard(track["path"])
+    if safe is not True:
+        return web.json_response({"success": False, "error": "Трек играет или подготовлен к эфиру; попробуйте позже."
+                                  if safe is False else "Не удалось проверить состояние движка."},
+                                 status=409 if safe is False else 503)
 
     ok = radio.edit_track_tags(track_id, title, artist, album, year)
     return web.json_response({"success": ok})

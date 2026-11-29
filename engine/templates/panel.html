@@ -582,7 +582,13 @@
     .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
     .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; }
     .tab-btn.active::after { display: none; }
-    .main-container { max-width: 1250px; margin: 24px auto 24px 230px; padding: 0 24px; }
+    .main-container { width: calc(100% - 230px); max-width: 1250px; margin: 24px 0 24px calc(230px + max(0px, (100% - 230px - 1250px) / 2)); padding: 0 24px; }
+    .metadata-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 22px; color: #eeeae0; background: #1c1b19; border: 1px solid #594b30; border-radius: 2px; }
+    .metadata-dialog::backdrop { background: rgba(0, 0, 0, .75); }
+    .metadata-dialog label { display: block; margin-top: 14px; color: #d7d0c2; }
+    .metadata-dialog input { display: block; width: 100%; margin-top: 6px; font-size: 16px; }
+    .metadata-dialog .sync-actions { margin-top: 20px; }
+    .metadata-error { color: #ffc3b9; margin-top: 12px; }
     .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; border-radius: 2px; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
     .card-header, .pagination-bar { border-color: #423a2c; }
     .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
@@ -652,7 +658,7 @@
       .tabs-bar { transform: translateX(-100%); visibility: hidden; pointer-events: none; transition: transform .2s ease, visibility .2s; width: min(280px, 85vw); box-shadow: 4px 0 18px rgba(0,0,0,.5); }
       .tabs-bar.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
       .tabs-bar.open + .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 105; border: 0; background: rgba(0,0,0,.65); }
-      .main-container { margin: 14px auto; padding: 0 12px; }
+      .main-container { width: auto; margin: 14px auto; padding: 0 12px; }
       .app-subtitle { display: none; }
       .md-card { padding: 16px; min-width: 0; }
       .card-header { align-items: flex-start; gap: 10px; }
@@ -1155,6 +1161,24 @@
     </section>
 
   </main>
+  <dialog id="metadata-dialog" class="metadata-dialog" aria-labelledby="metadata-title">
+    <form id="metadata-form" onsubmit="saveMetadata(event)">
+      <h2 id="metadata-title" class="card-title">Редактор метаданных</h2>
+      <label for="metadata-track-title">Название</label>
+      <input class="search-input" id="metadata-track-title" maxlength="300" required>
+      <label for="metadata-artist">Исполнитель</label>
+      <input class="search-input" id="metadata-artist" maxlength="300">
+      <label for="metadata-album">Альбом</label>
+      <input class="search-input" id="metadata-album" maxlength="300">
+      <label for="metadata-year">Год</label>
+      <input class="search-input" id="metadata-year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}">
+      <div id="metadata-error" class="metadata-error" role="alert"></div>
+      <div class="sync-actions">
+        <button id="metadata-save" class="btn btn-raised" type="submit">Сохранить</button>
+        <button class="btn btn-outline" type="button" onclick="document.getElementById('metadata-dialog').close()">Отмена</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- SNACKBAR TOAST -->
   <div id="snackbar" class="snackbar"></div>
@@ -1791,6 +1815,46 @@
       }
     }
 
+    let editingMetadataId = null;
+    function openMetadataEditor(id) {
+      const track = fullLibrary.find(item => String(item.request_id || item.id) === String(id));
+      if (!track) { showSnackbar('Трек не найден'); return; }
+      editingMetadataId = id;
+      document.getElementById('metadata-track-title').value = track.title || '';
+      document.getElementById('metadata-artist').value = track.artist || '';
+      document.getElementById('metadata-album').value = track.album || '';
+      document.getElementById('metadata-year').value = track.year || '';
+      document.getElementById('metadata-error').textContent = '';
+      document.getElementById('metadata-dialog').showModal();
+    }
+
+    async function saveMetadata(event) {
+      event.preventDefault();
+      const button = document.getElementById('metadata-save');
+      const error = document.getElementById('metadata-error');
+      const data = {
+        title: document.getElementById('metadata-track-title').value.trim(),
+        artist: document.getElementById('metadata-artist').value.trim(),
+        album: document.getElementById('metadata-album').value.trim(),
+        year: document.getElementById('metadata-year').value.trim()
+      };
+      button.disabled = true;
+      error.textContent = '';
+      try {
+        const response = await fetch('/api/media/edit/' + encodeURIComponent(editingMetadataId), {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Не удалось сохранить метаданные');
+        const track = fullLibrary.find(item => String(item.request_id || item.id) === String(editingMetadataId));
+        if (track) Object.assign(track, data);
+        filterLibrary();
+        document.getElementById('metadata-dialog').close();
+        showSnackbar('Метаданные сохранены');
+      } catch (e) { error.textContent = e.message || 'Не удалось сохранить метаданные'; }
+      finally { button.disabled = false; }
+    }
+
     async function loadLibrary() {
       try {
         if (fullLibrary.length === 0) {
@@ -1853,6 +1917,7 @@
           <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
           <td style="color: #757575;">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="openMetadataEditor(${htmlJsArg(item.request_id || item.id)});">Метаданные</button>
             <button class="btn btn-flat btn-sm" style="color: #D32F2F; margin-right: 6px;" onclick="deleteTrack(${htmlJsArg(item.request_id || item.id)});">Удалить</button>
             <button class="btn btn-raised btn-sm" onclick="orderTrack(${htmlJsArg(item.request_id || item.id)});">Сыграть следующим</button>
           </td>
