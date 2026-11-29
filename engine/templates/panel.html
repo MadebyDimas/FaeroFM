@@ -576,11 +576,12 @@
     .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
     .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 20px 14px; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; }
+    .studio-logo { display: block; width: 145px; height: auto; max-width: 100%; }
     .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 2px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
     .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
     .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
-    .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; }
+    .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; box-shadow: inset 0 0 0 2px #f8c13d; }
     .tab-btn.active::after { display: none; }
     .main-container { width: calc(100% - 230px); max-width: 1250px; margin: 24px 0 24px calc(230px + max(0px, (100% - 230px - 1250px) / 2)); padding: 0 24px; }
     .metadata-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 22px; color: #eeeae0; background: #1c1b19; border: 1px solid #594b30; border-radius: 2px; }
@@ -589,6 +590,22 @@
     .metadata-dialog input { display: block; width: 100%; margin-top: 6px; font-size: 16px; }
     .metadata-dialog .sync-actions { margin-top: 20px; }
     .metadata-error { color: #ffc3b9; margin-top: 12px; }
+    .trim-editor { margin-top: 18px; padding: 16px; background: #14130f; border: 1px solid #423a2c; border-radius: 2px; }
+    .trim-track-name { font-weight: 500; color: #f6f1e6; overflow-wrap: anywhere; }
+    .trim-hint { color: #b7ad9a; font-size: 12px; margin-top: 4px; }
+    .trim-timeline { position: relative; height: 48px; margin: 20px 10px 4px; touch-action: pan-y; }
+    .trim-rail, .trim-selected { position: absolute; top: 20px; height: 8px; border-radius: 2px; }
+    .trim-rail { left: 0; right: 0; background: #4a4439; }
+    .trim-selected { background: #e1aa2f; }
+    .trim-playhead { position: absolute; top: 13px; width: 2px; height: 22px; background: #fff2c4; pointer-events: none; z-index: 4; }
+    .trim-timeline input[type=range] { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 48px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; }
+    .trim-timeline input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
+    .trim-timeline input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 20px; height: 32px; margin-top: -12px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+    .trim-timeline input[type=range]::-moz-range-track { height: 8px; background: transparent; }
+    .trim-timeline input[type=range]::-moz-range-thumb { width: 16px; height: 28px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+    .trim-values { display: flex; justify-content: space-between; gap: 12px; color: #b7ad9a; font-size: 12px; }
+    .trim-values strong { display: block; font-size: 16px; color: #f6f1e6; }
+    .trim-transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
     .row-actions { display: inline-block; text-align: left; vertical-align: top; }
     .row-actions summary { list-style: none; cursor: pointer; min-width: 44px; min-height: 40px; display: flex; align-items: center; justify-content: center; background: #373126; color: #f0debb; font-size: 20px; border-radius: 2px; }
     .row-actions summary::-webkit-details-marker { display: none; }
@@ -657,6 +674,7 @@
       .app-bar { padding: 8px 12px 10px; position: static; justify-content: space-between; gap: 4px; }
       .app-title-box { display: flex; width: 100%; gap: 8px; }
       .app-title { font-size: 18px; }
+      .app-title .studio-logo { width: 110px; }
       .app-bar-actions { width: 100%; gap: 4px 6px; }
       .app-bar-actions .badge { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
       .app-bar-actions .btn { min-height: 40px; padding: 0 6px; font-size: 12px; }
@@ -715,7 +733,7 @@
   <header class="app-bar">
     <div class="app-title-box">
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <span class="app-title">FaeroFM Studio</span>
+      <span class="app-title"><img class="studio-logo" src="/studio-logo.png" alt="FaeroFM"></span>
     </div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
@@ -728,7 +746,7 @@
   <!-- NAVIGATION TABS -->
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
     <div class="sidebar-heading">
-      <div class="sidebar-title">FaeroFM Studio</div>
+      <div class="sidebar-title"><img class="studio-logo" src="/studio-logo.png" alt="FaeroFM"></div>
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="tab-btn active" onclick="switchTab('nowplaying')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>Эфир</button>
@@ -1207,12 +1225,24 @@
   <dialog id="trim-dialog" class="metadata-dialog" aria-labelledby="trim-title" onclose="document.getElementById('trim-preview').pause()">
     <form onsubmit="saveTrim(event)">
       <h2 id="trim-title" class="card-title">Обрезать аудио</h2>
-      <p class="sync-note">Создаётся отдельная MP3-копия, исходный файл не изменится. Время укажите в секундах.</p>
-      <audio id="trim-preview" class="duplicate-audio" controls preload="metadata"></audio>
-      <label for="trim-start">Начало, сек.</label>
-      <input class="search-input" id="trim-start" type="number" min="0" step="0.1" required>
-      <label for="trim-end">Конец, сек.</label>
-      <input class="search-input" id="trim-end" type="number" min="0.1" step="0.1" required>
+      <div class="trim-editor">
+        <div id="trim-track-name" class="trim-track-name"></div>
+        <div class="trim-hint">Перетащите маркеры, чтобы выбрать фрагмент.</div>
+        <audio id="trim-preview" preload="metadata"></audio>
+        <div class="trim-timeline">
+          <div class="trim-rail"></div>
+          <div id="trim-selected" class="trim-selected"></div>
+          <div id="trim-playhead" class="trim-playhead"></div>
+          <input id="trim-start" type="range" min="0" step="1" aria-label="Начало фрагмента" oninput="updateTrimSelection('start')">
+          <input id="trim-end" type="range" min="0" step="1" aria-label="Конец фрагмента" oninput="updateTrimSelection('end')">
+        </div>
+        <div class="trim-values"><div>Начало<strong id="trim-start-label">0:00</strong></div><div>Длительность<strong id="trim-length-label">0:00</strong></div><div>Конец<strong id="trim-end-label">0:00</strong></div></div>
+        <div class="trim-transport">
+          <button id="trim-play" class="btn btn-outline" type="button" onclick="toggleTrimPreview()">Слушать фрагмент</button>
+          <span id="trim-position" class="sync-note">0:00 / 0:00</span>
+        </div>
+      </div>
+      <p class="sync-note" style="margin-top: 12px;">Создаётся отдельная MP3-копия. Исходный трек не изменится.</p>
       <div id="trim-error" class="metadata-error" role="alert"></div>
       <div class="sync-actions">
         <button id="trim-save" class="btn btn-raised" type="submit">Создать копию</button>
@@ -1925,16 +1955,65 @@
 
     let editingMetadataId = null;
     let trimmingTrackId = null;
+    let trimDuration = 0;
     function openTrimEditor(id) {
       const track = fullLibrary.find(item => String(item.request_id || item.id) === String(id));
-      if (!track || !track.duration) { showSnackbar('Длительность трека неизвестна'); return; }
+      if (!track || !track.duration || track.duration < 1) { showSnackbar('Длительность трека неизвестна'); return; }
       trimmingTrackId = id;
+      trimDuration = Number(track.duration);
       document.getElementById('trim-start').value = 0;
-      document.getElementById('trim-end').value = track.duration;
-      document.getElementById('trim-end').max = track.duration;
+      document.getElementById('trim-start').max = trimDuration;
+      document.getElementById('trim-end').max = trimDuration;
+      document.getElementById('trim-end').value = trimDuration;
+      document.getElementById('trim-track-name').textContent = (track.artist || '') + ' — ' + (track.title || 'Трек');
       document.getElementById('trim-error').textContent = '';
-      document.getElementById('trim-preview').src = '/api/media/preview/' + encodeURIComponent(id);
+      const audio = document.getElementById('trim-preview');
+      audio.src = '/api/media/preview/' + encodeURIComponent(id);
+      audio.ontimeupdate = () => {
+        const end = Number(document.getElementById('trim-end').value);
+        if (audio.currentTime >= end) { audio.pause(); }
+        updateTrimPlayhead();
+      };
+      audio.onpause = () => { document.getElementById('trim-play').textContent = 'Слушать фрагмент'; };
+      audio.onplay = () => { document.getElementById('trim-play').textContent = 'Пауза'; };
+      audio.onerror = () => { document.getElementById('trim-error').textContent = 'Не удалось загрузить аудио для прослушивания'; };
+      updateTrimSelection();
       document.getElementById('trim-dialog').showModal();
+    }
+    function updateTrimPlayhead() {
+      const audio = document.getElementById('trim-preview');
+      const start = Number(document.getElementById('trim-start').value);
+      const end = Number(document.getElementById('trim-end').value);
+      const position = Math.max(0, Math.min(trimDuration, audio.currentTime || start));
+      document.getElementById('trim-playhead').style.left = (position / trimDuration * 100) + '%';
+      document.getElementById('trim-position').textContent = formatTime(position) + ' / ' + formatTime(end);
+    }
+    function updateTrimSelection(changed) {
+      const startInput = document.getElementById('trim-start');
+      const endInput = document.getElementById('trim-end');
+      let start = Number(startInput.value), end = Number(endInput.value);
+      if (start >= end) {
+        if (changed === 'start') { start = Math.max(0, end - 1); startInput.value = start; }
+        else { end = Math.min(trimDuration, start + 1); endInput.value = end; }
+      }
+      const selected = document.getElementById('trim-selected');
+      selected.style.left = (start / trimDuration * 100) + '%';
+      selected.style.right = (100 - end / trimDuration * 100) + '%';
+      document.getElementById('trim-start-label').textContent = formatTime(start);
+      document.getElementById('trim-end-label').textContent = formatTime(end);
+      document.getElementById('trim-length-label').textContent = formatTime(end - start);
+      const audio = document.getElementById('trim-preview');
+      if (changed) { audio.pause(); audio.currentTime = start; }
+      updateTrimPlayhead();
+    }
+    async function toggleTrimPreview() {
+      const audio = document.getElementById('trim-preview');
+      if (!audio.paused) { audio.pause(); return; }
+      const start = Number(document.getElementById('trim-start').value);
+      const end = Number(document.getElementById('trim-end').value);
+      if (audio.currentTime < start || audio.currentTime >= end) audio.currentTime = start;
+      try { await audio.play(); }
+      catch (e) { document.getElementById('trim-error').textContent = 'Не удалось воспроизвести фрагмент'; }
     }
     function closeTrimEditor() {
       const audio = document.getElementById('trim-preview');

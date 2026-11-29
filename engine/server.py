@@ -2045,6 +2045,13 @@ async def handle_favicon(request):
                 return web.Response(body=f.read(), content_type=ct)
     return web.Response(status=404)
 
+
+async def handle_studio_logo(request):
+    logo = Path("/home/faero-fm/htdocs/fm.faero.top/files/img/logo-mobile.png")
+    if not logo.is_file():
+        return web.Response(status=404)
+    return web.FileResponse(logo)
+
 async def handle_default_cover(request):
     if DEFAULT_COVER_PATH.exists():
         return web.FileResponse(DEFAULT_COVER_PATH, headers={"Cache-Control": "public, max-age=86400"})
@@ -3022,6 +3029,7 @@ def make_app():
     app.router.add_get("/admin", handle_index)
     app.router.add_get("/favicon.ico", handle_favicon)
     app.router.add_get("/favicon.png", handle_favicon)
+    app.router.add_get("/studio-logo.png", handle_studio_logo)
     app.router.add_get("/files/Cover.png", handle_default_cover)
     app.router.add_get("/files/Cover.jpg", handle_default_cover)
     app.router.add_get("/Cover.png", handle_default_cover)

@@ -83,6 +83,29 @@ async function main() {
   vm.runInContext(extract('    async function saveSoundConfig()', '    // Logs'), soundCtx);
   await soundCtx.saveSoundConfig();
   assert.strictEqual(soundMessages[soundMessages.length - 1], 'Ошибка сохранения');
+
+  const trimElements = {};
+  for (const id of ['trim-start', 'trim-end', 'trim-preview', 'trim-selected', 'trim-start-label',
+                    'trim-end-label', 'trim-length-label', 'trim-playhead', 'trim-position']) {
+    trimElements[id] = {style: {}, value: '', textContent: ''};
+  }
+  trimElements['trim-start'].value = '50';
+  trimElements['trim-end'].value = '150';
+  trimElements['trim-preview'].currentTime = 0;
+  trimElements['trim-preview'].pause = () => {};
+  const trimCtx = vm.createContext({
+    document: {getElementById: id => trimElements[id]},
+    formatTime: value => String(Math.floor(value))
+  });
+  vm.runInContext(extract('    let trimmingTrackId = null;', '    function openMetadataEditor(id)'), trimCtx);
+  vm.runInContext('trimDuration = 200', trimCtx);
+  trimCtx.updateTrimSelection('start');
+  assert.strictEqual(trimElements['trim-selected'].style.left, '25%');
+  assert.strictEqual(trimElements['trim-selected'].style.right, '25%');
+  assert.strictEqual(trimElements['trim-preview'].currentTime, 50);
+  trimElements['trim-start'].value = '150';
+  trimCtx.updateTrimSelection('start');
+  assert.strictEqual(trimElements['trim-start'].value, 149);
   console.log('Panel tests passed');
 }
 
