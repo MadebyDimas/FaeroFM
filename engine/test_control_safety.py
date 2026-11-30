@@ -1,0 +1,47 @@
+import ast
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+
+tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
+
+
+class QueueClearTests(unittest.TestCase):
+    def test_clear_retains_queue_if_engine_rejects(self):
+        controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)
+                          and node.name == "RadioController")
+        method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
+                      and node.name == "clear_queue")
+        scope = {}
+        exec(compile(ast.Module(body=[method], type_ignores=[]), "server.py", "exec"), scope)
+        calls = []
+        def telnet(command):
+            calls.append(command)
+            return "ok\nEND" if command == "requests.clear_pending" else "ERROR\nEND"
+        radio = SimpleNamespace(queue=[{"id": "keep"}], last_pushed_path="keep",
+                                send_telnet=telnet, save_cache=lambda: None)
+        self.assertFalse(scope["clear_queue"](radio))
+        self.assertEqual(radio.queue, [{"id": "keep"}])
+        self.assertEqual(calls, ["requests.clear_pending", "priority.clear_pending"])
+
+
+class ServiceRestartApiTests(unittest.IsolatedAsyncioTestCase):
+    async def test_only_known_services_can_restart(self):
+        handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
+                       and node.name == "handle_restart_service")
+        calls = []
+        scope = {"web": web, "subprocess": SimpleNamespace(Popen=lambda args: calls.append(args))}
+        exec(compile(ast.Module(body=[handler], type_ignores=[]), "server.py", "exec"), scope)
+        app = web.Application()
+        app.router.add_post("/restart", scope["handle_restart_service"])
+        async with TestClient(TestServer(app)) as client:
+            response = await client.post("/restart", json={"service": "unrelated.service"})
+            self.assertEqual(response.status, 400)
+            self.assertEqual(calls, [])
+            response = await client.post("/restart", json={"service": "faerofm-engine"})
+            self.assertEqual(response.status, 200)
+            self.assertEqual(calls, [["systemctl", "restart", "faerofm-engine"]])

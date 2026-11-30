@@ -504,17 +504,27 @@ if (function_exists('get_fm_status')) {
             setVolume(100);
         }
 
+        var lastMediaSessionMetadata = null;
         function updateMediaSession(data) {
             try {
                 if (window.navigator && window.navigator.mediaSession && window.MediaMetadata && data && data.title) {
+                    var artist = data.artist || 'FaeroFM';
+                    var album = (data.album && data.album !== 'Прямой Эфир') ? data.album : 'FaeroFM — Прямой эфир';
+                    var artwork = (data.cover && data.cover.indexOf('http') === 0) ? data.cover : window.location.protocol + '//' + window.location.host + (data.cover || '/icons/radio.gif');
+                    if (lastMediaSessionMetadata && navigator.mediaSession.metadata &&
+                        lastMediaSessionMetadata.title === data.title &&
+                        lastMediaSessionMetadata.artist === artist &&
+                        lastMediaSessionMetadata.album === album &&
+                        lastMediaSessionMetadata.artwork === artwork) return;
                     navigator.mediaSession.metadata = new MediaMetadata({
                         title: data.title,
-                        artist: data.artist || 'FaeroFM',
-                        album: (data.album && data.album !== 'Прямой Эфир') ? data.album : 'FaeroFM — Прямой эфир',
+                        artist: artist,
+                        album: album,
                         artwork: [
-                            { src: (data.cover && data.cover.indexOf('http') === 0) ? data.cover : window.location.protocol + '//' + window.location.host + (data.cover || '/icons/radio.gif'), sizes: '512x512', type: 'image/jpeg' }
+                            { src: artwork, sizes: '512x512', type: 'image/jpeg' }
                         ]
                     });
+                    lastMediaSessionMetadata = {title: data.title, artist: artist, album: album, artwork: artwork};
                 }
             } catch (e) {}
         }

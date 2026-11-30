@@ -551,15 +551,6 @@ class RadioController:
                     target_path = j.get("path")
                     target_title = target_title or j.get("title", "FaeroFM")
                     break
-            if not target_path:
-                try:
-                    p = Path(j_str)
-                    if p.is_file() and p.exists():
-                        target_path = str(p)
-                        target_title = target_title or p.stem
-                except Exception:
-                    pass
-
         if not target_path or not Path(target_path).exists():
             return False
 
@@ -1102,15 +1093,15 @@ class RadioController:
                     if MutagenFile:
                         try:
                             mf = MutagenFile(str(p), easy=True)
-                            if mf and mf.info:
+                            if mf is not None and mf.info:
                                 duration = int(mf.info.length)
-                            if mf and p.suffix.lower() == ".wav":
+                            if mf is not None and p.suffix.lower() == ".wav":
                                 tags = mf.tags or {}
                                 artist = str(tags.get("TPE1", ""))
                                 title = str(tags.get("TIT2", ""))
                                 album = str(tags.get("TALB", ""))
                                 year = str(tags.get("TDRC", ""))[:4]
-                            elif mf:
+                            elif mf is not None:
                                 if "artist" in mf and mf["artist"]:
                                     artist = mf["artist"][0]
                                 if "title" in mf and mf["title"]:
@@ -1182,9 +1173,9 @@ class RadioController:
                     if MutagenFile:
                         try:
                             mf = MutagenFile(str(p), easy=True)
-                            if mf and mf.info:
+                            if mf is not None and mf.info:
                                 duration = int(mf.info.length)
-                            if mf:
+                            if mf is not None:
                                 if "title" in mf and mf["title"]:
                                     title = mf["title"][0]
                                 if "artist" in mf and mf["artist"]:
@@ -2578,8 +2569,18 @@ async def handle_jingle_upload(request):
 
 async def handle_jingle_delete(request):
     jid = request.match_info.get("id")
+    target = next((item for item in radio.jingles if item.get("id") == jid), None)
+    if not target:
+        return web.json_response({"success": False, "message": "Джингл не найден"}, status=404)
+    safe = radio.track_delete_guard(target["path"])
+    if safe is not True:
+        return web.json_response({
+            "success": False,
+            "message": ("Джингл играет или подготовлен движком; попробуйте позже."
+                        if safe is False else "Не удалось проверить состояние движка.")
+        }, status=409 if safe is False else 503)
     ok = radio.delete_jingle(jid)
-    return web.json_response({"success": ok})
+    return web.json_response({"success": ok, "message": "Джингл удалён" if ok else "Не удалось удалить джингл"})
 
 async def handle_jingle_preview(request):
     jid = request.match_info.get("id")
