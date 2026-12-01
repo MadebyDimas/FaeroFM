@@ -1013,7 +1013,7 @@
         <div class="card-header"><h2 class="card-title">Возможные дубликаты</h2>
           <button class="btn btn-outline" type="button" onclick="loadDuplicates()">Обновить</button>
         </div>
-        <p class="sync-note">Проверьте похожие треки: совпадение названия не всегда означает дубликат. Удалённый трек перемещается в корзину на сервере.</p>
+        <p class="sync-note">Проверьте похожие треки: совпадение названия не всегда означает дубликат. Удаление необратимо.</p>
         <div id="duplicates-list" style="margin-top: 16px;">Загрузка...</div>
       </div>
     </section>
@@ -1272,10 +1272,10 @@
           <span id="trim-position" class="sync-note">0:00 / 0:00</span>
         </div>
       </div>
-      <p class="sync-note" style="margin-top: 12px;">Создаётся отдельная MP3-копия. Исходный трек не изменится.</p>
+      <p class="sync-note" style="margin-top: 12px;">Исходный файл будет заменён выбранным фрагментом без копии. Обрезка необратима: звук будет перекодирован, встроенная обложка удалится.</p>
       <div id="trim-error" class="metadata-error" role="alert"></div>
       <div class="sync-actions">
-        <button id="trim-save" class="btn btn-raised" type="submit">Создать копию</button>
+        <button id="trim-save" class="btn btn-raised" type="submit">Обрезать трек</button>
         <button class="btn btn-outline" type="button" onclick="closeTrimEditor()">Отмена</button>
       </div>
     </form>
@@ -1528,7 +1528,7 @@
     }
 
     async function resolveDuplicate(id, choice, label) {
-      if (choice !== 'both' && !confirm(label + '? Трек будет перемещён в корзину на сервере.')) return;
+      if (choice !== 'both' && !confirm(label + '? Трек будет удалён без возможности восстановления.')) return;
       try {
         const res = await fetch('/api/playlist-sync/duplicates/resolve', {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, choice})
@@ -2130,6 +2130,7 @@
     }
     async function saveTrim(event) {
       event.preventDefault();
+      if (!confirm('Обрезать исходный трек? Остальная часть будет удалена без возможности восстановления.')) return;
       const button = document.getElementById('trim-save');
       const error = document.getElementById('trim-error');
       button.disabled = true;
@@ -2141,10 +2142,11 @@
                                 end: document.getElementById('trim-end').value})
         });
         const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.error || 'Не удалось создать копию');
+        if (!response.ok || !result.success) throw new Error(result.error || 'Не удалось обрезать трек');
         closeTrimEditor();
-        showSnackbar('Копия создана; она появится в фонотеке после обновления');
+        showSnackbar(result.warning || 'Трек обрезан');
         fullLibrary = [];
+        await loadLibrary();
       } catch (e) { error.textContent = e.message || 'Ошибка обработки'; }
       finally { button.disabled = false; }
     }

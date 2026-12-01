@@ -2687,19 +2687,30 @@ async def handle_media_trim(request):
         source.resolve().relative_to(MUSIC_DIR.resolve())
     except ValueError:
         return web.json_response({"error": "Недопустимый путь"}, status=400)
+    codecs = {".mp3": "libmp3lame", ".m4a": "aac", ".flac": "flac",
+              ".wav": "pcm_s16le", ".ogg": "libvorbis"}
+    codec = codecs.get(source.suffix.lower())
+    if not codec:
+        return web.json_response({"error": "Формат файла не поддерживается"}, status=400)
+    safe = radio.track_delete_guard(str(source))
+    if safe is not True:
+        return web.json_response({"error": "Трек играет или подготовлен к эфиру; попробуйте позже."
+                                  if safe is False else "Не удалось проверить состояние движка."},
+                                 status=409 if safe is False else 503)
     if trim_lock.locked():
         return web.json_response({"error": "Дождитесь завершения предыдущей обработки"}, status=409)
     async with trim_lock:
-        fd, temporary = tempfile.mkstemp(prefix=".trim-", suffix=".part", dir=MUSIC_DIR)
+        original_stat = source.stat()
+        fd, temporary = tempfile.mkstemp(prefix=".trim-", suffix=source.suffix.lower(), dir=source.parent)
         os.close(fd)
-        target = MUSIC_DIR / ("trimmed-" + uuid.uuid4().hex + ".mp3")
         process = None
         try:
+            bitrate = ["-b:a", "192k"] if source.suffix.lower() in (".mp3", ".m4a", ".ogg") else []
             process = await asyncio.create_subprocess_exec(
                 "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source),
                 "-ss", str(start), "-t", str(end - start), "-map", "0:a:0",
-                "-map_metadata", "0", "-vn", "-c:a", "libmp3lame", "-b:a", "192k",
-                "-f", "mp3", temporary, stdout=asyncio.subprocess.DEVNULL,
+                "-map_metadata", "0", "-vn", "-c:a", codec, *bitrate,
+                temporary, stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL)
             try:
                 code = await asyncio.wait_for(process.wait(), 900)
@@ -2710,9 +2721,31 @@ async def handle_media_trim(request):
                 raise
             if code != 0 or os.path.getsize(temporary) == 0:
                 return web.json_response({"error": "Не удалось обработать аудио"}, status=500)
-            os.chmod(temporary, 0o644)
-            os.link(temporary, target)
-            return web.json_response({"success": True, "filename": target.name})
+            safe = radio.track_delete_guard(str(source))
+            if safe is not True:
+                return web.json_response({"error": "Трек играет или подготовлен к эфиру; попробуйте позже."
+                                          if safe is False else "Не удалось проверить состояние движка."},
+                                         status=409 if safe is False else 503)
+            current_stat = source.stat()
+            if source.is_symlink() or (current_stat.st_dev, current_stat.st_ino, current_stat.st_size, current_stat.st_mtime_ns) != (
+                    original_stat.st_dev, original_stat.st_ino, original_stat.st_size, original_stat.st_mtime_ns):
+                return web.json_response({"error": "Файл изменился во время обработки; повторите попытку"}, status=409)
+            os.chmod(temporary, original_stat.st_mode & 0o777)
+            if os.geteuid() == 0:
+                os.chown(temporary, original_stat.st_uid, original_stat.st_gid)
+            os.replace(temporary, source)
+            try:
+                radio.scan_library()
+                for item in radio.queue:
+                    if item.get("path") == str(source):
+                        item["duration"] = radio.library_by_id.get(request.match_info.get("id"), {}).get("duration", end - start)
+                radio.save_cache()
+                radio.reload_library_in_engine()
+            except Exception:
+                logging.exception("Cannot refresh library after editing audio")
+                return web.json_response({"success": True, "filename": source.name,
+                                          "warning": "Файл изменён, но не удалось обновить медиатеку."})
+            return web.json_response({"success": True, "filename": source.name})
         except asyncio.TimeoutError:
             return web.json_response({"error": "Обработка заняла слишком много времени"}, status=504)
         except OSError:
@@ -3050,7 +3083,7 @@ async def handle_playlist_duplicate_resolve(request):
     try:
         data = await request.json()
 
-        def move_to_trash(path_string):
+        def delete_duplicate(path_string):
             track = next((t for t in radio.library if t.get("path") == path_string), None)
             path = Path(path_string)
             if not track or path.is_symlink() or not path.is_file():
@@ -3061,20 +3094,15 @@ async def handle_playlist_duplicate_resolve(request):
                 raise ValueError("Недопустимый путь к треку")
             if radio.track_delete_guard(str(path)) is not True:
                 raise ValueError("Трек играет или подготовлен к эфиру; попробуйте позже")
-            trash = MUSIC_DIR.parent / ".faerofm-duplicate-trash"
-            trash.mkdir(mode=0o700, exist_ok=True)
-            if trash.is_symlink() or trash.resolve().parent != MUSIC_DIR.parent.resolve():
-                raise ValueError("Недопустимый путь к корзине")
-            target = trash / (uuid.uuid4().hex + "-" + path.name)
-            os.rename(path, target)
+            path.unlink()
             try:
                 radio.queue = [item for item in radio.queue if item.get("path") != str(path)]
                 radio.scan_library()
                 radio.reload_library_in_engine()
             except Exception:
-                logging.exception("Cannot refresh library after moving duplicate to trash")
+                logging.exception("Cannot refresh library after deleting duplicate")
 
-        playlist_sync.resolve_duplicate(data.get("id"), data.get("choice"), move_to_trash)
+        playlist_sync.resolve_duplicate(data.get("id"), data.get("choice"), delete_duplicate)
         return web.json_response({"success": True})
     except (ValueError, OSError) as exc:
         return web.json_response({"error": str(exc)}, status=400)

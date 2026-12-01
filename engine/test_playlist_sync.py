@@ -237,7 +237,7 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
-    async def test_duplicate_delete_moves_to_trash_and_checks_engine(self):
+    async def test_duplicate_delete_is_permanent_and_checks_engine(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             music = root / "music"
@@ -270,7 +270,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
                 self.assertFalse(new.exists())
                 self.assertEqual(old.read_bytes(), b"old")
-                self.assertEqual(next((root / ".faerofm-duplicate-trash").iterdir()).read_bytes(), b"new")
+                self.assertFalse((root / ".faerofm-duplicate-trash").exists())
                 self.assertEqual(sync.state["processed"]["AAAAAAAAAAA"], "removed_by_user")
 
     async def test_config_validation_and_manual_start(self):
