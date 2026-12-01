@@ -2,6 +2,12 @@
 // Метаданные и обложки: iTunes, скачивание.
 require_once __DIR__ . '/common.php';
 
+function primary_artist($artist) {
+    $artist = trim((string)$artist);
+    $parts = preg_split('/\s*[,;]\s*/u', $artist, 2);
+    return trim($parts[0]) ?: $artist;
+}
+
 function download_image_to_file($url, $destFile) {
     if (empty($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
         return false;
@@ -44,6 +50,7 @@ function fetch_itunes_fallback($artist, $title) {
         return null;
     }
 
+    $artist = primary_artist($artist);
     $query = ($artist !== 'FaeroFM' && !empty($artist)) ? ($artist . ' ' . $title) : $title;
     $searchQuery = urlencode(trim($query));
     $apiUrl = "https://itunes.apple.com/search?term={$searchQuery}&entity=song&limit=1";

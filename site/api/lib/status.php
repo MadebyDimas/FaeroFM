@@ -264,7 +264,7 @@ function get_fm_status() {
         if (!empty($cached)) {
             $data = json_decode($cached, true);
             if ($data) {
-                $cArtist = isset($data['artist']) ? $data['artist'] : '';
+                $cArtist = isset($data['_full_artist']) ? $data['_full_artist'] : (isset($data['artist']) ? $data['artist'] : '');
                 $cTitle = isset($data['title']) ? $data['title'] : '';
                 if (empty($data['history'])) {
                     $data['history'] = get_track_history($cArtist, $cTitle);
@@ -274,6 +274,7 @@ function get_fm_status() {
                 $data['rating'] = $ratingMeta['rating'];
                 $data['votes'] = $ratingMeta['votes'];
                 $data['has_voted'] = !empty($ratingMeta['has_voted']);
+                unset($data['_full_artist']);
                 return $data;
             }
         }
@@ -317,11 +318,12 @@ function get_fm_status() {
         if (file_exists($cacheFile)) {
             $lastData = json_decode(@file_get_contents($cacheFile), true);
             if (!empty($lastData) && !empty($lastData['title']) && $lastData['title'] !== 'Прямой Эфир' && $lastData['title'] !== 'FaeroFM') {
-                $cArtist = isset($lastData['artist']) ? $lastData['artist'] : '';
+                $cArtist = isset($lastData['_full_artist']) ? $lastData['_full_artist'] : (isset($lastData['artist']) ? $lastData['artist'] : '');
                 $cTitle = isset($lastData['title']) ? $lastData['title'] : '';
                 if (empty($lastData['history'])) {
                     $lastData['history'] = get_track_history($cArtist, $cTitle);
                 }
+                unset($lastData['_full_artist']);
                 return $lastData;
             }
         }
@@ -330,7 +332,8 @@ function get_fm_status() {
     $defaultCover = "/files/Cover.png";
     $coverAsset = $defaultCover;
 
-    $coverHash = md5(mb_strtolower($artist . ' - ' . $title, 'UTF-8'));
+    $displayArtist = primary_artist($artist);
+    $coverHash = md5(mb_strtolower($displayArtist . ' - ' . $title, 'UTF-8'));
     $coverDir = dirname(__DIR__, 2) . '/cache/covers';
     if (!is_dir($coverDir)) {
         @mkdir($coverDir, 0777, true);
@@ -400,7 +403,7 @@ function get_fm_status() {
     $response = [
         'status' => 'online',
         'raw_title' => $rawTitle,
-        'artist' => $artist,
+        'artist' => $displayArtist,
         'title' => $title,
         'album' => $album,
         'cover' => $coverAsset,
@@ -415,6 +418,7 @@ function get_fm_status() {
     ];
 
     $cacheData = $response;
+    $cacheData['_full_artist'] = $artist;
     $cacheData['has_voted'] = false;
     $jsonOutput = json_encode($cacheData, JSON_UNESCAPED_UNICODE);
     @file_put_contents($cacheFile, $jsonOutput);
