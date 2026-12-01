@@ -32,6 +32,13 @@ class JingleSafetyTests(unittest.TestCase):
             self.assertFalse(scope["push_jingle"](radio, "one", force=True))
             radio.track_delete_guard = lambda path: None
             self.assertFalse(scope["push_jingle"](radio, "one", force=True))
+            radio.track_delete_guard = lambda path: True
+            radio.send_telnet = lambda command, **kw: (
+                "23\nEND" if command.startswith("jingles.push ")
+                else 'status="ready"\nEND' if command.startswith("request.metadata ")
+                else "END")
+            self.assertTrue(scope["push_jingle"](radio, "one", force=True))
+            self.assertGreater(radio.last_jingle_timestamp, 0)
 
     def test_arbitrary_file_is_not_played_as_jingle(self):
         tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
