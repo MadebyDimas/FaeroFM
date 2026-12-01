@@ -174,15 +174,16 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             color: #dedbd2;
         }
         .req-info-how {
-            min-height: 133px;
+            min-height: 150px;
             box-sizing: border-box;
-            _height: 111px;
         }
         .req-queue-box {
-            min-height: 133px;
+            min-height: 150px;
             box-sizing: border-box;
-            _height: 131px;
         }
+        /* IE6–8 do not support box-sizing: compensate for padding and borders. */
+        .ua-ie .req-info-how { height: 128px; }
+        .ua-ie .req-queue-box { height: 148px; }
         .req-queue-scroll {
             height: 94px;
             overflow-y: auto;
@@ -826,19 +827,31 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             zoom: 1;
         }
         /* IE6 does not paint borders set on table rows. */
-        .ua-ie6 .req-row td { border-bottom: 1px dashed #292929; }
-        .ua-ie6 .req-top-row td { border-bottom: 1px solid #222222; }
-        .ua-ie6 .req-top-col-end td { border-bottom: 0; }
+        .ua-ie .req-row td { border-bottom: 1px solid #49402c; }
+        .ua-ie .req-top-row td { border-bottom: 1px solid #49402c; }
+        .ua-ie .req-top-col-end td { border-bottom: 0; }
         .ua-ie6 .req-search-legacy .req-search-input-box {
             height: 28px;
             line-height: 28px;
         }
+        .ua-ie .req-search-legacy .req-search-btn {
+            height: 30px;
+            line-height: 28px !important;
+            vertical-align: middle;
+        }
         .ua-ie6 .req-search-legacy .req-search-btn {
-            height: 34px;
+            height: 30px;
             width: 84px;
             line-height: normal !important;
             padding: 0 !important;
             margin: 0;
+            vertical-align: middle;
+        }
+        .ua-ie .req-search-legacy .req-reset-btn {
+            height: 28px;
+            line-height: 28px !important;
+            box-sizing: content-box;
+            margin-left: 6px;
             vertical-align: middle;
         }
 
@@ -909,7 +922,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                                 <?php echo htmlspecialchars($uq['title'], ENT_QUOTES, 'UTF-8'); ?>
                                                             </div>
                                                             <div class="req-queue-artist" style="color: #dedbd2; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
-                                                                <?php echo htmlspecialchars($uq['artist'], ENT_QUOTES, 'UTF-8'); ?>
+                                                                <?php echo htmlspecialchars(primary_artist($uq['artist']), ENT_QUOTES, 'UTF-8'); ?>
                                                             </div>
                                                         </td>
                                                         <td class="req-queue-status" style="width: 90px; text-align: right; vertical-align: middle; font-size: 11px; white-space: nowrap; padding-left: 4px;">
@@ -977,7 +990,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                     <?php foreach ($leftTracks as $t): 
                                                         $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                                         $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
-                                                        $tArtist = htmlspecialchars($t['artist'] ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
+                                                        $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                                         $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
                                                         $tOrders = (int)($t['orders_count'] ?? 0);
                                                         $tRank = (int)($t['rank'] ?? 1);
@@ -1034,7 +1047,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                     <?php foreach ($rightTracks as $t): 
                                                         $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                                         $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
-                                                        $tArtist = htmlspecialchars($t['artist'] ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
+                                                        $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                                         $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
                                                         $tOrders = (int)($t['orders_count'] ?? 0);
                                                         $tRank = (int)($t['rank'] ?? 1);
@@ -1085,7 +1098,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                         <?php foreach ($weeklyTop as $topIndex => $t): 
                                             $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                             $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
-                                            $tArtist = htmlspecialchars($t['artist'] ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
+                                            $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                             $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
                                             $tOrders = (int)($t['orders_count'] ?? 0);
                                             $tRank = (int)($t['rank'] ?? 1);
@@ -1194,7 +1207,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                 <?php foreach ($pageTracks as $tr): 
                                     $reqId = htmlspecialchars($tr['request_id'], ENT_QUOTES, 'UTF-8');
                                     $title = htmlspecialchars($tr['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
-                                    $artist = htmlspecialchars($tr['artist'] ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
+                                    $artist = htmlspecialchars(primary_artist($tr['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                     $album = htmlspecialchars($tr['album'] ?: '', ENT_QUOTES, 'UTF-8');
                                     $art = htmlspecialchars($tr['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
                                     $returnUrl = make_page_url($page, $query);
@@ -1232,7 +1245,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                 <?php foreach ($pageTracks as $tr): 
                                     $reqId = htmlspecialchars($tr['request_id'], ENT_QUOTES, 'UTF-8');
                                     $title = htmlspecialchars($tr['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
-                                    $artist = htmlspecialchars($tr['artist'] ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
+                                    $artist = htmlspecialchars(primary_artist($tr['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                     $album = htmlspecialchars($tr['album'] ?: '', ENT_QUOTES, 'UTF-8');
                                     $art = htmlspecialchars($tr['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
                                     $returnUrl = make_page_url($page, $query);

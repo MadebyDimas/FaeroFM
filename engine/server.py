@@ -554,6 +554,18 @@ class RadioController:
         if not target_path or not Path(target_path).exists():
             return False
 
+        # Even a manual request must not enqueue another jingle while one is
+        # pending or held by Liquidsoap. Unknown engine state fails closed.
+        pending = self.send_telnet("jingles.queue", timeout=1.0)
+        if pending.splitlines()[-1:] != ["END"] or pending.startswith("ERROR"):
+            return False
+        if any(token.isdigit() for token in pending.split()):
+            return False
+        for jingle in self.jingles:
+            path = jingle.get("path")
+            if path and self.track_delete_guard(str(path)) is not True:
+                return False
+
         safe_title = str(target_title or "FaeroFM").replace('"', '\\"')
         cmd = f'jingles.push annotate:type="jingle",source="jingles",liq_cross_duration="1.0",title="{safe_title}",artist="FaeroFM":{target_path}'
         res = self.send_telnet(cmd)

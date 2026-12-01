@@ -10,6 +10,29 @@ from aiohttp.test_utils import TestClient, TestServer
 
 
 class JingleSafetyTests(unittest.TestCase):
+    def test_manual_jingle_rejects_pending_or_playing_jingles(self):
+        tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
+        controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)
+                          and node.name == "RadioController")
+        method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
+                      and node.name == "push_jingle")
+        scope = {"Path": Path, "Optional": Optional, "time": time}
+        exec(compile(ast.Module(body=[method], type_ignores=[]), "server.py", "exec"), scope)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "jingle.mp3"
+            path.touch()
+            calls = []
+            radio = SimpleNamespace(jingles=[{"id": "one", "path": str(path)}],
+                                    send_telnet=lambda command, **kw: calls.append(command) or "1\nEND",
+                                    track_delete_guard=lambda path: True)
+            self.assertFalse(scope["push_jingle"](radio, "one", force=True))
+            self.assertEqual(calls, ["jingles.queue"])
+            radio.send_telnet = lambda command, **kw: "END"
+            radio.track_delete_guard = lambda path: False
+            self.assertFalse(scope["push_jingle"](radio, "one", force=True))
+            radio.track_delete_guard = lambda path: None
+            self.assertFalse(scope["push_jingle"](radio, "one", force=True))
+
     def test_arbitrary_file_is_not_played_as_jingle(self):
         tree = ast.parse(Path(__file__).with_name("server.py").read_text(encoding="utf-8"))
         controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)

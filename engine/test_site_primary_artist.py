@@ -13,3 +13,11 @@ class SitePrimaryArtistTests(unittest.TestCase):
         output = subprocess.check_output(
             ["php", "-r", script, str(metadata), json.dumps(values, ensure_ascii=False)], text=True)
         self.assertEqual(json.loads(output), ["ТНМК", "AC/DC", "Daft Punk", "Artist"])
+
+    def test_history_shows_primary_artist_without_changing_title(self):
+        metadata = Path(__file__).resolve().parents[1] / "site/api/lib/metadata.php"
+        script = """require $argv[1]; echo display_history_track($argv[2]);"""
+        output = subprocess.check_output([
+            "php", "-r", script, str(metadata),
+            "Время и Стекло, Олексій Потапенко — Дим - версия"], text=True)
+        self.assertEqual(output, "Время и Стекло — Дим - версия")

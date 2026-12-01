@@ -8,6 +8,11 @@ function primary_artist($artist) {
     return trim($parts[0]) ?: $artist;
 }
 
+function display_history_track($track) {
+    $parts = preg_split('/\s+(?:—|–|-)\s+/u', (string)$track, 2);
+    return count($parts) === 2 ? primary_artist($parts[0]) . ' — ' . $parts[1] : (string)$track;
+}
+
 function download_image_to_file($url, $destFile) {
     if (empty($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
         return false;

@@ -292,7 +292,7 @@ if (function_exists('get_fm_status')) {
                                                  $borderStyle = ($idx < $totalH - 1) ? 'border-bottom: 1px dashed #222222;': '';
                                              ?>
                                                 <li style="padding: 2px 0; <?php echo $borderStyle; ?>">
-                                                    <span style="color: #dedbd2; font-weight: bold; margin-right: 6px;">•</span> <?php echo htmlspecialchars(is_array($hItem) ? $hItem['track'] : $hItem, ENT_QUOTES, 'UTF-8'); ?>
+                                                    <span style="color: #dedbd2; font-weight: bold; margin-right: 6px;">•</span> <?php echo htmlspecialchars(display_history_track(is_array($hItem) ? $hItem['track'] : $hItem), ENT_QUOTES, 'UTF-8'); ?>
                                                 </li>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
@@ -567,6 +567,15 @@ if (function_exists('get_fm_status')) {
                 .replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
         }
 
+        function displayHistoryTrack(value) {
+            var text = String(value || '');
+            var parts = /^([\s\S]*?)\s+[—–-]\s+([\s\S]*)$/.exec(text);
+            if (!parts) return text;
+            var artist = parts[1].split(/[,;]/)[0].replace(/^\s+|\s+$/g, '');
+            return artist + ' — ' + parts[2];
+        }
+
+        var lastHistoryMarkup = null;
         function renderHistory(serverHistoryArr, currentArtist, currentTitle) {
             var box = document.getElementById('fm-history-box');
             var list = document.getElementById('fm-history-list');
@@ -600,6 +609,7 @@ if (function_exists('get_fm_status')) {
                     var s = (typeof serverHistoryArr[i] === 'object' && serverHistoryArr[i].track) ? serverHistoryArr[i].track : serverHistoryArr[i];
                     if (typeof s === 'string') {
                         s = s.replace(/\\"/g, '"').replace(/\\'/g, "'");
+                        s = displayHistoryTrack(s);
                     }
                     if (!s) continue;
                     var normS = normTrack(s);
@@ -632,7 +642,10 @@ if (function_exists('get_fm_status')) {
                 var borderStyle = (k < historyItems.length - 1) ? 'border-bottom: 1px dashed #222222;' : '';
                 html += '<li style="padding: 2px 0; ' + borderStyle + '"><span style="color: #dedbd2; font-weight: bold; margin-right: 6px;">•</span> ' + escapeHtml(historyItems[k]) + '</li>';
             }
-            list.innerHTML = html;
+            if (html !== lastHistoryMarkup) {
+                list.innerHTML = html;
+                lastHistoryMarkup = html;
+            }
             box.style.display = 'block';
         }
 
@@ -677,13 +690,13 @@ if (function_exists('get_fm_status')) {
                                 var albumEl = document.getElementById('fm-album');
                                 var coverEl = document.getElementById('fm-cover');
 
-                                if (titleEl) titleEl.innerHTML = escapeHtml(data.title);
-                                if (artistEl) artistEl.innerHTML = escapeHtml(data.artist);
+                                if (titleEl && titleEl.innerHTML !== escapeHtml(data.title)) titleEl.innerHTML = escapeHtml(data.title);
+                                if (artistEl && artistEl.innerHTML !== escapeHtml(data.artist)) artistEl.innerHTML = escapeHtml(data.artist);
                                 if (albumEl) {
                                     var alb = (data && data.album) ? data.album : "";
                                     var art = (data && data.artist) ? data.artist : "";
                                     if (alb && alb !== "Прямой Эфир" && alb.toLowerCase() !== art.toLowerCase() && alb.length > 0) {
-                                        albumEl.innerHTML = escapeHtml(alb);
+                                        if (albumEl.innerHTML !== escapeHtml(alb)) albumEl.innerHTML = escapeHtml(alb);
                                         albumEl.style.display = "block";
                                     } else {
                                         albumEl.innerHTML = "";
@@ -725,7 +738,8 @@ if (function_exists('get_fm_status')) {
             starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
             var img = starSpan.getElementsByTagName('img')[0];
             if (img) {
-                img.src = isGold ? '/files/img/star_gold.gif' : '/files/img/star_grey.gif';
+                var starSrc = isGold ? '/files/img/star_gold.gif' : '/files/img/star_grey.gif';
+                if (img.getAttribute('src') !== starSrc) img.src = starSrc;
             } else {
                 starSpan.innerHTML = '<img src="' + (isGold ? '/files/img/star_gold.gif' : '/files/img/star_grey.gif') + '" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;">';
             }
