@@ -670,6 +670,17 @@
     .sync-actions .btn:disabled, .sync-block-head .btn:disabled { opacity: .55; cursor: default; }
     #playlist-sync-status { color: #e6d7b6; line-height: 1.55; overflow-wrap: anywhere; }
     .sync-note { margin-top: 2px; color: #b7ad9a; font-size: 13px; line-height: 1.55; }
+    .sync-history-details { margin-top: 12px; }
+    .sync-history-details summary { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid #66542c; border-radius: 2px; background: #211e16; color: #f2c458; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+    .sync-history-details summary::-webkit-details-marker { display: none; }
+    .sync-history-details summary::before { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-top: -3px; }
+    .sync-history-details[open] summary::before { transform: rotate(225deg); margin-top: 3px; }
+    .sync-history-details summary:hover { background: #302919; border-color: #a4873e; color: #ffe2a1; }
+    .sync-history-details summary:focus-visible { outline: 2px solid #f2c458; outline-offset: 3px; }
+    .sync-history-details .sync-history-hide, .sync-history-details[open] .sync-history-show { display: none; }
+    .sync-history-details[open] .sync-history-hide { display: inline; }
+    .sync-history-details #playlist-sync-history { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3b3527; overflow-wrap: anywhere; }
+    .sync-history-details #playlist-sync-history p { margin: 0; padding: 5px 0; }
     .menu-toggle { display: none; }
     .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .sidebar-backdrop { display: none; }
@@ -999,8 +1010,8 @@
         <div class="sync-block">
           <div class="sync-block-title">История автозагрузки</div>
           <div class="sync-note">Ниже — прошлые загрузки и ошибки, не результат последней проверки.</div>
-          <details>
-            <summary>Показать историю загрузок</summary>
+          <details class="sync-history-details">
+            <summary><span class="sync-history-show">Показать историю загрузок</span><span class="sync-history-hide">Скрыть историю загрузок</span></summary>
             <div id="playlist-sync-history" class="sync-note">Загрузок и ошибок пока нет.</div>
           </details>
         </div>

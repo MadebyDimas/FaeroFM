@@ -21,7 +21,9 @@ async function main() {
                      artistCtx.albumTrackKey({artist: 'ТНМК', title: 'Фідель'}));
   assert(source.includes('Ниже — прошлые загрузки и ошибки'));
   assert(source.includes('Последняя проверка: '));
-  assert(source.includes('<summary>Показать историю загрузок</summary>'));
+  assert(source.includes('class="sync-history-details"'));
+  assert(source.includes('Показать историю загрузок'));
+  assert(source.includes('Скрыть историю загрузок'));
   const elements = {};
   const document = {
     getElementById(id) {
