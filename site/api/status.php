@@ -7,7 +7,6 @@ ini_set('log_errors', '1');
 ini_set('error_log', '/home/faero-fm/logs/php_errors.log');
 
 require_once __DIR__ . '/config.php';
-if (!defined('LASTFM_API_KEY')) { define('LASTFM_API_KEY', ''); }
 
 require_once __DIR__ . '/lib/common.php';
 require_once __DIR__ . '/lib/metadata.php';

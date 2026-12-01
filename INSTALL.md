@@ -180,7 +180,6 @@ python3 -m venv /opt/faerofm/venv
 5. Создайте `/home/faero-fm/secrets.php` вне веб-корня по примеру
    `deploy/examples/secrets.php.example`: PHP-константы
    `ICECAST_ADMIN_USER`, `ICECAST_ADMIN_PASS` должны совпадать с Icecast;
-   `LASTFM_API_KEY` — необязательный собственный ключ либо пустая строка.
    Файл должен читаться только владельцем и пользователем PHP-FPM и не
    отдаваться веб-сервером. В PHP используйте синтаксис
    `define('ИМЯ_КОНСТАНТЫ', 'значение');`.

@@ -58,30 +58,15 @@ if ($action === 'art') {
         }
     }
 
-    // Try fetching via Last.fm / iTunes (identical to main player status.php)
+    // Try fetching artwork via iTunes.
     if (!empty($artist) && !empty($title)) {
         require_once __DIR__ . '/status.php';
-        if (function_exists('fetch_lastfm_metadata') && function_exists('download_image_to_file')) {
+        if (function_exists('fetch_itunes_fallback') && function_exists('download_image_to_file')) {
             $downloaded = false;
             $localFile = $coverDir . '/' . $hash . '.jpg';
             $metaFile = $coverDir . '/' . $hash . '.json';
 
-            // Last.fm
-            $apiKey = defined('LASTFM_API_KEY') ? LASTFM_API_KEY : '';
-            if ($artist !== 'FaeroFM') {
-                $lfm = fetch_lastfm_metadata($artist, $title, $apiKey);
-                if (!empty($lfm['cover_url']) && download_image_to_file($lfm['cover_url'], $localFile)) {
-                    $downloaded = true;
-                    @file_put_contents($metaFile, json_encode([
-                        'cover' => '/cache/covers/' . $hash . '.jpg',
-                        'album' => $lfm['album'] ?? '',
-                        'source' => 'lastfm',
-                        'cached_at' => time()
-                    ], JSON_UNESCAPED_UNICODE));
-                }
-            }
-
-            // iTunes fallback
+            // iTunes
             if (!$downloaded && function_exists('fetch_itunes_fallback')) {
                 $itunes = fetch_itunes_fallback($artist, $title);
                 if (!empty($itunes['cover_url']) && download_image_to_file($itunes['cover_url'], $localFile)) {

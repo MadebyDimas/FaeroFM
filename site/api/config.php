@@ -7,6 +7,3 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) 
 
 $__secrets = '/home/faero-fm/secrets.php';
 if (is_file($__secrets)) { require_once $__secrets; }
-if (!defined('LASTFM_API_KEY')) {
-    define('LASTFM_API_KEY', '');
-}

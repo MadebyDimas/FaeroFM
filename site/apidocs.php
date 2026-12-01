@@ -382,7 +382,7 @@ icy-metaint: 16000</div>
                 <tr><td><span class="field-key">artist</span></td><td>string</td><td>Имя исполнителя (очищено от лишних тегов).</td></tr>
                 <tr><td><span class="field-key">title</span></td><td>string</td><td>Название трека.</td></tr>
                 <tr><td><span class="field-key">raw_title</span></td><td>string</td><td>Оригинальная строка из аудиопотока Icecast/Liquidsoap.</td></tr>
-                <tr><td><span class="field-key">album</span></td><td>string</td><td>Название альбома из кэша метаданных Last.fm / iTunes, если доступно.</td></tr>
+                <tr><td><span class="field-key">album</span></td><td>string</td><td>Название альбома из кэша метаданных или iTunes, если доступно.</td></tr>
                 <tr><td><span class="field-key">cover</span></td><td>string</td><td>Относительный URL обложки на <code>fm.faero.top</code> (если нет — <code>/files/Cover.png</code>).</td></tr>
                 <tr><td><span class="field-key">bitrate</span></td><td>string</td><td>Строка битрейта (<code>"192 kbps MP3"</code>).</td></tr>
                 <tr><td><span class="field-key">stream_url</span></td><td>string</td><td>Рекомендованный адрес аудиопотока для воспроизведения.</td></tr>
@@ -653,7 +653,7 @@ icy-metaint: 16000</div>
             </table>
 
             <div class="api-category-desc">
-                <strong>Поведение:</strong> Если обложка найдена в кэше, в Last.fm или iTunes, сервер возвращает изображение <code>image/jpeg</code> (HTTP 200). Если обложку найти не удалось, отдаётся перенаправление (302 Redirect) на дефолтный логотип <code>/files/Cover.png</code>.
+                <strong>Поведение:</strong> Если обложка найдена в кэше или iTunes, сервер возвращает изображение <code>image/jpeg</code> (HTTP 200). Если обложку найти не удалось, отдаётся перенаправление (302 Redirect) на дефолтный логотип <code>/files/Cover.png</code>.
             </div>
         </div>
 

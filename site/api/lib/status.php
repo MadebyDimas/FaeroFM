@@ -252,10 +252,6 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
 }
 
 
-if (!defined('LASTFM_API_KEY')) {
-    define('LASTFM_API_KEY', '');
-}
-
 function get_fm_status() {
     $cacheFile = dirname(__DIR__, 2) . '/cache/tracks/status_cache.json';
     $cacheTime = 2; // Cache status for 2 seconds
@@ -366,27 +362,9 @@ function get_fm_status() {
         $coverAsset = $defaultCover;
     } else {
         $downloaded = false;
-        $apiKey = defined('LASTFM_API_KEY') ? LASTFM_API_KEY : '';
         $coverSource = 'default';
 
-        // 2. Try fetching from Last.fm API
-        if ($artist !== 'FaeroFM') {
-            $lastfmData = fetch_lastfm_metadata($artist, $title, $apiKey);
-            if ($lastfmData) {
-                if (!empty($lastfmData['album'])) {
-                    $album = $lastfmData['album'];
-                }
-                if (!empty($lastfmData['cover_url'])) {
-                    if (download_image_to_file($lastfmData['cover_url'], $localCoverFile)) {
-                        $downloaded = true;
-                        $coverAsset = $localCoverUrl;
-                        $coverSource = 'lastfm';
-                    }
-                }
-            }
-        }
-
-        // 3. Fallback to iTunes API if Last.fm didn't have cover art (or if artist was FaeroFM)
+        // Look up missing artwork in iTunes.
         if (!$downloaded) {
             $itunesData = fetch_itunes_fallback($artist, $title);
             if ($itunesData) {
