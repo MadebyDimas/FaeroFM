@@ -13,6 +13,9 @@ function extract(start, end) {
 }
 
 async function main() {
+  assert(source.includes('Ниже — прошлые загрузки и ошибки'));
+  assert(source.includes('Последняя проверка: '));
+  assert(source.includes('<summary>Показать историю загрузок</summary>'));
   const elements = {};
   const document = {
     getElementById(id) {

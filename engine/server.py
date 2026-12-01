@@ -664,7 +664,10 @@ class RadioController:
         # be used at the end of a cycle rather than stalling the station.
         while len(self.queue) < 15 and candidates:
             chosen = next((t for t in candidates if is_valid_candidate(
-                t, check_artist=False, check_cooldown=True)), candidates[0])
+                t, check_artist=True, check_cooldown=True)), None)
+            if chosen is None:
+                chosen = next((t for t in candidates if is_valid_candidate(
+                    t, check_artist=False, check_cooldown=True)), candidates[0])
             candidates.remove(chosen)
 
             art_url = chosen.get("art") or f"/api/art?h={chosen.get('cover_hash', '')}&artist={urllib.parse.quote(chosen.get('artist', ''))}&title={urllib.parse.quote(chosen.get('title', ''))}"

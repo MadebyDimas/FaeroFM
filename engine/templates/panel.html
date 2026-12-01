@@ -998,7 +998,11 @@
         </div>
         <div class="sync-block">
           <div class="sync-block-title">История автозагрузки</div>
-          <div id="playlist-sync-history" class="sync-note">История появится после следующей проверки.</div>
+          <div class="sync-note">Ниже — прошлые загрузки и ошибки, не результат последней проверки.</div>
+          <details>
+            <summary>Показать историю загрузок</summary>
+            <div id="playlist-sync-history" class="sync-note">Загрузок и ошибок пока нет.</div>
+          </details>
         </div>
         <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
       </div>
@@ -1444,11 +1448,13 @@
           document.getElementById('playlist-enabled').checked = !!data.config.enabled;
           savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
         }
-        status.textContent = (data.running ? 'Выполняется. ' : '') + (data.message || 'Ожидание');
+        const lastRun = data.last_run ? new Date(data.last_run) : null;
+        const lastRunText = lastRun && !isNaN(lastRun.getTime()) ? ' Последняя проверка: ' + lastRun.toLocaleString('ru-RU') + '.' : '';
+        status.textContent = (data.running ? 'Выполняется. ' : '') + (data.message || 'Ожидание') + lastRunText;
         const history = document.getElementById('playlist-sync-history');
         history.textContent = '';
         if (!data.history || !data.history.length) {
-          history.textContent = 'История появится после следующей проверки.';
+          history.textContent = 'Загрузок и ошибок пока нет.';
         } else {
           data.history.forEach(entry => {
             const row = document.createElement('p');
