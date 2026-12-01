@@ -223,7 +223,7 @@ sudo systemctl enable --now icecast2 faerofm-engine faerofm-panel
 порта, используйте SSH-туннель с доверенного компьютера:
 
 ```sh
-ssh -L 7492:127.0.0.1:7492 user@your-server
+ssh -L 7492:127.0.0.1:7492 user@твой_сервер_ёпта
 ```
 
 Затем откройте `http://127.0.0.1:7492/` на своём компьютере. Установка с нуля,
