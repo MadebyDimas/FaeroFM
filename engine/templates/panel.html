@@ -1568,9 +1568,13 @@
       } catch (e) { showSnackbar(e.message || 'Ошибка запуска'); }
     }
 
+    function primaryArtist(value) {
+      return String(value || '').split(/[,;]/, 1)[0].trim();
+    }
+
     function albumTrackKey(song) {
       const normalize = value => String(value || '').trim().toLowerCase();
-      return normalize(song.artist) + '\n' + normalize(song.title);
+      return normalize(primaryArtist(song.artist)) + '\n' + normalize(song.title);
     }
 
     async function updateSiteAlbum(data) {
@@ -1601,7 +1605,7 @@
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
         document.getElementById('top-listeners').textContent = 'Подключений: ' + listeners;
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
-        document.getElementById('np-artist-txt').textContent = song.artist || 'FaeroFM';
+        document.getElementById('np-artist-txt').textContent = primaryArtist(song.artist) || 'FaeroFM';
         const albumKey = albumTrackKey(song);
         if (albumKey !== displayedAlbumTrack) {
           document.getElementById('np-album-txt').textContent = '';
@@ -1732,7 +1736,7 @@
             </td>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-            <td style="color: #f2c458;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+            <td style="color: #f2c458;">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
             <td><span class="badge ${isReq ? 'badge-source-request' : 'badge-source'}">${escapeHtml(src)}</span></td>
             <td style="text-align: right; white-space: nowrap;">
               <button class="btn btn-flat btn-sm" style="color: #2E7D32; margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
@@ -2247,7 +2251,7 @@
         html += `<tr>
           <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
           <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-          <td style="color: #f2c458;">${escapeHtml(item.artist || 'FaeroFM')}</td>
+          <td style="color: #f2c458;">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
           <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
           <td style="color: #757575;">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
@@ -2421,7 +2425,7 @@
           html += `<tr>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(song.title || song.text || 'Трек')}</td>
-            <td style="color: #f2c458;">${escapeHtml(song.artist || 'FaeroFM')}</td>
+            <td style="color: #f2c458;">${escapeHtml(primaryArtist(song.artist) || 'FaeroFM')}</td>
             <td style="color: #757575;">${escapeHtml(playedAt)}</td>
           </tr>`;
         });

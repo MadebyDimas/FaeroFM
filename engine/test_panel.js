@@ -13,6 +13,12 @@ function extract(start, end) {
 }
 
 async function main() {
+  const artistCtx = vm.createContext({});
+  vm.runInContext(extract('    function primaryArtist(value)', '    async function updateSiteAlbum(data)'), artistCtx);
+  assert.strictEqual(artistCtx.primaryArtist('ТНМК, Олег Михайлюта'), 'ТНМК');
+  assert.strictEqual(artistCtx.primaryArtist('AC/DC'), 'AC/DC');
+  assert.strictEqual(artistCtx.albumTrackKey({artist: 'ТНМК, Олег', title: 'Фідель'}),
+                     artistCtx.albumTrackKey({artist: 'ТНМК', title: 'Фідель'}));
   assert(source.includes('Ниже — прошлые загрузки и ошибки'));
   assert(source.includes('Последняя проверка: '));
   assert(source.includes('<summary>Показать историю загрузок</summary>'));

@@ -1624,7 +1624,7 @@ output.icecast(
             except Exception:
                 pass
 
-        query = f"{artist} {title}".strip()
+        query = f"{re.split(r'[,;]', artist, maxsplit=1)[0].strip()} {title}".strip()
         url = f"https://itunes.apple.com/search?term={urllib.parse.quote(query)}&entity=song&limit=1"
         try:
             async with ClientSession() as session:
@@ -2084,7 +2084,7 @@ async def handle_art(request):
                 return web.FileResponse(cached_file, headers={"Cache-Control": "public, max-age=86400"})
 
     if artist and title and artist.lower() not in ("faerofm", ""):
-        query = f"{artist} {title}".strip()
+        query = f"{re.split(r'[,;]', artist, maxsplit=1)[0].strip()} {title}".strip()
         url = f"https://itunes.apple.com/search?term={urllib.parse.quote(query)}&entity=song&limit=1"
         try:
             async with ClientSession() as session:
