@@ -230,7 +230,7 @@ header("Expires: 0");
                         </ul>
                         <div class="action-row">
                             <a href="//fm.faero.top/forclient/wp/lat.appx" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для Windows Phone (.appx)
+                                FaeroFM для Windows Phone
                             </a>
                         </div>
                     </div>
@@ -251,7 +251,7 @@ header("Expires: 0");
                         </ul>
                         <div class="action-row">
                             <a href="//fm.faero.top/forclient/android/rel.apk" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для Android (.apk)
+                                FaeroFM для Android
                             </a>
                         </div>
                     </div>
