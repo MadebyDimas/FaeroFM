@@ -23,7 +23,7 @@ $secretFile = '/home/faero-fm/song-api-secret';
 if (!is_readable($secretFile)) fail_suggestion(503);
 $secret = trim(file_get_contents($secretFile));
 if ($secret === '') fail_suggestion(503);
-$path = dirname(__DIR__) . '/cache/song-suggestion-ratelimit.json';
+$path = dirname($secretFile) . '/song-suggestion-ratelimit.json';
 $fp = fopen($path, 'c+');
 if (!$fp || !flock($fp, LOCK_EX)) fail_suggestion(503);
 $raw = stream_get_contents($fp);
@@ -31,9 +31,11 @@ $limits = json_decode($raw, true);
 if (!is_array($limits)) $limits = array();
 $now = time();
 foreach ($limits as $key => $ts) if ($ts < $now - 3600) unset($limits[$key]);
-$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+if (!filter_var($ip, FILTER_VALIDATE_IP)) fail_suggestion(503);
 $key = hash_hmac('sha256', $ip, $secret);
 if (isset($limits[$key]) && $limits[$key] > $now - 120) {
+    header('Retry-After: ' . ($limits[$key] + 120 - $now));
     flock($fp, LOCK_UN);
     fclose($fp);
     fail_suggestion(429);
@@ -52,10 +54,11 @@ curl_setopt_array($ch, array(
     CURLOPT_CONNECTTIMEOUT => 3,
     CURLOPT_TIMEOUT => 8,
     CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'X-Song-Key: ' . $secret),
-    CURLOPT_POSTFIELDS => json_encode(array('song' => $song), JSON_UNESCAPED_UNICODE)
+    CURLOPT_POSTFIELDS => json_encode(array('song' => $song, 'ip' => $ip), JSON_UNESCAPED_UNICODE)
 ));
 $response = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
+if ($status === 403) fail_suggestion(403);
 if ($response === false || $status !== 200) fail_suggestion(503);
 echo '{"ok":true}';

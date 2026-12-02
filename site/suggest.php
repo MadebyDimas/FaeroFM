@@ -83,7 +83,9 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                 result.innerHTML = 'Спасибо! Предложение отправлено.';
                 field.value = '';
             } else if (xhr.status === 429) {
-                result.innerHTML = 'Пожалуйста, подождите перед следующей отправкой.';
+                result.innerHTML = 'Можно предложить одну песню раз в 2 минуты. Попробуйте позже.';
+            } else if (xhr.status === 403) {
+                result.innerHTML = 'Предложения песен с вашего адреса заблокированы.';
             } else {
                 result.innerHTML = 'Не удалось отправить предложение. Попробуйте позже.';
             }
