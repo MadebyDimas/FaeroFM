@@ -2,35 +2,50 @@
 <div class="dashed-cutter"></div>
 
 <!-- FOOTER NAVIGATION -->
-<table class="fm-footer-table" cellpadding="0" cellspacing="0" border="0">
+<table class="fm-footer-table" cellpadding="0" cellspacing="0" border="0" style="table-layout: fixed;">
     <tr>
-        <td valign="top" style="width: 25%; text-align: center; padding: 0 6px;">
-            <div class="fm-footer-hdr">
+        <td valign="top" style="width: 20%; text-align: center; padding: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/about" target="_blank">О FaeroFM</a>
             </div>
         </td>
-        <td valign="top" style="width: 25%; text-align: center; padding: 0 6px;">
-            <div class="fm-footer-hdr">
+        <td valign="top" style="width: 20%; text-align: center; padding: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/copyright" target="_blank">Правообладателям</a>
             </div>
         </td>
-        <td valign="top" style="width: 25%; text-align: center; padding: 0 6px;">
-            <div class="fm-footer-hdr">
+        <td valign="top" style="width: 20%; text-align: center; padding: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/clients" target="_blank">Клиенты</a>
             </div>
         </td>
-        <td valign="top" style="width: 25%; text-align: center; padding: 0 6px;">
-            <div class="fm-footer-hdr">
+        <td valign="top" style="width: 20%; text-align: center; padding: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/apidocs" target="_blank">Документация API</a>
+            </div>
+        </td>
+        <td valign="top" style="width: 20%; text-align: center; padding: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
+                <a href="/suggest.php" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a>
             </div>
         </td>
     </tr>
 </table>
 
+<script type="text/javascript">
+function openSongSuggestion(url) {
+    var popup = window.open(url, 'faerofmSuggestion', 'width=620,height=260,resizable=yes,scrollbars=yes');
+    if (!popup) return true;
+    try { popup.focus(); } catch (e) {}
+    return false;
+}
+</script>
+
 <!-- ССЫЛКИ ДЛЯ ТЕЛЕФОНОВ (в потоке; на десктопе скрыто, см. mobile.css) -->
 <div class="fm-footlinks">
     <span class="fm-fl-row"><a href="/about">О радио</a><span class="fm-mnav-dot">·</span><a href="/copyright">Правообладателям</a></span>
     <span class="fm-fl-row"><a href="/clients">Клиенты</a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
+    <span class="fm-fl-row"><a href="/suggest.php" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a></span>
 </div>
 
 <div style="text-align: center; color: #888888; font-size: 12px; line-height: 1.5; padding: 0 8px 20px;">
