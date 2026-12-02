@@ -196,7 +196,7 @@ header("Expires: 0");
                             <span class="client-badge">Windows XP / Vista / etc.</span>
                         </div>
                         <div class="client-category-desc">
-                            Официальное приложение для Windows, созданное <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для быстрого и удобного прослушивания эфира прямо с рабочего стола без необходимости открывать браузер.
+                            Приложение для Windows, созданное <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для быстрого и удобного прослушивания эфира прямо с рабочего стола без необходимости открывать браузер.
                         </div>
                         <ul class="client-category-list">
                             <li>Отображение названия трека, исполнителя и обложки альбома в реальном времени.</li>
@@ -221,7 +221,7 @@ header("Expires: 0");
                             <span class="client-badge">Windows Phone 8 / Windows 10 Mobile</span>
                         </div>
                         <div class="client-category-desc">
-                            Официальное мобильное приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>, разработанное специально для смартфонов на базе Windows Phone.
+                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>, разработанное специально для смартфонов на базе Windows Phone.
                         </div>
                         <ul class="client-category-list">
                             <li>Стабильное воспроизведение радиопотока в фоновом режиме.</li>
@@ -242,7 +242,7 @@ header("Expires: 0");
                             <span class="client-badge">Android 4.0+</span>
                         </div>
                         <div class="client-category-desc">
-                            Официальное приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для смартфонов и планшетов на Android.
+                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для смартфонов и планшетов на Android.
                         </div>
                         <ul class="client-category-list">
                             <li>Фоновое воспроизведение эфира с удобным управлением через системную шторку уведомлений.</li>
