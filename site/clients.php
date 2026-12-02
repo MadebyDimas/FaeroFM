@@ -209,7 +209,7 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="http://lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Скачать FaeroFM для Windows
+                                FaeroFM для Windows на LunaStore
                             </a>
                         </div>
                     </div>
@@ -230,7 +230,7 @@ header("Expires: 0");
                         </ul>
                         <div class="action-row">
                             <a href="//fm.faero.top/forclient/wp/lat.appx" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Скачать FaeroFM для Windows Phone (.appx)
+                                FaeroFM для Windows Phone (.appx)
                             </a>
                         </div>
                     </div>
@@ -251,7 +251,7 @@ header("Expires: 0");
                         </ul>
                         <div class="action-row">
                             <a href="//fm.faero.top/forclient/android/rel.apk" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Скачать FaeroFM для Android (.apk)
+                                FaeroFM для Android (.apk)
                             </a>
                         </div>
                     </div>
@@ -260,15 +260,15 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             Клиент FaeroFM под iOS
-                            <span class="client-badge">iPhone 4S / iOS 6.1.3</span>
+                            <span class="client-badge">iOS 6</span>
                         </div>
                         <div class="client-category-desc">
-                            Нативное приложение для iOS 6 от <a href="https://tweedl3x.t.me" target="_blank" rel="noopener noreferrer">tweedl3x</a>.
+                            Приложение для iOS 6 от <a href="https://tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
                         </div>
                         <ul class="client-category-list">
                             <li>Радио, информация о треке, каталог, заказы и оценки.</li>
                             <li>Ранняя версия: установка проверена, работа потока и остальных функций ещё проверяется.</li>
-                            <li>Исходный код и инструкция по сборке доступны на GitHub.</li>
+                            <li>Исходный код и IPA доступны на GitHub.</li>
                         </ul>
                         <div class="action-row">
                             <a href="https://github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
