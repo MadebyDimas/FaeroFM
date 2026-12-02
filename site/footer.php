@@ -26,7 +26,7 @@
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
             <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
-                <a href="/suggest.php" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a>
+                <a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a>
             </div>
         </td>
     </tr>
@@ -45,7 +45,7 @@ function openSongSuggestion(url) {
 <div class="fm-footlinks">
     <span class="fm-fl-row"><a href="/about">О радио</a><span class="fm-mnav-dot">·</span><a href="/copyright">Правообладателям</a></span>
     <span class="fm-fl-row"><a href="/clients">Клиенты</a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
-    <span class="fm-fl-row"><a href="/suggest.php" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a></span>
+    <span class="fm-fl-row"><a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a></span>
 </div>
 
 <div style="text-align: center; color: #888888; font-size: 12px; line-height: 1.5; padding: 0 8px 20px;">

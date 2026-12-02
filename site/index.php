@@ -31,6 +31,10 @@ if ($reqPath === '/apidocs' || $reqPath === '/apidocs/' || $reqPath === '/api-do
     require __DIR__ . '/apidocs.php';
     exit;
 }
+if ($reqPath === '/suggest' || $reqPath === '/suggest/') {
+    require __DIR__ . '/suggest.php';
+    exit;
+}
 
 // Detect protocol matching (HTTPS vs HTTP)
 $streamUrl = '//potok.faero.top';
