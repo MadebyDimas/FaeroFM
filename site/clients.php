@@ -255,6 +255,27 @@ header("Expires: 0");
                             </a>
                         </div>
                     </div>
+
+                    <!-- КЛИЕНТ ПОД IOS -->
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            Клиент FaeroFM под iOS
+                            <span class="client-badge">iPhone 4S / iOS 6.1.3</span>
+                        </div>
+                        <div class="client-category-desc">
+                            Нативное приложение для iOS 6 от <a href="https://tweedl3x.t.me" target="_blank" rel="noopener noreferrer">tweedl3x</a>.
+                        </div>
+                        <ul class="client-category-list">
+                            <li>Радио, информация о треке, каталог, заказы и оценки.</li>
+                            <li>Ранняя версия: установка проверена, работа потока и остальных функций ещё проверяется.</li>
+                            <li>Исходный код и инструкция по сборке доступны на GitHub.</li>
+                        </ul>
+                        <div class="action-row">
+                            <a href="https://github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
+                                FaeroFM для iOS на GitHub
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>
