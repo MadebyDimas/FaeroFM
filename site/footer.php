@@ -6,12 +6,12 @@
     <tr>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
             <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
-                <a href="/clients" target="_blank">Клиенты</a>
+                <a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
             <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
-                <a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a>
+                <a href="/clients" target="_blank">Клиенты</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
@@ -43,7 +43,7 @@ function openSongSuggestion(url) {
 
 <!-- ССЫЛКИ ДЛЯ ТЕЛЕФОНОВ (в потоке; на десктопе скрыто, см. mobile.css) -->
 <div class="fm-footlinks">
-    <span class="fm-fl-row"><a href="/clients">Клиенты</a><span class="fm-mnav-dot">·</span><a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a></span>
+    <span class="fm-fl-row"><a href="/suggest" target="_blank" onclick="return openSongSuggestion(this.href);">Предложить песню</a><span class="fm-mnav-dot">·</span><a href="/clients">Клиенты</a></span>
     <span class="fm-fl-row"><a href="/about">О FaeroFM</a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
     <span class="fm-fl-row"><a href="/copyright">Правообладателям</a></span>
 </div>
