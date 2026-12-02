@@ -34,9 +34,9 @@
 
 <script type="text/javascript">
 function openSongSuggestion(url) {
-    var popup = window.open(url, 'faerofmSuggestion', 'width=620,height=260,resizable=yes,scrollbars=yes');
+    var popup = window.open(url, 'faerofmSuggestion', 'width=620,height=300,resizable=yes,scrollbars=yes');
     if (!popup) return true;
-    try { popup.focus(); } catch (e) {}
+    try { popup.resizeTo(620, 300); popup.focus(); } catch (e) {}
     return false;
 }
 </script>
