@@ -27,6 +27,17 @@ if (!empty($rawInput)) {
 }
 $requestParams = array_merge($_GET, $_POST, $inputData);
 
+// Reject structured values for scalar parameters before passing them to PHP
+// string functions. Valid GET, form and JSON clients retain their old format.
+foreach (['action', 'h', 'artist', 'title', 'p', 'limit', 'request_id', 'id', 'rating', 'score', 'q', 'search', 'per_page', 'page'] as $key) {
+    if (isset($requestParams[$key]) && !is_scalar($requestParams[$key])) {
+        header("Content-Type: application/json; charset=utf-8");
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Некорректный параметр запроса.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
 $action = isset($requestParams['action']) ? trim($requestParams['action']) : '';
 if (empty($action)) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -34,6 +45,14 @@ if (empty($action)) {
     } else {
         $action = 'list';
     }
+}
+
+$knownActions = ['list', 'art', 'queue', 'top', 'top_week', 'top10', 'rate', 'rating', 'ratings', 'check', 'can_request', 'status', 'submit'];
+if (!in_array($action, $knownActions, true)) {
+    header("Content-Type: application/json; charset=utf-8");
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Неизвестное действие.'], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 // 1. Album art handler (shared with player status.php)

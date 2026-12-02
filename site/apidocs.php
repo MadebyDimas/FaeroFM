@@ -528,7 +528,7 @@ icy-metaint: 16000</div>
                 <span class="client-badge">Очередь</span>
             </div>
             <div class="api-category-desc">
-                Возвращает список песен, которые были заказаны слушателями и сейчас ожидают своей очереди для воспроизведения в эфире.
+                Возвращает список заказанных песен, ожидающих воспроизведения. Если сейчас играет недавно заказанный трек, он также может присутствовать в списке с <code>is_playing_now: true</code>.
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
@@ -545,7 +545,8 @@ icy-metaint: 16000</div>
       "title": "In The End",
       "album": "Hybrid Theory",
       "art": "/api/requests.php?action=art&artist=Linkin+Park&title=In+The+End",
-      "requested_at": 1791452100
+      "time": 1791452100,
+      "is_playing_now": false
     }
   ]
 }</div>
