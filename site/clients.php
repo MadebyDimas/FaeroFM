@@ -221,7 +221,7 @@ header("Expires: 0");
                             <span class="client-badge">Windows Phone 8 / Windows 10 Mobile</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>, разработанное специально для смартфонов на базе Windows Phone.
+                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для Windows Phone.
                         </div>
                         <ul class="client-category-list">
                             <li>Стабильное воспроизведение радиопотока в фоновом режиме.</li>
@@ -242,7 +242,7 @@ header("Expires: 0");
                             <span class="client-badge">Android 4.0+</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для смартфонов и планшетов на Android.
+                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для Android.
                         </div>
                         <ul class="client-category-list">
                             <li>Фоновое воспроизведение эфира с удобным управлением через системную шторку уведомлений.</li>
