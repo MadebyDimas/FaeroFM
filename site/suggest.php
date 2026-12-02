@@ -38,6 +38,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
         .song-button-cell { width: 1%; padding-left: 8px; white-space: nowrap; }
         .song-input { display: block; width: 100%; height: 32px; line-height: 32px; padding: 0; margin: 0; border: 0; outline: none; background: transparent; color: #fcc42e; font: 13px 'Ubuntu', Arial, sans-serif; }
         .song-input:focus { color: #ffde40; }
+        #song-submit { height: 34px; line-height: 32px !important; padding: 0 18px !important; box-sizing: border-box; }
         .song-result { margin-top: 12px; }
         @media screen and (max-width: 580px) { .song-card { padding: 18px; } }
     </style>
