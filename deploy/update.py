@@ -66,6 +66,7 @@ def safe_destination(path, root):
 def plan_update(old_revision, new_revision):
     names = git("ls-tree", "-r", "--name-only", new_revision, "--", "engine", "site").splitlines()
     changes, conflicts = [], []
+    intermediate = None
     for name in names:
         target = managed(name)
         if target is None:
@@ -78,9 +79,12 @@ def plan_update(old_revision, new_revision):
         if current == new:
             continue
         if current is not None and current != old:
-            conflicts.append(name)
-        else:
-            changes.append((name, target, current, new))
+            if intermediate is None:
+                intermediate = git("rev-list", "--ancestry-path", old_revision + ".." + new_revision).splitlines()
+            if not any(blob(revision, name) == current for revision in intermediate):
+                conflicts.append(name)
+                continue
+        changes.append((name, target, current, new))
     return changes, conflicts
 
 

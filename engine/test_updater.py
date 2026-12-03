@@ -68,6 +68,18 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(conflicts, ["engine/server.py"])
         self.assertEqual((self.engine / "server.py").read_text(), "custom = True\n")
 
+    def test_known_intermediate_version_is_safe_to_update(self):
+        (self.repo / "engine/server.py").write_text("version = 3\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "third")
+        newest = self.git("rev-parse", "HEAD").strip()
+        (self.engine / "server.py").write_text("version = 2\n")
+        changes, conflicts = updater.plan_update(self.old, newest)
+        self.assertEqual(conflicts, [])
+        entry = next(item for item in changes if item[0] == "engine/server.py")
+        updater.replace_file(entry[1], entry[2], entry[3])
+        self.assertEqual((self.engine / "server.py").read_text(), "version = 3\n")
+
     def test_symlinks_and_concurrent_changes_are_rejected(self):
         target = self.engine / "server.py"
         changes, _ = updater.plan_update(self.old, self.new)
