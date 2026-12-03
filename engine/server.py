@@ -771,7 +771,11 @@ class RadioController:
                 idx = i
                 break
         if idx != -1:
-            self.queue.pop(idx)
+            removed = self.queue.pop(idx)
+            # Do not immediately reselect the removed track when refilling.
+            # This advances the rotation cycle without recording a playback;
+            # the track remains in the library for the next cycle.
+            self.rotation_mark_played(removed.get("path"))
             self.populate_queue()
             self.save_cache()
             return True
