@@ -25,7 +25,12 @@ function download_image_to_file($url, $destFile) {
     }
 
     $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_FILE, $fp);
+    $bytes = 0;
+    curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($handle, $data) use ($fp, &$bytes) {
+        $bytes += strlen($data);
+        if ($bytes > 3 * 1024 * 1024) return 0;
+        return fwrite($fp, $data);
+    });
     curl_setopt($ch, CURLOPT_TIMEOUT, 4);
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
@@ -35,10 +40,12 @@ function download_image_to_file($url, $destFile) {
     curl_close($ch);
     fclose($fp);
 
-    if ($success && $httpCode === 200 && file_exists($tmpFile) && filesize($tmpFile) > 500) {
-        @rename($tmpFile, $destFile);
-        @chmod($destFile, 0664);
-        return true;
+    if ($success && $httpCode === 200 && file_exists($tmpFile) && filesize($tmpFile) > 500
+        && @exif_imagetype($tmpFile) === IMAGETYPE_JPEG) {
+        if (@rename($tmpFile, $destFile)) {
+            @chmod($destFile, 0644);
+            return true;
+        }
     }
 
     if (file_exists($tmpFile)) {

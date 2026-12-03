@@ -77,6 +77,33 @@ if ($action === 'art') {
         }
     }
 
+    // Bound external artwork lookups globally, without limiting cached images.
+    $limitFile = '/home/faero-fm/art-fetch-limit.json';
+    $limitHandle = @fopen($limitFile, 'c+');
+    $allowFetch = false;
+    if ($limitHandle && flock($limitHandle, LOCK_EX)) {
+        $now = time();
+        $entries = json_decode(stream_get_contents($limitHandle), true);
+        if (!is_array($entries)) $entries = [];
+        $entries = array_values(array_filter($entries, function ($ts) use ($now) {
+            return is_int($ts) && $ts > $now - 3600;
+        }));
+        if (count($entries) < 120) {
+            $entries[] = $now;
+            $allowFetch = true;
+        }
+        rewind($limitHandle);
+        ftruncate($limitHandle, 0);
+        fwrite($limitHandle, json_encode($entries));
+        fflush($limitHandle);
+        flock($limitHandle, LOCK_UN);
+    }
+    if ($limitHandle) fclose($limitHandle);
+    if (!$allowFetch) {
+        header("Location: /files/Cover.png");
+        exit;
+    }
+
     // Try fetching artwork via iTunes.
     if (!empty($artist) && !empty($title)) {
         require_once __DIR__ . '/status.php';
