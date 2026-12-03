@@ -3,9 +3,9 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-function fail_suggestion($code) {
+function fail_suggestion($code, $reason = 'error') {
     http_response_code($code);
-    echo '{"ok":false}';
+    echo json_encode(array('ok' => false, 'reason' => $reason));
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail_suggestion(405);
@@ -15,7 +15,7 @@ session_set_cookie_params(0, '/', '', true, true);
 session_start();
 $expected = isset($_SESSION['song_csrf']) ? $_SESSION['song_csrf'] : '';
 session_write_close();
-if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || !hash_equals($expected, $_POST['csrf'])) fail_suggestion(403);
+if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || !hash_equals($expected, $_POST['csrf'])) fail_suggestion(403, 'session');
 if (!isset($_POST['song']) || !is_string($_POST['song'])) fail_suggestion(400);
 $song = trim($_POST['song']);
 if ($song === '' || !preg_match('//u', $song) || mb_strlen($song, 'UTF-8') > 200 || preg_match('/[\x00-\x1F\x7F]/', $song)) fail_suggestion(400);
@@ -40,7 +40,8 @@ if (isset($limits[$key]) && $limits[$key] > $now - 120) {
     fclose($fp);
     fail_suggestion(429);
 }
-$limits[$key] = $now;
+$reservation = microtime(true);
+$limits[$key] = $reservation;
 rewind($fp);
 ftruncate($fp, 0);
 fwrite($fp, json_encode($limits));
@@ -59,6 +60,27 @@ curl_setopt_array($ch, array(
 $response = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
-if ($status === 403) fail_suggestion(403);
-if ($response === false || $status !== 200) fail_suggestion(503);
+$payload = is_string($response) ? json_decode($response, true) : null;
+$blocked = $status === 403 && is_array($payload) && ($payload['reason'] ?? '') === 'blocked';
+// A definite rejection did not reach Telegram. Keep the reservation on
+// transport failures: the bot may have delivered despite the timeout.
+if ($blocked || ($response !== false && $status >= 400 && $status < 500)) {
+    $fp = fopen($path, 'c+');
+    if ($fp && flock($fp, LOCK_EX)) {
+        $limits = json_decode(stream_get_contents($fp), true);
+        if (is_array($limits) && isset($limits[$key]) && (float)$limits[$key] === $reservation) {
+            unset($limits[$key]);
+            rewind($fp);
+            ftruncate($fp, 0);
+            fwrite($fp, json_encode($limits));
+            fflush($fp);
+        }
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
+}
+if ($blocked) fail_suggestion(403, 'blocked');
+if ($response === false || $status !== 200 || !is_array($payload) || ($payload['ok'] ?? null) !== true) {
+    fail_suggestion(503, 'uncertain');
+}
 echo '{"ok":true}';

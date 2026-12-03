@@ -84,8 +84,12 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                 field.value = '';
             } else if (xhr.status === 429) {
                 result.innerHTML = 'Можно предложить одну песню раз в 2 минуты. Попробуйте позже.';
-            } else if (xhr.status === 403) {
+            } else if (xhr.status === 403 && xhr.responseText.indexOf('"reason":"blocked"') !== -1) {
                 result.innerHTML = 'Предложения песен с вашего адреса заблокированы.';
+            } else if (xhr.status === 403) {
+                result.innerHTML = 'Сессия устарела или запрос отклонён. Обновите страницу и попробуйте снова.';
+            } else if (xhr.status === 503 || xhr.status === 0) {
+                result.innerHTML = 'Не удалось подтвердить отправку. Возможно, предложение уже доставлено. Проверьте позже.';
             } else {
                 result.innerHTML = 'Не удалось отправить предложение. Попробуйте позже.';
             }
