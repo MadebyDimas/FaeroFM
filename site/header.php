@@ -27,8 +27,8 @@ if (file_exists($centralTopbar)) {
                 <!-- TOP HEADER: LOGO -->
                 <div id="top-header">
                     <div id="logo-box">
-                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="FaeroFM" class="fm-header-logo fm-logo-desktop" width="850" height="106" style="border: 0; display: block; margin: 0;">
-                        <img src="/files/img/logo-mobile.png" alt="FaeroFM" class="fm-header-logo fm-logo-mobile" width="1414" height="360" style="border: 0; display: none;">
+                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="FaeroFM" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
+                        <img src="/files/img/logo-mobile.gif?v=2" alt="FaeroFM" class="fm-header-logo fm-logo-mobile" width="1414" height="361" style="border: 0; display: none;">
                     </div>
                 </div>
 

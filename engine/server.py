@@ -2071,7 +2071,7 @@ async def handle_favicon(request):
 
 
 async def handle_studio_logo(request):
-    logo = Path("/home/faero-fm/htdocs/fm.faero.top/files/img/logo-mobile.png")
+    logo = Path("/home/faero-fm/htdocs/fm.faero.top/files/img/logo-mobile.gif")
     if not logo.is_file():
         return web.Response(status=404)
     return web.FileResponse(logo)
