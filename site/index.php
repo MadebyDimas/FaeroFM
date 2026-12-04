@@ -35,6 +35,10 @@ if ($reqPath === '/suggest' || $reqPath === '/suggest/') {
     require __DIR__ . '/suggest.php';
     exit;
 }
+if ($reqPath !== '/' && $reqPath !== '/index.php') {
+    header('Location: /', true, 302);
+    exit;
+}
 
 // Detect protocol matching (HTTPS vs HTTP)
 $streamUrl = '//potok.faero.top';
