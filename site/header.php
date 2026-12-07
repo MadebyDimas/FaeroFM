@@ -33,6 +33,20 @@ if (file_exists($centralTopbar)) {
                 </div>
 
 <script type="text/javascript">
+/* Пасхалка: десять нажатий на логотип. */
+(function () {
+    var logo = document.getElementById('logo-box');
+    var clicks = 0;
+    if (!logo) return;
+    logo.onclick = function () {
+        clicks++;
+        if (clicks === 10) {
+            clicks = 0;
+            window.open('/files/perec-zastavka.mp4', '_blank');
+        }
+    };
+})();
+
 /* iOS 6 после поворота экрана не пересчитывает раскладку — заставляем вручную */
 (function () {
     var meta = document.getElementsByName('viewport')[0];
