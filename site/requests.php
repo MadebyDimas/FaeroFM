@@ -182,8 +182,8 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             box-sizing: border-box;
         }
         /* IE6–8 do not support box-sizing: compensate for padding and borders. */
-        .ua-ie .req-info-how { height: 128px; }
-        .ua-ie .req-queue-box { height: 148px; }
+        .ua-ie .req-info-how { min-height: 0; height: 128px; }
+        .ua-ie .req-queue-box { min-height: 0; height: 148px; }
         .req-queue-scroll {
             height: 94px;
             overflow-y: auto;
@@ -851,8 +851,16 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             height: 28px;
             line-height: 28px !important;
             box-sizing: content-box;
-            margin-left: 6px;
+            padding: 0 12px !important;
+            margin: 0 6px 0 0;
             vertical-align: middle;
+        }
+        .ua-ie7 .req-search-legacy .req-search-btn,
+        .ua-ie7 .req-action-cell .req-btn {
+            width: 84px;
+            height: 30px;
+            line-height: normal !important;
+            padding: 0 !important;
         }
 
     </style>
@@ -1152,13 +1160,13 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                         <input type="text" name="q" id="req-search-field" value="<?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?>" class="req-search-input" placeholder="Поиск песни или исполнителя" autocomplete="off">
                                     </div></td>
                                     <td width="1" nowrap="nowrap"><div class="req-search-btn-cell">
-                                        <?php if (preg_match('/MSIE 6\./i', $_SERVER['HTTP_USER_AGENT'] ?? '')): ?>
+                                        <?php if (!empty($query)): ?>
+                                            <a href="/requests" target="_self" class="cta-btn req-reset-btn">Сброс</a>
+                                        <?php endif; ?>
+                                        <?php if (preg_match('/MSIE [67]\./i', $_SERVER['HTTP_USER_AGENT'] ?? '')): ?>
                                             <input type="submit" value="Найти" class="cta-btn y-btn-grad2 req-btn req-search-btn">
                                         <?php else: ?>
                                             <button type="submit" class="cta-btn y-btn-grad2 req-btn req-search-btn">Найти</button>
-                                        <?php endif; ?>
-                                        <?php if (!empty($query)): ?>
-                                            <a href="/requests" target="_self" class="cta-btn req-reset-btn">Сброс</a>
                                         <?php endif; ?>
                                     </div></td>
                                 </tr>
