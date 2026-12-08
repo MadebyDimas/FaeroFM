@@ -4,6 +4,7 @@ import os
 import math
 from automix import annotations as automix_annotations
 from playlist_sync import PlaylistSync
+from podcasts import Podcasts
 import time
 import json
 import uuid
@@ -226,6 +227,7 @@ MUSIC_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Music")
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 JINGLES_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Jingles")
 JINGLES_DIR.mkdir(parents=True, exist_ok=True)
+PODCASTS_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Podcasts")
 
 COVERS_DIR = Path("/srv/Data/Sites/fm.faero.top/cache/covers")
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1842,6 +1844,9 @@ output.icecast(
                                 duration = it["duration"]
                                 elapsed = min(duration, max(0.0, duration - remaining)) if remaining > 0 else elapsed
                             break
+                    podcast = next((item for item in podcasts.items if item["path"] == filename), None)
+                    if podcast and podcast.get("duration"):
+                        duration = podcast["duration"]
 
                     current_song = {
                         "id": track_id,
@@ -1945,6 +1950,7 @@ output.icecast(
                     self.populate_queue()
 
                 # Кормление Liquidsoap (поддержание 1 трека в буфере)
+                podcasts.dispatch_due(self, filename, now)
                 if self.queue:
                     self.refresh_inflight_paths()
                     first_path = self.queue[0].get("path")
@@ -2042,6 +2048,7 @@ output.icecast(
 
             await asyncio.sleep(1.0)
 
+podcasts = Podcasts(DATA_DIR / "podcasts.json", PODCASTS_DIR, atomic_write_json)
 radio = RadioController()
 
 # --- WEB PANEL HANDLERS ---
@@ -2475,6 +2482,77 @@ async def handle_library_upload(request):
     radio.reload_library_in_engine()
     names = [p.name for p in saved]
     return web.json_response({"success": True, "message": "Загружено: " + ", ".join(names), "files": names})
+
+async def handle_podcasts_list(request):
+    return web.json_response({"items": [{k: v for k, v in item.items() if k != "path"} for item in podcasts.items]})
+
+async def handle_podcast_upload(request):
+    PODCASTS_DIR.mkdir(parents=True, exist_ok=True)
+    saved = await receive_audio_upload(request, PODCASTS_DIR)
+    if len(saved) != 1:
+        for path in saved:
+            path.unlink(missing_ok=True)
+        raise ValueError("Загрузите один файл")
+    path = saved[0]
+    try:
+        audio = MutagenFile(str(path), easy=True) if MutagenFile else None
+        def field(name, fallback=""):
+            value = audio.get(name, [fallback])[0] if audio else fallback
+            return re.sub(r"[\x00-\x1f\x7f\\]", " ", str(value)).strip()[:200] or fallback
+        meta = {"artist": field("artist", "FaeroFM"), "title": field("title", path.stem),
+                "album": field("album"), "duration": float(audio.info.length) if audio and audio.info else 0}
+        meta["title"] = re.sub(r"[\x00-\x1f\x7f\\]", " ", meta["title"])
+        new_path = PODCASTS_DIR / (uuid.uuid4().hex + path.suffix.lower())
+        path.rename(new_path)
+        path = new_path
+        item = podcasts.add(path, meta)
+        return web.json_response({"success": True, "id": item["id"]})
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+
+async def handle_podcast_schedule(request):
+    data = await request.json()
+    podcasts.schedule(data.get("id"), data.get("scheduled_at"))
+    return web.json_response({"success": True})
+
+async def handle_podcast_cancel(request):
+    data = await request.json()
+    podcasts.cancel(data.get("id"))
+    return web.json_response({"success": True})
+
+async def handle_podcast_cover(request):
+    item = podcasts.get(request.match_info["id"])
+    if not item:
+        raise web.HTTPNotFound()
+    reader = await request.multipart()
+    part = await reader.next()
+    if not part or not part.filename:
+        raise ValueError("Нужна картинка")
+    data = bytearray()
+    while True:
+        chunk = await part.read_chunk(65536)
+        if not chunk:
+            break
+        data.extend(chunk)
+        if len(data) > 8 * 1024 * 1024:
+            raise ValueError("Обложка больше 8 МБ")
+    PODCASTS_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=PODCASTS_DIR) as tmp:
+        source, output = Path(tmp) / "input", Path(tmp) / "cover.jpg"
+        source.write_bytes(data)
+        result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-frames:v", "1",
+                                 "-vf", "scale=600:600:force_original_aspect_ratio=decrease",
+                                 "-y", str(output)], capture_output=True, timeout=20)
+        if result.returncode or not output.exists():
+            raise ValueError("Не удалось прочитать изображение")
+        image = output.read_bytes()
+    artists = {item["artist"], re.split(r"[,;]", item["artist"], maxsplit=1)[0].strip() or item["artist"]}
+    SITE_COVERS_DIR.mkdir(parents=True, exist_ok=True)
+    for artist in artists:
+        key = hashlib.md5(f"{artist} - {item['title']}".lower().encode("utf-8")).hexdigest()
+        (SITE_COVERS_DIR / (key + ".jpg")).write_bytes(image)
+    return web.json_response({"success": True})
 
 
 async def handle_library_delete(request):
@@ -3182,6 +3260,11 @@ def make_app():
     app.router.add_post("/api/media/edit/{id}", handle_media_edit)
     app.router.add_post("/api/media/upload", handle_media_upload)
     app.router.add_post("/api/media/delete/{id}", handle_media_delete)
+    app.router.add_get("/api/podcasts", handle_podcasts_list)
+    app.router.add_post("/api/podcasts/upload", handle_podcast_upload)
+    app.router.add_post("/api/podcasts/schedule", handle_podcast_schedule)
+    app.router.add_post("/api/podcasts/cancel", handle_podcast_cancel)
+    app.router.add_post("/api/podcasts/{id}/cover", handle_podcast_cover)
 
     # Audio Studio Editor
 

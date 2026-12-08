@@ -777,6 +777,7 @@
     <button class="tab-btn" onclick="switchTab('downloads')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>Автозагрузка</button>
     <button class="tab-btn" onclick="switchTab('duplicates')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></svg>Дубликаты</button>
     <button class="tab-btn" onclick="switchTab('jingles')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 8l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Джинглы</button>
+    <button class="tab-btn" onclick="switchTab('podcasts')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="3"/><path d="M8 20l2-6M16 20l-2-6M5 15a9 9 0 0 1 0-8M19 7a9 9 0 0 1 0 8"/></svg>Подкасты</button>
     <div class="sidebar-group-label">Управление</div>
     <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
     <button class="tab-btn" onclick="switchTab('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16M3 8h4M10 15h4M17 10h4"/></svg>Звук и DSP</button>
@@ -888,6 +889,17 @@
     </section>
 
     <!-- TAB 3: JINGLES -->
+    <section id="tab-podcasts" class="tab-panel">
+      <div class="md-card">
+        <h2 class="card-title">Подкасты</h2>
+        <p>Загрузите выпуск и выберите дату и время. После назначенного времени текущий трек доиграет, затем начнётся подкаст.</p>
+        <p>Время выбирается в часовом поясе вашего устройства. Метаданные берутся из файла.</p>
+        <input id="podcast-file" type="file" accept=".mp3,.flac,.m4a,.ogg,.wav,audio/*">
+        <button class="btn btn-primary" onclick="uploadPodcast()">Загрузить</button>
+        <div id="podcast-message" role="status"></div>
+      </div>
+      <div class="md-card"><div id="podcast-list">Загрузка...</div></div>
+    </section>
     <section id="tab-jingles" class="tab-panel">
       <div class="md-card">
         <div class="card-header">
@@ -1392,6 +1404,7 @@
       if (tabId === 'queue') loadQueue();
       if (tabId === 'orders') loadOrders();
       if (tabId === 'jingles') loadJingles();
+      if (tabId === 'podcasts') loadPodcasts();
       if (tabId === 'library') loadLibrary();
       if (tabId === 'downloads') loadPlaylistSync();
       if (tabId === 'duplicates') loadDuplicates();
@@ -1400,6 +1413,74 @@
       if (tabId === 'sound') loadSoundConfig();
       if (tabId === 'logs') loadLogs(currentLogType || 'liquidsoap');
       if (tabId === 'services') loadServices();
+    }
+
+    async function podcastRequest(url, options) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok || data.success === false) throw new Error(data.error || 'Ошибка запроса');
+      return data;
+    }
+    async function uploadPodcast() {
+      const input = document.getElementById('podcast-file');
+      const message = document.getElementById('podcast-message');
+      if (!input.files.length) { message.textContent = 'Выберите аудиофайл.'; return; }
+      const body = new FormData();
+      body.append('file', input.files[0]);
+      message.textContent = 'Загрузка и проверка файла...';
+      try {
+        await podcastRequest('/api/podcasts/upload', {method: 'POST', body});
+        input.value = '';
+        message.textContent = 'Выпуск загружен.';
+        await loadPodcasts();
+      } catch (e) { message.textContent = e.message; }
+    }
+    async function loadPodcasts() {
+      const target = document.getElementById('podcast-list');
+      try {
+        const data = await podcastRequest('/api/podcasts');
+        const statuses = {draft:'Не запланирован', scheduled:'Ожидает эфира', dispatching:'Передаётся в эфир',
+                          queued:'Ожидает начала', played:'Вышел в эфир', missed:'Пропущен — проверьте файл и время',
+                          uncertain:'Неизвестный статус — проверьте эфир вручную'};
+        if (!data.items.length) { target.textContent = 'Подкастов пока нет.'; return; }
+        target.innerHTML = data.items.map(item => {
+          const id = escapeHtml(item.id);
+          const when = item.scheduled_at ? new Date(item.scheduled_at * 1000).toLocaleString() : '';
+          const editable = ['draft','scheduled','played','missed'].includes(item.status);
+          return `<div style="border-bottom:1px solid #3e382b;padding:16px 0">
+            <b>${escapeHtml(item.title)}</b> — ${escapeHtml(item.artist)}
+            <div>${escapeHtml(item.album || '')} · ${escapeHtml(statuses[item.status] || item.status)} ${escapeHtml(when)}</div>
+            <div style="margin-top:8px"><input type="file" accept="image/*" id="cover-${id}">
+            <button class="btn btn-flat btn-sm" onclick="uploadPodcastCover('${id}')">Загрузить обложку</button></div>
+            ${editable ? `<div style="margin-top:8px"><input type="datetime-local" id="date-${id}">
+            <button class="btn btn-flat btn-sm" onclick="schedulePodcast('${id}')">Запланировать</button>
+            ${item.status === 'scheduled' ? `<button class="btn btn-flat btn-sm" onclick="cancelPodcast('${id}')">Отменить</button>` : ''}</div>` : ''}
+          </div>`;
+        }).join('');
+      } catch (e) { target.textContent = e.message; }
+    }
+    async function schedulePodcast(id) {
+      const value = document.getElementById('date-' + id).value;
+      const date = new Date(value);
+      if (!value || isNaN(date.getTime())) { alert('Выберите дату и время.'); return; }
+      try {
+        await podcastRequest('/api/podcasts/schedule', {method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({id, scheduled_at:date.getTime()/1000})});
+        await loadPodcasts();
+      } catch(e) { alert(e.message); }
+    }
+    async function cancelPodcast(id) {
+      try {
+        await podcastRequest('/api/podcasts/cancel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})});
+        await loadPodcasts();
+      } catch(e) { alert(e.message); }
+    }
+    async function uploadPodcastCover(id) {
+      const input = document.getElementById('cover-' + id);
+      if (!input.files.length) { alert('Выберите картинку.'); return; }
+      const body = new FormData(); body.append('file', input.files[0]);
+      try { await podcastRequest('/api/podcasts/' + id + '/cover', {method:'POST', body}); alert('Обложка загружена.'); }
+      catch(e) { alert(e.message); }
     }
 
     let displayedAlbumTrack = '';
