@@ -457,7 +457,8 @@ input[type=range]#fm-vol-slider {
     color: #fcc42e !important;
 }
 
-.fm-stream-btn {
+.fm-stream-btn,
+.fm-stream-btn:visited {
     font-size: 12px !important;
     padding: 4px 14px !important;
     text-decoration: none !important;
