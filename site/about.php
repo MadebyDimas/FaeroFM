@@ -67,7 +67,7 @@ header("Expires: 0");
                         <div style="height: 5px; font-size: 0; line-height: 0;"></div>
                         FaeroFM — один из проектов <strong><a href="//faero.top" target="_blank" rel="noopener noreferrer">Faero.Top</a></strong> — портала, который пытается сохранить атмосферу классического веба и сделать её снова пригодной для повседневного использования.
                         <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        Также исходный код проекта есть на <strong><a href="https://github.com/MadebyDimas/FaeroFM" target="_blank" rel="noopener noreferrer">GitHub</a></strong>.
+                        Также исходный код проекта есть на <strong><a href="//github.com/MadebyDimas/FaeroFM" target="_blank" rel="noopener noreferrer">GitHub</a></strong>.
                     </div>
                 </div>
 

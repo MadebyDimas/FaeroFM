@@ -208,7 +208,7 @@ header("Expires: 0");
                            Временно не работает на старых версиях Windows, следите за обновлениями.
                         </div>
                         <div class="action-row">
-                            <a href="http://lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
                                 FaeroFM для Windows на LunaStore
                             </a>
                         </div>
@@ -263,7 +263,7 @@ header("Expires: 0");
                             <span class="client-badge">iOS 6</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для iOS 6 от <a href="https://tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
+                            Приложение для iOS 6 от <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
                         </div>
                         <ul class="client-category-list">
                             <li>Радио, информация о треке, каталог, заказы и оценки.</li>
@@ -271,7 +271,7 @@ header("Expires: 0");
                             <li>Исходный код и IPA доступны на GitHub.</li>
                         </ul>
                         <div class="action-row">
-                            <a href="https://github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
+                            <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
                                 FaeroFM для iOS на GitHub
                             </a>
                         </div>

@@ -67,7 +67,7 @@ header("Expires: 0");
                         Если вы являетесь законным обладателем исключительных прав на какое-либо произведение, транслируемое в эфире радиостанции FaeroFM, и возражаете против его присутствия в ротации, мы незамедлительно снимем его с эфира по вашему обращению.
                     </div>
                     <div class="fm-content-text">
-                        Для направления запроса об удалении композиции из ротации <strong><a href="https://t.me/FaeroTop?direct" target="_blank" rel="noopener noreferrer">напишите в Telegram</a></strong>.
+                        Для направления запроса об удалении композиции из ротации <strong><a href="//t.me/FaeroTop?direct" target="_blank" rel="noopener noreferrer">напишите в Telegram</a></strong>.
                     </div>
                     <div class="fm-content-text">
                         Просим указать в сообщении:
