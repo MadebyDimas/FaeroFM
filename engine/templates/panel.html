@@ -668,6 +668,10 @@
     .sync-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .sync-actions .btn { min-height: 40px; }
     .sync-actions .btn:disabled, .sync-block-head .btn:disabled { opacity: .55; cursor: default; }
+    .playlist-time-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .playlist-time-row input { width: 160px; max-width: 100%; height: 40px; padding: 0 10px; border: 1px solid #554b39; border-radius: 2px; font: inherit; color-scheme: dark; box-sizing: border-box; }
+    .playlist-time-row .btn { min-height: 40px; }
+    #playlist-add-time { margin-top: 10px; }
     #playlist-sync-status { color: #e6d7b6; line-height: 1.55; overflow-wrap: anywhere; }
     .sync-note { margin-top: 2px; color: #b7ad9a; font-size: 13px; line-height: 1.55; }
     .podcast-upload { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -1037,14 +1041,22 @@
           </div>
           <div class="sync-block">
             <div class="sync-block-title">Расписание</div>
-            <label for="playlist-times">Время проверки по часовому поясу сервера</label>
-            <input class="search-input" id="playlist-times" type="text" placeholder="03:00, 15:00" required>
+            <label>Время проверки по часовому поясу сервера</label>
+            <div id="playlist-times"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="playlist-add-time" onclick="addPlaylistTime()">Добавить время</button>
             <label class="sync-check" for="playlist-enabled"><input type="checkbox" id="playlist-enabled"> Включить ежедневную проверку</label>
           </div>
           <div class="sync-block sync-actions">
             <button type="submit" class="btn btn-raised">Сохранить настройки</button>
             <button type="button" class="btn btn-outline" onclick="runPlaylistSync()">Проверить сейчас</button>
           </div>
+        </form>
+        <form class="sync-block" onsubmit="runOtherPlaylist(event)">
+          <div class="sync-block-title">Разовая загрузка другого плейлиста</div>
+          <label for="playlist-once-url">Ссылка на плейлист YouTube или YouTube Music</label>
+          <input class="search-input" id="playlist-once-url" type="url" placeholder="https://music.youtube.com/playlist?list=..." required>
+          <div class="sync-note">Сохранённый плейлист и расписание не изменятся. За один запуск загружается до 20 новых треков.</div>
+          <div class="sync-actions" style="margin-top:12px"><button type="submit" class="btn btn-outline">Загрузить разово</button></div>
         </form>
         <div class="sync-block">
           <div class="sync-block-head">
@@ -1578,9 +1590,30 @@
     function currentPlaylistSettings() {
       return {
         url: document.getElementById('playlist-url').value,
-        times: document.getElementById('playlist-times').value.split(',').map(s => s.trim()).filter(Boolean),
+        times: Array.from(document.querySelectorAll('#playlist-times input[type="time"]')).map(input => input.value),
         enabled: document.getElementById('playlist-enabled').checked
       };
+    }
+
+    function addPlaylistTime(value = '') {
+      const container = document.getElementById('playlist-times');
+      const row = document.createElement('div');
+      row.className = 'playlist-time-row';
+      const input = document.createElement('input');
+      input.type = 'time';
+      input.required = true;
+      input.value = value;
+      input.setAttribute('aria-label', 'Время проверки');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline btn-sm';
+      remove.textContent = 'Удалить';
+      remove.onclick = () => {
+        if (container.children.length === 1) { showSnackbar('Оставьте хотя бы одно время'); return; }
+        row.remove();
+      };
+      row.append(input, remove);
+      container.appendChild(row);
     }
 
     async function loadPlaylistSync(updateFields = true) {
@@ -1591,7 +1624,8 @@
         const data = await res.json();
         if (updateFields) {
           document.getElementById('playlist-url').value = data.config.url || '';
-          document.getElementById('playlist-times').value = (data.config.times || []).join(', ');
+          document.getElementById('playlist-times').textContent = '';
+          (data.config.times && data.config.times.length ? data.config.times : ['03:00']).forEach(addPlaylistTime);
           document.getElementById('playlist-enabled').checked = !!data.config.enabled;
           savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
         }
@@ -1712,6 +1746,21 @@
         if (!res.ok) throw new Error(result.error || 'Не удалось запустить');
         showSnackbar('Проверка плейлиста запущена');
         await loadPlaylistSync();
+      } catch (e) { showSnackbar(e.message || 'Ошибка запуска'); }
+    }
+
+    async function runOtherPlaylist(event) {
+      event.preventDefault();
+      const input = document.getElementById('playlist-once-url');
+      try {
+        const res = await fetch('/api/playlist-sync/run', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({url: input.value})
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Не удалось запустить');
+        showSnackbar('Разовая загрузка запущена');
+        await loadPlaylistSync(false);
       } catch (e) { showSnackbar(e.message || 'Ошибка запуска'); }
     }
 

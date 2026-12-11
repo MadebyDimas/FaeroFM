@@ -3133,7 +3133,12 @@ async def handle_playlist_sync_config(request):
 
 async def handle_playlist_sync_run(request):
     try:
-        playlist_sync.start()
+        data = await request.json() if request.content_type == "application/json" else {}
+        if not isinstance(data, dict):
+            raise ValueError("Ожидается объект JSON")
+        if "url" in data and not isinstance(data["url"], str):
+            raise ValueError("Укажите ссылку на плейлист")
+        playlist_sync.start(data["url"] if "url" in data else None)
         return web.json_response(playlist_sync.status())
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=400)

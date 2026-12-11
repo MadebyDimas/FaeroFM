@@ -123,7 +123,7 @@ class PlaylistSync:
                         enabled = data.get("enabled")
                         if url:
                             url = playlist_url(url)
-                        if (not isinstance(times, list) or not 1 <= len(times) <= 6
+                        if (not isinstance(times, list) or not 1 <= len(times) <= 1440
                                 or not all(isinstance(t, str) and TIME.fullmatch(t) for t in times)
                                 or not isinstance(enabled, bool) or (enabled and not url)):
                             raise ValueError("Некорректные настройки автозагрузки")
@@ -160,8 +160,8 @@ class PlaylistSync:
     def update_config(self, data):
         url = playlist_url(data.get("url", ""))
         times = data.get("times")
-        if not isinstance(times, list) or not 1 <= len(times) <= 6 or not all(isinstance(t, str) and TIME.fullmatch(t) for t in times):
-            raise ValueError("Укажите от одного до шести значений времени в формате ЧЧ:ММ")
+        if not isinstance(times, list) or not 1 <= len(times) <= 1440 or not all(isinstance(t, str) and TIME.fullmatch(t) for t in times):
+            raise ValueError("Укажите хотя бы одно время в формате ЧЧ:ММ")
         if not isinstance(data.get("enabled"), bool):
             raise ValueError("Некорректное состояние расписания")
         old = self.config
@@ -281,14 +281,16 @@ class PlaylistSync:
         finally:
             self.process = None
 
-    def start(self):
-        if not self.config.get("url"):
+    def start(self, url=None):
+        if url is None and not self.config.get("url"):
             raise ValueError("Сначала сохраните ссылку на плейлист")
+        selected_url = playlist_url(url if url is not None else self.config["url"])
         if self.task and not self.task.done():
             raise ValueError("Загрузка уже выполняется")
-        self.task = asyncio.create_task(self.run())
+        self.task = asyncio.create_task(self.run(selected_url))
 
-    async def run(self):
+    async def run(self, url=None):
+        selected_url = playlist_url(url if url is not None else self.config["url"])
         self.state["message"] = "Проверка плейлиста"
         self.state["last_run"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.state["review"] = []
@@ -315,7 +317,7 @@ class PlaylistSync:
                           "--socket-timeout", "20", "--sleep-requests", "1"]
                 code, entries, err = await self.command(common + [
                     "--flat-playlist", "--dump-json", "--lazy-playlist",
-                    self.config["url"]], stage, 600, playlist=True)
+                    selected_url], stage, 600, playlist=True)
                 if code != 0:
                     raise RuntimeError("Не удалось прочитать плейлист; проверьте доступ и ограничения YouTube")
                 if not isinstance(entries, list):

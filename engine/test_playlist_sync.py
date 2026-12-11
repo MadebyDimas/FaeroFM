@@ -53,6 +53,14 @@ class PlaylistValidationTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 playlist_url(value)
 
+    def test_many_schedule_times_survive_reload(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sync = PlaylistSync(temp, temp, lambda: [])
+            times = [f"{hour:02d}:15" for hour in range(8)]
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": times, "enabled": True})
+            self.assertEqual(PlaylistSync(temp, temp, lambda: []).config["times"], times)
+
     def test_metadata_matching_preserves_remix_distinction(self):
         keys = library_keys([{"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}])
         self.assertIn(normalize("Artist - Song (Official Video)"), keys)
@@ -91,6 +99,29 @@ class PlaylistValidationTests(unittest.TestCase):
 
 
 class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
+    async def test_one_off_uses_own_url_without_changing_schedule(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sync = PlaylistSync(root / "data", root, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00", "15:00"], "enabled": True})
+            before = dict(sync.config)
+            commands = []
+
+            async def fake_command(args, stage, timeout, playlist=False):
+                commands.append(args)
+                return 0, [], b""
+
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                sync.start("https://music.youtube.com/playlist?list=PLabcdefgh123456")
+                with self.assertRaises(ValueError):
+                    sync.start("https://youtube.com/playlist?list=PLabcdefgh123456")
+                await sync.task
+            self.assertEqual(commands[0][-1], "https://www.youtube.com/playlist?list=PLabcdefgh123456")
+            self.assertEqual(sync.config, before)
+            self.assertEqual(PlaylistSync(root / "data", root, lambda: []).config, before)
+
     async def test_full_import_skips_known_tracks_and_never_overwrites(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -281,7 +312,9 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
             sync = PlaylistSync(root / "data", music, lambda: [])
             started = asyncio.Event()
 
-            async def run_stub():
+            selected_urls = []
+            async def run_stub(url):
+                selected_urls.append(url)
                 started.set()
 
             sync.run = run_stub
@@ -310,6 +343,16 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
                 await asyncio.wait_for(started.wait(), 2)
                 await sync.stop()
+                before = dict(sync.config)
+                started.clear()
+                response = await client.post("/api/playlist-sync/run", json={"url": "https://youtube.com/playlist?list=PLabcdefgh123456"})
+                self.assertEqual(response.status, 200)
+                await asyncio.wait_for(started.wait(), 2)
+                await sync.stop()
+                self.assertEqual(selected_urls[-1], "https://www.youtube.com/playlist?list=PLabcdefgh123456")
+                self.assertEqual(sync.config, before)
+                response = await client.post("/api/playlist-sync/run", json={"url": None})
+                self.assertEqual(response.status, 400)
 
 
 if __name__ == "__main__":
