@@ -63,6 +63,8 @@ def library_titles(tracks):
 
 def download_error(stderr):
     text = stderr.decode("utf-8", errors="replace").casefold()
+    if "music premium" in text:
+        return "Трек доступен только с YouTube Music Premium"
     if "429" in text or "too many requests" in text:
         return "YouTube ограничил частоту запросов"
     if "sign in" in text or "login" in text or "confirm you’re not a bot" in text:
@@ -294,7 +296,7 @@ class PlaylistSync:
         self.state["message"] = "Проверка плейлиста"
         self.state["last_run"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.state["review"] = []
-        downloaded = skipped = uncertain = 0
+        downloaded = skipped = uncertain = unavailable = 0
         current_title = ""
         try:
             self.save("state")
@@ -352,7 +354,14 @@ class PlaylistSync:
                         "https://www.youtube.com/watch?v=" + video_id], stage, 900)
                     audio = stage / (video_id + ".mp3")
                     if result != 0 or not audio.is_file() or audio.is_symlink():
-                        raise RuntimeError(download_error(download_stderr))
+                        reason = download_error(download_stderr)
+                        if result != 0 and "music premium" in download_stderr.decode("utf-8", errors="replace").casefold():
+                            unavailable += 1
+                            self.record_event("error", title, reason)
+                            self.save("state")
+                            current_title = ""
+                            continue
+                        raise RuntimeError(reason)
                     result, probe, _ = await self.command([ffprobe, "-v", "error", "-select_streams", "a:0",
                         "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(audio)], stage, 30)
                     if result != 0 or b"audio" not in probe:
@@ -379,6 +388,8 @@ class PlaylistSync:
                     current_title = ""
                     await asyncio.sleep(5)
                 self.state["message"] = f"Готово: загружено {downloaded}, пропущено {skipped}, не распознано {uncertain}."
+                if unavailable:
+                    self.state["message"] += f" Недоступно без Music Premium: {unavailable}."
                 self.state["last_error"] = ""
                 if downloaded >= MAX_PER_RUN:
                     self.state["message"] += " Лимит за запуск; остальные будут проверены при следующем запуске."

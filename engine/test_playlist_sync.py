@@ -69,6 +69,7 @@ class PlaylistValidationTests(unittest.TestCase):
     def test_download_errors_are_human_readable(self):
         self.assertIn("ограничил", download_error(b"HTTP Error 429: Too Many Requests"))
         self.assertIn("подтверждение", download_error(b"Sign in to confirm you're not a bot"))
+        self.assertIn("Premium", download_error(b"This video is only available to Music Premium members"))
         self.assertIn("неизвестна", download_error(b"unknown error"))
 
     def test_duplicate_decisions_survive_restart_and_failed_delete(self):
@@ -99,6 +100,34 @@ class PlaylistValidationTests(unittest.TestCase):
 
 
 class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
+    async def test_premium_track_is_reported_and_next_track_is_downloaded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+            async def fake_command(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, [{"id": "AAAAAAAAAAA", "title": "Premium track"},
+                               {"id": "BBBBBBBBBBB", "title": "Available track"}], b""
+                if "--extract-audio" in args:
+                    if args[-1].endswith("AAAAAAAAAAA"):
+                        return 1, b"", b"This video is only available to Music Premium members"
+                    (stage / "BBBBBBBBBBB.mp3").write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                await sync.run()
+            self.assertEqual((music / "youtube-BBBBBBBBBBB.mp3").read_bytes(), b"audio")
+            self.assertIn("Music Premium: 1", sync.state["message"])
+            self.assertTrue(any(e["kind"] == "error" and "Premium" in e["message"] for e in sync.state["history"]))
+            self.assertNotIn("AAAAAAAAAAA", sync.state["processed"])
+            self.assertEqual(sync.state["last_error"], "")
+
     async def test_one_off_uses_own_url_without_changing_schedule(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
