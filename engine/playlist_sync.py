@@ -60,6 +60,23 @@ def library_keys(tracks):
 def library_titles(tracks):
     return {normalize(track.get("title")) for track in tracks if track.get("title")}
 
+def confidently_in_library(entry, track):
+    """Skip only when title and artist match, or the full artist-title matches."""
+    title = str(entry.get("title") or "")
+    if not normalize(title):
+        return False
+    if normalize(title) in library_keys([track]):
+        return True
+    track_title = str(track.get("title") or "")
+    artists = re.split(r"[,;]", str(track.get("artist") or ""))
+    if any(normalize(title) == normalize(artist + " " + track_title) for artist in artists if artist.strip() and track_title):
+        return True
+    if normalize(title) != normalize(track.get("title")):
+        return False
+    source = str(entry.get("artist") or entry.get("uploader") or "").strip()
+    source = re.sub(r"\s*-\s*topic\s*$", "", source, flags=re.I)
+    return bool(normalize(source)) and any(normalize(source) == normalize(artist) for artist in artists)
+
 
 def download_error(stderr):
     text = stderr.decode("utf-8", errors="replace").casefold()
@@ -266,7 +283,8 @@ class PlaylistSync:
                         item = json.loads(line)
                         if not isinstance(item, dict):
                             raise ValueError("Некорректный элемент плейлиста")
-                        entries.append({"id": item.get("id"), "title": item.get("title")})
+                        entries.append({"id": item.get("id"), "title": item.get("title"),
+                                        "artist": item.get("artist"), "uploader": item.get("uploader")})
                     await self.process.wait()
                     return self.process.returncode, entries, b""
                 return await asyncio.wait_for(read_playlist(), timeout)
@@ -336,7 +354,10 @@ class PlaylistSync:
                         uncertain += 1
                         continue
                     destination = self.music_dir / ("youtube-" + video_id + ".mp3")
-                    if destination.exists() or processed.get(video_id) == "removed_by_user":
+                    if destination.exists() or processed.get(video_id) in ("removed_by_user", "premium_only"):
+                        skipped += 1
+                        continue
+                    if any(confidently_in_library(entry, track) for track in library):
                         skipped += 1
                         continue
                     current_title = title
@@ -357,6 +378,7 @@ class PlaylistSync:
                         reason = download_error(download_stderr)
                         if result != 0 and "music premium" in download_stderr.decode("utf-8", errors="replace").casefold():
                             unavailable += 1
+                            processed[video_id] = "premium_only"
                             self.record_event("error", title, reason)
                             self.save("state")
                             current_title = ""

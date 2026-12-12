@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-from playlist_sync import PlaylistSync, download_error, library_keys, normalize, playlist_url
+from playlist_sync import PlaylistSync, confidently_in_library, download_error, library_keys, normalize, playlist_url
 
 
 class PlaylistValidationTests(unittest.TestCase):
@@ -65,6 +65,14 @@ class PlaylistValidationTests(unittest.TestCase):
         keys = library_keys([{"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}])
         self.assertIn(normalize("Artist - Song (Official Video)"), keys)
         self.assertNotIn(normalize("Artist - Song (Remix)"), keys)
+
+    def test_skip_only_confident_artist_title_matches(self):
+        track = {"artist": "Nelly Furtado, Timbaland", "title": "Say It Right"}
+        self.assertTrue(confidently_in_library({"title": "Say It Right", "uploader": "Nelly Furtado - Topic"}, track))
+        self.assertTrue(confidently_in_library({"title": "Nelly Furtado - Say It Right"}, track))
+        self.assertFalse(confidently_in_library({"title": "Say It Right", "uploader": "Swagu - Topic"}, track))
+        self.assertFalse(confidently_in_library({"title": "Say It Right"}, track))
+        self.assertFalse(confidently_in_library({"title": "Say It Right (Remix)", "uploader": "Nelly Furtado"}, track))
 
     def test_download_errors_are_human_readable(self):
         self.assertIn("ограничил", download_error(b"HTTP Error 429: Too Many Requests"))
@@ -125,8 +133,16 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((music / "youtube-BBBBBBBBBBB.mp3").read_bytes(), b"audio")
             self.assertIn("Music Premium: 1", sync.state["message"])
             self.assertTrue(any(e["kind"] == "error" and "Premium" in e["message"] for e in sync.state["history"]))
-            self.assertNotIn("AAAAAAAAAAA", sync.state["processed"])
+            self.assertEqual(sync.state["processed"]["AAAAAAAAAAA"], "premium_only")
             self.assertEqual(sync.state["last_error"], "")
+            async def no_download(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, [{"id": "AAAAAAAAAAA", "title": "Premium track"}], b""
+                self.fail("Known Premium-only track must not be downloaded again")
+            sync.command = no_download
+            with patch("playlist_sync.os.geteuid", return_value=1000):
+                await sync.run()
+            self.assertEqual(sum(e["kind"] == "error" for e in sync.state["history"]), 1)
 
     async def test_one_off_uses_own_url_without_changing_schedule(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -188,12 +204,12 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                 await sync.run()
             self.assertEqual(existing.read_bytes(), b"existing")
             self.assertEqual((music / "youtube-CCCCCCCCCCC.mp3").read_bytes(), b"audio")
-            self.assertEqual(sync.state["processed"]["BBBBBBBBBBB"], "downloaded")
+            self.assertNotIn("BBBBBBBBBBB", sync.state["processed"])
             self.assertEqual(sync.state["processed"]["CCCCCCCCCCC"], "downloaded")
-            self.assertEqual(sum(event["kind"] == "downloaded" for event in sync.status()["history"]), 3)
+            self.assertEqual(sum(event["kind"] == "downloaded" for event in sync.status()["history"]), 2)
             self.assertEqual(sync.state["processed"]["DDDDDDDDDDD"], "downloaded")
-            self.assertEqual(len(sync.duplicate_list()), 2)
-            self.assertEqual(sum("--extract-audio" in args for args in commands), 3)
+            self.assertEqual(len(sync.duplicate_list()), 1)
+            self.assertEqual(sum("--extract-audio" in args for args in commands), 2)
             pair = next(p for p in sync.duplicate_list() if p["title"] == "Song")
             sync.resolve_duplicate(pair["id"], "downloaded", lambda path: Path(path).unlink())
             self.assertEqual(sync.state["processed"]["DDDDDDDDDDD"], "removed_by_user")
@@ -201,7 +217,7 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                     patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
                 await sync.run()
             self.assertFalse((music / "youtube-DDDDDDDDDDD.mp3").exists())
-            self.assertEqual(sum("--extract-audio" in args for args in commands), 3)
+            self.assertEqual(sum("--extract-audio" in args for args in commands), 2)
             self.assertFalse(sync.config["enabled"])
 
     async def test_import_reaches_new_track_after_600_existing_entries(self):
@@ -243,7 +259,7 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
                 code, entries, _ = await sync.command([sys.executable, "-c", script], stage, 30, playlist=True)
             self.assertEqual(code, 0)
             self.assertEqual(len(entries), 650)
-            self.assertEqual(entries[-1], {"id": "649", "title": "Track"})
+            self.assertEqual(entries[-1], {"id": "649", "title": "Track", "artist": None, "uploader": None})
 
     async def test_download_limit_continues_on_next_run(self):
         with tempfile.TemporaryDirectory() as temp:
