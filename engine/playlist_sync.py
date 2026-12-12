@@ -129,7 +129,7 @@ class PlaylistSync:
         self.directory = Path(data_dir) / "playlist-sync"
         self.music_dir = Path(music_dir)
         self.get_library = get_library
-        self.config = {"url": "", "times": ["03:00"], "enabled": False}
+        self.config = {"url": "", "times": ["03:00"], "enabled": False, "max_per_run": MAX_PER_RUN}
         self.state = {"processed": {}, "last_slots": {}, "message": "Ожидание", "review": []}
         self.task = None
         self.process = None
@@ -149,13 +149,15 @@ class PlaylistSync:
                         url = data.get("url", "")
                         times = data.get("times")
                         enabled = data.get("enabled")
+                        max_per_run = data.get("max_per_run", MAX_PER_RUN)
                         if url:
                             url = playlist_url(url)
                         if (not isinstance(times, list) or not 1 <= len(times) <= 1440
                                 or not all(isinstance(t, str) and TIME.fullmatch(t) for t in times)
-                                or not isinstance(enabled, bool) or (enabled and not url)):
+                                or not isinstance(enabled, bool) or (enabled and not url)
+                                or type(max_per_run) is not int or not 1 <= max_per_run <= 1000):
                             raise ValueError("Некорректные настройки автозагрузки")
-                        data = {"url": url, "times": times, "enabled": enabled}
+                        data = {"url": url, "times": times, "enabled": enabled, "max_per_run": max_per_run}
                     elif (not isinstance(data.get("processed", {}), dict)
                           or not isinstance(data.get("last_slots", {}), dict)
                           or not isinstance(data.get("review", []), list)):
@@ -192,8 +194,11 @@ class PlaylistSync:
             raise ValueError("Укажите хотя бы одно время в формате ЧЧ:ММ")
         if not isinstance(data.get("enabled"), bool):
             raise ValueError("Некорректное состояние расписания")
+        max_per_run = data.get("max_per_run", self.config.get("max_per_run", MAX_PER_RUN))
+        if type(max_per_run) is not int or not 1 <= max_per_run <= 1000:
+            raise ValueError("Количество треков должно быть целым числом от 1 до 1000")
         old = self.config
-        self.config = {"url": url, "times": sorted(set(times)), "enabled": data["enabled"]}
+        self.config = {"url": url, "times": sorted(set(times)), "enabled": data["enabled"], "max_per_run": max_per_run}
         try:
             self.save("config")
         except OSError:
@@ -316,10 +321,11 @@ class PlaylistSync:
         selected_url = playlist_url(url if url is not None else self.config["url"])
         if self.task and not self.task.done():
             raise ValueError("Загрузка уже выполняется")
-        self.task = asyncio.create_task(self.run(selected_url, full=full))
+        self.task = asyncio.create_task(self.run(selected_url, full=full, max_per_run=self.config["max_per_run"]))
 
-    async def run(self, url=None, full=False):
+    async def run(self, url=None, full=False, max_per_run=None):
         selected_url = playlist_url(url if url is not None else self.config["url"])
+        limit = self.config["max_per_run"] if max_per_run is None else max_per_run
         self.state["message"] = "Проверка плейлиста"
         self.state["last_run"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.state["review"] = []
@@ -354,7 +360,7 @@ class PlaylistSync:
                 library = self.get_library()
                 processed = self.state.setdefault("processed", {})
                 for entry in entries:
-                    if not full and downloaded >= MAX_PER_RUN:
+                    if not full and downloaded >= limit:
                         break
                     if not isinstance(entry, dict):
                         continue
@@ -442,7 +448,7 @@ class PlaylistSync:
                 if failed:
                     self.state["message"] += f" Не удалось загрузить: {failed}; подробности в истории."
                 self.state["last_error"] = self.state["message"] if failed else ""
-                if not full and downloaded >= MAX_PER_RUN:
+                if not full and downloaded >= limit:
                     self.state["message"] += " Лимит за запуск; остальные будут проверены при следующем запуске."
         except asyncio.CancelledError:
             self.state["message"] = "Загрузка прервана"

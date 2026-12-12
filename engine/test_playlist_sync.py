@@ -61,6 +61,21 @@ class PlaylistValidationTests(unittest.TestCase):
                                 "times": times, "enabled": True})
             self.assertEqual(PlaylistSync(temp, temp, lambda: []).config["times"], times)
 
+    def test_limit_validation_and_existing_config_compatibility(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sync = PlaylistSync(temp, temp, lambda: [])
+            settings = {"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                        "times": ["03:00"], "enabled": True}
+            sync.update_config(settings)
+            self.assertEqual(sync.config["max_per_run"], 20)
+            sync.update_config(dict(settings, max_per_run=7))
+            self.assertEqual(PlaylistSync(temp, temp, lambda: []).config["max_per_run"], 7)
+            sync.update_config(settings)
+            self.assertEqual(sync.config["max_per_run"], 7)
+            for value in (0, -1, 1001, 1.5, True, "7", None):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    sync.update_config(dict(settings, max_per_run=value))
+
     def test_metadata_matching_preserves_remix_distinction(self):
         keys = library_keys([{"artist": "Artist", "title": "Song", "filename": "Artist - Song.mp3"}])
         self.assertIn(normalize("Artist - Song (Official Video)"), keys)
@@ -344,6 +359,30 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(list(music.glob("*.mp3"))), 21)
             self.assertNotIn("Лимит", sync.state["message"])
 
+    async def test_configured_limit_is_used(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False, "max_per_run": 2})
+            async def fake_command(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, [{"id": f"{i:011d}", "title": f"Track {i}"} for i in range(3)], b""
+                if "--extract-audio" in args:
+                    video_id = args[-1].split("=")[-1]
+                    (stage / (video_id + ".mp3")).write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                sync.start()
+                await sync.task
+            self.assertEqual(len(list(music.glob("*.mp3"))), 2)
+            self.assertIn("Лимит", sync.state["message"])
+
     async def test_failed_playlist_does_not_touch_music(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -412,7 +451,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
             started = asyncio.Event()
 
             selected_urls = []
-            async def run_stub(url, full=False):
+            async def run_stub(url, full=False, max_per_run=None):
                 selected_urls.append(url)
                 started.set()
 

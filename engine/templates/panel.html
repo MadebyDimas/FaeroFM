@@ -1044,6 +1044,9 @@
             <label>Время проверки по часовому поясу сервера</label>
             <div id="playlist-times"></div>
             <button type="button" class="btn btn-outline btn-sm" id="playlist-add-time" onclick="addPlaylistTime()">Добавить время</button>
+            <label for="playlist-max-per-run" style="margin-top:16px">Максимум новых треков за проверку</label>
+            <input class="search-input" id="playlist-max-per-run" type="number" min="1" max="1000" step="1" required>
+            <div class="sync-note">От 1 до 1000. Действует для расписания и обычной разовой загрузки; кнопка «Загрузить весь плейлист» не ограничена этим числом.</div>
             <label class="sync-check" for="playlist-enabled"><input type="checkbox" id="playlist-enabled"> Включить ежедневную проверку</label>
           </div>
           <div class="sync-block sync-actions">
@@ -1056,7 +1059,7 @@
           <div class="sync-block-title">Разовая загрузка другого плейлиста</div>
           <label for="playlist-once-url">Ссылка на плейлист YouTube или YouTube Music</label>
           <input class="search-input" id="playlist-once-url" type="url" placeholder="https://music.youtube.com/playlist?list=..." required>
-          <div class="sync-note">Сохранённый плейлист и расписание не изменятся. За один запуск загружается до 20 новых треков.</div>
+          <div class="sync-note">Сохранённый плейлист и расписание не изменятся. Используется сохранённый лимит треков за запуск.</div>
           <div class="sync-actions" style="margin-top:12px"><button type="submit" class="btn btn-outline">Загрузить разово</button></div>
         </form>
         <div class="sync-block">
@@ -1074,7 +1077,7 @@
             <div id="playlist-sync-history" class="sync-note">Загрузок и ошибок пока нет.</div>
           </details>
         </div>
-        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается до 20 новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
+        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается не больше заданного количества новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
       </div>
     </section>
 
@@ -1592,7 +1595,8 @@
       return {
         url: document.getElementById('playlist-url').value,
         times: Array.from(document.querySelectorAll('#playlist-times input[type="time"]')).map(input => input.value),
-        enabled: document.getElementById('playlist-enabled').checked
+        enabled: document.getElementById('playlist-enabled').checked,
+        max_per_run: Number(document.getElementById('playlist-max-per-run').value)
       };
     }
 
@@ -1627,6 +1631,7 @@
           document.getElementById('playlist-url').value = data.config.url || '';
           document.getElementById('playlist-times').textContent = '';
           (data.config.times && data.config.times.length ? data.config.times : ['03:00']).forEach(addPlaylistTime);
+          document.getElementById('playlist-max-per-run').value = data.config.max_per_run == null ? 20 : data.config.max_per_run;
           document.getElementById('playlist-enabled').checked = !!data.config.enabled;
           savedPlaylistSettings = JSON.stringify(currentPlaylistSettings());
         }
