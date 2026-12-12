@@ -108,6 +108,37 @@ class PlaylistValidationTests(unittest.TestCase):
 
 
 class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
+    async def test_transient_failure_retries_then_continues_after_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+            calls = {}
+            async def fake_command(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, [{"id": "AAAAAAAAAAA", "title": "Retry"},
+                               {"id": "BBBBBBBBBBB", "title": "Failure"},
+                               {"id": "CCCCCCCCCCC", "title": "Next"}], b""
+                if "--extract-audio" in args:
+                    vid = args[-1].split("=")[-1]
+                    calls[vid] = calls.get(vid, 0) + 1
+                    if vid == "BBBBBBBBBBB" or (vid == "AAAAAAAAAAA" and calls[vid] == 1):
+                        return 1, b"", b"ERROR: temporary failure"
+                    (stage / (vid + ".mp3")).write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                await sync.run(full=True)
+            self.assertEqual(calls, {"AAAAAAAAAAA": 2, "BBBBBBBBBBB": 2, "CCCCCCCCCCC": 1})
+            self.assertTrue((music / "youtube-AAAAAAAAAAA.mp3").exists())
+            self.assertTrue((music / "youtube-CCCCCCCCCCC.mp3").exists())
+            self.assertIn("Не удалось загрузить: 1", sync.state["message"])
+            self.assertIn("temporary failure", sync.state["history"][0]["message"] if sync.state["history"][0]["kind"] == "error" else next(e["message"] for e in sync.state["history"] if e["kind"] == "error"))
     async def test_premium_track_is_reported_and_next_track_is_downloaded(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -290,6 +321,29 @@ class PlaylistRunTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(list(music.glob("*.mp3"))), 21)
             self.assertEqual(len(sync.state["processed"]), 21)
 
+    async def test_full_mode_downloads_more_than_twenty(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            music = root / "music"
+            music.mkdir()
+            sync = PlaylistSync(root / "data", music, lambda: [])
+            sync.update_config({"url": "https://youtube.com/playlist?list=PL0123456789abcd",
+                                "times": ["03:00"], "enabled": False})
+            async def fake_command(args, stage, timeout, playlist=False):
+                if playlist:
+                    return 0, [{"id": f"{i:011d}", "title": f"Track {i}"} for i in range(21)], b""
+                if "--extract-audio" in args:
+                    video_id = args[-1].split("=")[-1]
+                    (stage / (video_id + ".mp3")).write_bytes(b"audio")
+                    return 0, b"", b""
+                return 0, b"audio\n", b""
+            sync.command = fake_command
+            with patch("playlist_sync.os.geteuid", return_value=1000), \
+                    patch("playlist_sync.asyncio.sleep", new=AsyncMock()):
+                await sync.run(full=True)
+            self.assertEqual(len(list(music.glob("*.mp3"))), 21)
+            self.assertNotIn("Лимит", sync.state["message"])
+
     async def test_failed_playlist_does_not_touch_music(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -358,7 +412,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
             started = asyncio.Event()
 
             selected_urls = []
-            async def run_stub(url):
+            async def run_stub(url, full=False):
                 selected_urls.append(url)
                 started.set()
 

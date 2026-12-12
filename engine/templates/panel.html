@@ -1049,6 +1049,7 @@
           <div class="sync-block sync-actions">
             <button type="submit" class="btn btn-raised">Сохранить настройки</button>
             <button type="button" class="btn btn-outline" onclick="runPlaylistSync()">Проверить сейчас</button>
+            <button type="button" class="btn btn-outline" onclick="runPlaylistSync(true)">Загрузить весь плейлист</button>
           </div>
         </form>
         <form class="sync-block" onsubmit="runOtherPlaylist(event)">
@@ -1735,13 +1736,14 @@
       } catch (e) { showSnackbar(e.message || 'Ошибка сохранения'); }
     }
 
-    async function runPlaylistSync() {
+    async function runPlaylistSync(full = false) {
       if (savedPlaylistSettings !== JSON.stringify(currentPlaylistSettings())) {
         showSnackbar('Сначала сохраните настройки плейлиста');
         return;
       }
       try {
-        const res = await fetch('/api/playlist-sync/run', {method: 'POST'});
+        const res = await fetch('/api/playlist-sync/run', {method: 'POST',
+          headers: {'Content-Type': 'application/json'}, body: JSON.stringify({full})});
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Не удалось запустить');
         showSnackbar('Проверка плейлиста запущена');

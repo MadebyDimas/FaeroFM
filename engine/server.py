@@ -3138,7 +3138,9 @@ async def handle_playlist_sync_run(request):
             raise ValueError("Ожидается объект JSON")
         if "url" in data and not isinstance(data["url"], str):
             raise ValueError("Укажите ссылку на плейлист")
-        playlist_sync.start(data["url"] if "url" in data else None)
+        if "full" in data and not isinstance(data["full"], bool):
+            raise ValueError("Некорректный режим загрузки")
+        playlist_sync.start(data["url"] if "url" in data else None, full=data.get("full", False))
         return web.json_response(playlist_sync.status())
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=400)
@@ -3171,7 +3173,7 @@ async def handle_studio_health(request):
                     warnings.append("Источник потока /radio.mp3 не подключён к Icecast.")
     except Exception:
         warnings.append("Не удалось проверить состояние Icecast.")
-    if playlist_sync.state.get("last_error"):
+    if playlist_sync.state.get("last_error") and not (playlist_sync.task and not playlist_sync.task.done()):
         warnings.append("Ошибка последней проверки плейлиста: " + playlist_sync.state["last_error"])
     return web.json_response({"warnings": warnings})
 

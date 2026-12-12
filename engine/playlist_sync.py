@@ -79,7 +79,8 @@ def confidently_in_library(entry, track):
 
 
 def download_error(stderr):
-    text = stderr.decode("utf-8", errors="replace").casefold()
+    raw = stderr.decode("utf-8", errors="replace")
+    text = raw.casefold()
     if "music premium" in text:
         return "Трек доступен только с YouTube Music Premium"
     if "429" in text or "too many requests" in text:
@@ -90,6 +91,14 @@ def download_error(stderr):
         return "Видео недоступно или закрыто"
     if "timed out" in text or "network is unreachable" in text:
         return "Ошибка сети или истекло время ожидания"
+    for line in reversed(raw.splitlines()):
+        if "ERROR:" in line:
+            detail = line.split("ERROR:", 1)[1].strip()
+            detail = re.sub(r"https?://\S+", "[ссылка]", detail)
+            detail = re.sub(r"/(?:[^\s/]+/)+[^\s]*", "[путь]", detail)
+            detail = re.sub(r"[\x00-\x1f\x7f]", " ", detail).strip()
+            if detail:
+                return "Не удалось скачать: " + detail[:180]
     return "Не удалось скачать трек; точная причина неизвестна"
 
 
@@ -301,20 +310,20 @@ class PlaylistSync:
         finally:
             self.process = None
 
-    def start(self, url=None):
+    def start(self, url=None, full=False):
         if url is None and not self.config.get("url"):
             raise ValueError("Сначала сохраните ссылку на плейлист")
         selected_url = playlist_url(url if url is not None else self.config["url"])
         if self.task and not self.task.done():
             raise ValueError("Загрузка уже выполняется")
-        self.task = asyncio.create_task(self.run(selected_url))
+        self.task = asyncio.create_task(self.run(selected_url, full=full))
 
-    async def run(self, url=None):
+    async def run(self, url=None, full=False):
         selected_url = playlist_url(url if url is not None else self.config["url"])
         self.state["message"] = "Проверка плейлиста"
         self.state["last_run"] = datetime.now().astimezone().isoformat(timespec="seconds")
         self.state["review"] = []
-        downloaded = skipped = uncertain = unavailable = 0
+        downloaded = skipped = uncertain = unavailable = failed = 0
         current_title = ""
         try:
             self.save("state")
@@ -345,7 +354,7 @@ class PlaylistSync:
                 library = self.get_library()
                 processed = self.state.setdefault("processed", {})
                 for entry in entries:
-                    if downloaded >= MAX_PER_RUN:
+                    if not full and downloaded >= MAX_PER_RUN:
                         break
                     if not isinstance(entry, dict):
                         continue
@@ -368,12 +377,24 @@ class PlaylistSync:
                         raise RuntimeError("Недостаточно свободного места: требуется не менее 1 ГБ")
                     self.state["message"] = "Загрузка: " + title[:150]
                     self.save("state")
-                    result, _, download_stderr = await self.command(common + [
+                    command = common + [
                         "--no-playlist", "--no-progress", "--no-overwrites", "--max-filesize", "150M",
                         "--extract-audio", "--audio-format", "mp3", "--audio-quality", "192K",
                         "--embed-metadata", "--output", str(stage / (video_id + ".%(ext)s")),
-                        "https://www.youtube.com/watch?v=" + video_id], stage, 900)
+                        "https://www.youtube.com/watch?v=" + video_id]
                     audio = stage / (video_id + ".mp3")
+                    for attempt in range(2):
+                        result, _, download_stderr = await self.command(command, stage, 900)
+                        if result == 0 and audio.is_file() and not audio.is_symlink():
+                            break
+                        reason = download_error(download_stderr)
+                        if "music premium" in download_stderr.decode("utf-8", errors="replace").casefold() or "ограничил частоту" in reason:
+                            break
+                        if attempt == 0:
+                            for temporary in stage.glob(video_id + ".*"):
+                                if temporary.is_file() or temporary.is_symlink():
+                                    temporary.unlink()
+                            await asyncio.sleep(2)
                     if result != 0 or not audio.is_file() or audio.is_symlink():
                         reason = download_error(download_stderr)
                         if result != 0 and "music premium" in download_stderr.decode("utf-8", errors="replace").casefold():
@@ -383,7 +404,13 @@ class PlaylistSync:
                             self.save("state")
                             current_title = ""
                             continue
-                        raise RuntimeError(reason)
+                        if "ограничил частоту" in reason or "подтверждение или вход" in reason:
+                            raise RuntimeError(reason)
+                        failed += 1
+                        self.record_event("error", title, reason)
+                        self.save("state")
+                        current_title = ""
+                        continue
                     result, probe, _ = await self.command([ffprobe, "-v", "error", "-select_streams", "a:0",
                         "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(audio)], stage, 30)
                     if result != 0 or b"audio" not in probe:
@@ -412,8 +439,10 @@ class PlaylistSync:
                 self.state["message"] = f"Готово: загружено {downloaded}, пропущено {skipped}, не распознано {uncertain}."
                 if unavailable:
                     self.state["message"] += f" Недоступно без Music Premium: {unavailable}."
-                self.state["last_error"] = ""
-                if downloaded >= MAX_PER_RUN:
+                if failed:
+                    self.state["message"] += f" Не удалось загрузить: {failed}; подробности в истории."
+                self.state["last_error"] = self.state["message"] if failed else ""
+                if not full and downloaded >= MAX_PER_RUN:
                     self.state["message"] += " Лимит за запуск; остальные будут проверены при следующем запуске."
         except asyncio.CancelledError:
             self.state["message"] = "Загрузка прервана"
