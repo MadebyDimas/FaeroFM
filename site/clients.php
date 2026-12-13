@@ -215,7 +215,7 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Гитхаб
+                                GitHub
                             </a>
                         </div>
                     </div>
@@ -228,7 +228,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows XP и новее.
                         </div>
                         <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Лунастор</a>
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">LunaStore</a>
                         </div>
                     </div>
 
