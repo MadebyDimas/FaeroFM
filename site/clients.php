@@ -198,7 +198,7 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
-                                Скачать для Mac
+                                Скачать
                             </a>
                             <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
                                 Прямая ссылка
@@ -228,7 +228,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows XP и новее.
                         </div>
                         <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать для Windows</a>
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать</a>
                         </div>
                     </div>
 
@@ -240,7 +240,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
                         </div>
                         <div class="action-row">
-                            <a href="/clients/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
+                            <a href="/clients/lat.appx" class="cta-btn y-btn-grad2">Скачать</a>
                         </div>
                     </div>
 
@@ -252,7 +252,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
                         </div>
                         <div class="action-row">
-                            <a href="/clients/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
+                            <a href="/clients/rel.apk" class="cta-btn y-btn-grad2">Скачать</a>
                         </div>
                     </div>
                 </div>
