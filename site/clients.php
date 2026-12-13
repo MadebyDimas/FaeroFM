@@ -200,6 +200,7 @@ header("Expires: 0");
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
                                 Скачать для Mac
                             </a>
+                            <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" style="font-size: 12px; margin-left: 10px;" rel="noopener noreferrer">прямая ссылка</a>
                         </div>
                     </div>
 
@@ -226,6 +227,30 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать для Windows</a>
+                        </div>
+                    </div>
+
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            FaeroFM для Windows Phone
+                        </div>
+                        <div class="client-category-desc">
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
+                        </div>
+                        <div class="action-row">
+                            <a href="/forclient/wp/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
+                        </div>
+                    </div>
+
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            FaeroFM для Android
+                        </div>
+                        <div class="client-category-desc">
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
+                        </div>
+                        <div class="action-row">
+                            <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
                         </div>
                     </div>
                 </div>
