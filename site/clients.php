@@ -215,7 +215,7 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Исходный код и IPA
+                                Скачать
                             </a>
                         </div>
                     </div>
