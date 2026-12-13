@@ -246,7 +246,7 @@ header("Expires: 0");
                             FaeroFM для Android
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0+.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
                         </div>
                         <div class="action-row">
                             <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
