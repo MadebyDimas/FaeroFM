@@ -198,10 +198,10 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
-                                Скачать
+                                Скачать с прокси
                             </a>
                             <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Прямая ссылка
+                                Скачать по прямой ссылке
                             </a>
                         </div>
                     </div>
@@ -215,7 +215,7 @@ header("Expires: 0");
                         </div>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Скачать
+                                Гитхаб
                             </a>
                         </div>
                     </div>
@@ -228,7 +228,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows XP и новее.
                         </div>
                         <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать</a>
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Лунастор</a>
                         </div>
                     </div>
 
