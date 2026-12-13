@@ -189,91 +189,52 @@ header("Expires: 0");
 
                     <h1 class="fm-page-title">Клиенты FaeroFM</h1>
 
-                    <!-- КАТЕГОРИЯ 1: КЛИЕНТ ПОД WINDOWS -->
+                    <div class="client-category-desc">
+                        Слушайте FaeroFM в приложении или через обычный плеер: <a href="/playlist.m3u">M3U</a> / <a href="/playlist.pls">PLS</a>.
+                    </div>
+
                     <div class="client-category">
                         <div class="client-category-title">
-                            Клиент FaeroFM под Windows
-                            <span class="client-badge">Windows XP / Vista / etc.</span>
+                            FaeroFM для Mac
+                            <span class="client-badge">macOS</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для Windows, созданное <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для быстрого и удобного прослушивания эфира прямо с рабочего стола без необходимости открывать браузер.
-                        </div>
-                        <ul class="client-category-list">
-                            <li>Отображение названия трека, исполнителя и обложки альбома в реальном времени.</li>
-                            <li>Встроенный каталог радиостанции с возможностью удобного заказа музыки прямо из приложения.</li>
-                            <li>Потребляет минимум ресурсов компьютера, моментально запускается и автоматически проверяет наличие обновлений.</li>
-                            <li>Полная совместимость как с классическими версиями, так и с современными окошками.</li>
-                        </ul>
-                        <div class="client-category-desc">
-                           Временно не работает на старых версиях Windows, следите за обновлениями.
+                            Приложение для прослушивания радио на Mac.
                         </div>
                         <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для Windows на LunaStore
+                            <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
+                                Скачать для Mac
                             </a>
                         </div>
                     </div>
 
-                    <!-- КАТЕГОРИЯ 2: КЛИЕНТ ПОД WINDOWS PHONE -->
                     <div class="client-category">
                         <div class="client-category-title">
-                            Клиент FaeroFM под Windows Phone
-                            <span class="client-badge">Windows Phone 8 / Windows 10 Mobile</span>
-                        </div>
-                        <div class="client-category-desc">
-                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для Windows Phone.
-                        </div>
-                        <ul class="client-category-list">
-                            <li>Стабильное воспроизведение радиопотока в фоновом режиме.</li>
-                            <li>Отображение обложек и информации о текущем треке в лаконичном стиле Metro.</li>
-                            <li>Простая установка на совместимые устройства через установочный пакет приложения.</li>
-                        </ul>
-                        <div class="action-row">
-                            <a href="//fm.faero.top/forclient/wp/lat.appx" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для Windows Phone
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- КАТЕГОРИЯ 3: КЛИЕНТ ПОД ANDROID -->
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            Клиент FaeroFM под Android
-                            <span class="client-badge">Android 4.0+</span>
-                        </div>
-                        <div class="client-category-desc">
-                            Приложение от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> для Android.
-                        </div>
-                        <ul class="client-category-list">
-                            <li>Фоновое воспроизведение эфира с удобным управлением через системную шторку уведомлений.</li>
-                            <li>Автоматическая загрузка обложек и отображение названия звучащей композиции на лету.</li>
-                            <li>Быстрая и плавная работа без рекламы и фоновых перегрузок системы.</li>
-                        </ul>
-                        <div class="action-row">
-                            <a href="//fm.faero.top/forclient/android/rel.apk" target="_blank" download class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для Android
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- КЛИЕНТ ПОД IOS -->
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            Клиент FaeroFM под iOS
+                            FaeroFM для iOS
                             <span class="client-badge">iOS 6</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для iOS 6 от <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
+                            Ранняя версия от <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>. Установка проверена, работа потока и остальных функций ещё проверяется.
                         </div>
-                        <ul class="client-category-list">
-                            <li>Радио, информация о треке, каталог, заказы и оценки.</li>
-                            <li>Ранняя версия: установка проверена, работа потока и остальных функций ещё проверяется.</li>
-                            <li>Исходный код и IPA доступны на GitHub.</li>
-                        </ul>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                FaeroFM для iOS на GitHub
+                                Исходный код и IPA
                             </a>
+                        </div>
+                    </div>
+
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            Другие клиенты
+                            <span class="client-badge client-badge-dev">Устарели</span>
+                        </div>
+                        <div class="client-category-desc">
+                            Клиенты для Windows, Windows Phone и Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> пока устарели; корректная работа и обновления не гарантируются.
+                        </div>
+                        <div class="action-row">
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn" rel="noopener noreferrer">Windows</a>
+                            <a href="/forclient/wp/lat.appx" class="cta-btn">Windows Phone</a>
+                            <a href="/forclient/android/rel.apk" class="cta-btn">Android</a>
                         </div>
                     </div>
                 </div>
