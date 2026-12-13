@@ -225,15 +225,40 @@ header("Expires: 0");
 
                     <div class="client-category">
                         <div class="client-category-title">
-                            Другие клиенты
+                            FaeroFM для Windows
+                            <span class="client-badge">Windows</span>
                         </div>
                         <div class="client-category-desc">
-                            Клиенты для Windows, Windows Phone и Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Приложение для прослушивания радио на Windows от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
                         </div>
                         <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn" rel="noopener noreferrer">Windows</a>
-                            <a href="/forclient/wp/lat.appx" class="cta-btn">Windows Phone</a>
-                            <a href="/forclient/android/rel.apk" class="cta-btn">Android</a>
+                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать для Windows</a>
+                        </div>
+                    </div>
+
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            FaeroFM для Windows Phone
+                            <span class="client-badge">Windows Phone 8 / Windows 10 Mobile</span>
+                        </div>
+                        <div class="client-category-desc">
+                            Приложение для Windows Phone от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                        </div>
+                        <div class="action-row">
+                            <a href="/forclient/wp/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
+                        </div>
+                    </div>
+
+                    <div class="client-category">
+                        <div class="client-category-title">
+                            FaeroFM для Android
+                            <span class="client-badge">Android 4.0+</span>
+                        </div>
+                        <div class="client-category-desc">
+                            Приложение для Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                        </div>
+                        <div class="action-row">
+                            <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
                         </div>
                     </div>
                 </div>
