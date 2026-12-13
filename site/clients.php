@@ -105,19 +105,6 @@ header("Expires: 0");
             margin-bottom: 6px;
             text-decoration: none;
         }
-        .client-alt-link {
-            margin-top: 6px;
-            font-size: 12px;
-        }
-        .client-alt-link a {
-            color: #fcc42e;
-            text-decoration: none;
-            border-bottom: 1px dotted #fcc42e;
-        }
-        .client-alt-link a:hover {
-            color: #ffe27a;
-            border-bottom-color: #ffe27a;
-        }
         .client-badge {
             display: inline-block;
             background: #222222;
@@ -213,9 +200,9 @@ header("Expires: 0");
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
                                 Скачать для Mac
                             </a>
-                        </div>
-                        <div class="client-alt-link">
-                            <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">прямая ссылка с источника</a>
+                            <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
+                                Прямая ссылка
+                            </a>
                         </div>
                     </div>
 
@@ -253,7 +240,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
                         </div>
                         <div class="action-row">
-                            <a href="/forclient/wp/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
+                            <a href="/clients/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
                         </div>
                     </div>
 
@@ -265,7 +252,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
                         </div>
                         <div class="action-row">
-                            <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
+                            <a href="/clients/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
                         </div>
                     </div>
                 </div>
