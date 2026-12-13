@@ -194,7 +194,7 @@ header("Expires: 0");
                             FaeroFM для Mac
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>. ОС: macOS.
+                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>. ОС: macOS 10.6 и новее.
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
