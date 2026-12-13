@@ -194,7 +194,7 @@ header("Expires: 0");
                             FaeroFM для Mac
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>.
+                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>. ОС: macOS.
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
@@ -208,7 +208,7 @@ header("Expires: 0");
                             FaeroFM для iOS
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
+                            Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>. ОС: iOS 6.
                         </div>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
@@ -222,7 +222,7 @@ header("Expires: 0");
                             FaeroFM для Windows
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows XP и новее.
                         </div>
                         <div class="action-row">
                             <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать для Windows</a>
@@ -234,7 +234,7 @@ header("Expires: 0");
                             FaeroFM для Windows Phone
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
                         </div>
                         <div class="action-row">
                             <a href="/forclient/wp/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
@@ -246,7 +246,7 @@ header("Expires: 0");
                             FaeroFM для Android
                         </div>
                         <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0+.
                         </div>
                         <div class="action-row">
                             <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
