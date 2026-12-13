@@ -189,17 +189,12 @@ header("Expires: 0");
 
                     <h1 class="fm-page-title">Клиенты FaeroFM</h1>
 
-                    <div class="client-category-desc">
-                        Слушайте FaeroFM в приложении или через обычный плеер: <a href="/playlist.m3u">M3U</a> / <a href="/playlist.pls">PLS</a>.
-                    </div>
-
                     <div class="client-category">
                         <div class="client-category-title">
                             FaeroFM для Mac
-                            <span class="client-badge">macOS</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для прослушивания радио на Mac от <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>.
+                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>.
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
@@ -211,10 +206,9 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             FaeroFM для iOS
-                            <span class="client-badge">iOS 6</span>
                         </div>
                         <div class="client-category-desc">
-                            Ранняя версия от <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>. Установка проверена, работа потока и остальных функций ещё проверяется.
+                            Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>.
                         </div>
                         <div class="action-row">
                             <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
@@ -226,10 +220,9 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             FaeroFM для Windows
-                            <span class="client-badge">Windows</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для прослушивания радио на Windows от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
                         </div>
                         <div class="action-row">
                             <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">Скачать для Windows</a>
@@ -239,10 +232,9 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             FaeroFM для Windows Phone
-                            <span class="client-badge">Windows Phone 8 / Windows 10 Mobile</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для Windows Phone от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
                         </div>
                         <div class="action-row">
                             <a href="/forclient/wp/lat.appx" class="cta-btn y-btn-grad2">Скачать для Windows Phone</a>
@@ -252,10 +244,9 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             FaeroFM для Android
-                            <span class="client-badge">Android 4.0+</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
+                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
                         </div>
                         <div class="action-row">
                             <a href="/forclient/android/rel.apk" class="cta-btn y-btn-grad2">Скачать для Android</a>
