@@ -199,7 +199,7 @@ header("Expires: 0");
                             <span class="client-badge">macOS</span>
                         </div>
                         <div class="client-category-desc">
-                            Приложение для прослушивания радио на Mac.
+                            Приложение для прослушивания радио на Mac от <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>.
                         </div>
                         <div class="action-row">
                             <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
@@ -226,10 +226,9 @@ header("Expires: 0");
                     <div class="client-category">
                         <div class="client-category-title">
                             Другие клиенты
-                            <span class="client-badge client-badge-dev">Устарели</span>
                         </div>
                         <div class="client-category-desc">
-                            Клиенты для Windows, Windows Phone и Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a> пока устарели; корректная работа и обновления не гарантируются.
+                            Клиенты для Windows, Windows Phone и Android от <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>.
                         </div>
                         <div class="action-row">
                             <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn" rel="noopener noreferrer">Windows</a>
