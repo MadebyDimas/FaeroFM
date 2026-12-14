@@ -79,7 +79,7 @@ function fmAccountRoute(string $path): never
         header('X-Content-Type-Options: nosniff');
         [$status,$identity] = fmProfile(false);
         if ($status === 503) { http_response_code(503); }
-        exit($identity['nick'] ?? '');
+        exit($identity['topbar_label'] ?? $identity['nick'] ?? '');
     }
     if ($path === '/account/login' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $proof = bin2hex(random_bytes(32));
