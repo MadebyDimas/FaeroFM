@@ -46,7 +46,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                     <p class="fm-content-text">FaeroAccount временно недоступен. Попробуйте позже.</p>
                     <?php elseif (!$identity): ?>
                     <p class="fm-content-text">Чтобы предложить песню, войдите в FaeroAccount.</p>
-                    <a class="cta-btn y-btn-grad2" href="/account/login?next=suggest">Войти через FaeroAccount</a>
+                    <a class="cta-btn y-btn-grad2" href="/account/login?next=suggest" target="_blank" rel="noopener">Войти через FaeroAccount</a>
                     <?php else: ?>
                     <form id="song-form" class="song-form fm-content-text" method="post" action="/api/suggest.php">
                         <label for="song-name">Напишите название и исполнителя песни</label>

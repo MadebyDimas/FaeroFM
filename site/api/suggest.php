@@ -55,7 +55,10 @@ curl_setopt_array($ch, array(
     CURLOPT_CONNECTTIMEOUT => 3,
     CURLOPT_TIMEOUT => 8,
     CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'X-Song-Key: ' . $secret),
-    CURLOPT_POSTFIELDS => json_encode(array('song' => $song, 'ip' => $ip), JSON_UNESCAPED_UNICODE)
+    CURLOPT_POSTFIELDS => json_encode([
+        'song' => $song, 'ip' => $ip,
+        'account' => ['nick' => $identity['nick'], 'public_id' => $identity['public_id']],
+    ], JSON_UNESCAPED_UNICODE)
 ));
 $response = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
