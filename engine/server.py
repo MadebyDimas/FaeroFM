@@ -231,10 +231,10 @@ PODCASTS_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Podcasts")
 
 COVERS_DIR = Path("/srv/Data/Sites/fm.faero.top/cache/covers")
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
-SITE_COVERS_DIR = Path("/home/faero-fm/htdocs/fm.faero.top/cache/covers")
+SITE_COVERS_DIR = Path("/var/www/fm.faero.top/site/cache/covers")
 DEFAULT_COVER_PATH = Path("/opt/faerofm/Cover.png")
 if not DEFAULT_COVER_PATH.exists():
-    alt_cov = Path("/home/faero-fm/htdocs/fm.faero.top/files/Cover.png")
+    alt_cov = Path("/var/www/fm.faero.top/site/files/Cover.png")
     if alt_cov.exists():
         DEFAULT_COVER_PATH = alt_cov
 
@@ -244,7 +244,7 @@ ICECAST_STATUS_URL = "http://127.0.0.1:8000/status-json.xsl"
 ICECAST_ADMIN_URL = "http://127.0.0.1:8000/admin"
 LIQUIDSOAP_LOG_FILE = Path("/var/log/faerofm/liquidsoap.log")
 ICECAST_LOG_FILE = Path("/var/log/icecast2/error.log")
-SITE_REQUESTS_LOG = Path("/home/faero-fm/htdocs/fm.faero.top/cache/requests_log.json")
+SITE_REQUESTS_LOG = Path("/var/www/fm.faero.top/site/cache/requests_log.json")
 # Старый путь до переезда сайта из /srv/Data/Sites — оставлен как резерв
 SITE_REQUESTS_LOG_LEGACY = Path("/srv/Data/Sites/fm.faero.top/cache/requests_log.json")
 
@@ -1705,8 +1705,8 @@ output.icecast(
 
             # 2. Update playlist.m3u and playlist.pls on disk immediately
             try:
-                m3u_file = Path("/home/faero-fm/htdocs/fm.faero.top/playlist.m3u")
-                pls_file = Path("/home/faero-fm/htdocs/fm.faero.top/playlist.pls")
+                m3u_file = Path("/var/www/fm.faero.top/site/playlist.m3u")
+                pls_file = Path("/var/www/fm.faero.top/site/playlist.pls")
 
                 m3u_text = (
                     "#EXTM3U\n"
@@ -2078,7 +2078,7 @@ async def handle_favicon(request):
 
 
 async def handle_studio_logo(request):
-    logo = Path("/home/faero-fm/htdocs/fm.faero.top/files/img/logo-mobile.gif")
+    logo = Path("/var/www/fm.faero.top/site/files/img/logo-mobile.gif")
     if not logo.is_file():
         return web.Response(status=404)
     return web.FileResponse(logo)

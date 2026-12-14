@@ -1,6 +1,6 @@
 <?php
 // FaeroFM Global Header (Includes Universal Topbar from faero.top + Logo Header)
-$centralTopbar = '/home/faero/htdocs/faero.top/topbar.php';
+$centralTopbar = '/var/www/faero.top/site/topbar.php';
 if (file_exists($centralTopbar)) {
     include $centralTopbar;
 }

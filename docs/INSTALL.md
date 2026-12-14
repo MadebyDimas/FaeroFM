@@ -28,7 +28,7 @@ sudo faerofm-update
    Liquidsoap, ffmpeg и Git. В Python нужны `aiohttp` и `mutagen`; для
    анализа автомикса — `numpy` и `librosa`, для автозагрузки — `yt_dlp`.
 2. Скопируйте `engine/` в `/opt/faerofm/`, а `site/` — в веб-корень
-   `/home/faero-fm/htdocs/fm.faero.top/`. Создайте
+   `/var/www/fm.faero.top/site/`. Создайте
    `/opt/faerofm/data`, `/var/log/faerofm`, `/home/faero-fm/logs`,
    `cache/covers` в веб-корне и каталоги `Music` и `Jingles` в
    `/srv/Data/Faero.Top/FaeroFM/`. Дайте процессам нужные права.
