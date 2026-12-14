@@ -9,12 +9,12 @@ function fail_suggestion($code, $reason = 'error') {
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail_suggestion(405);
-if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://fm.faero.top') fail_suggestion(403);
+require_once __DIR__.'/lib/account.php';
+if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== fmScheme().'://fm.faero.top') fail_suggestion(403);
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 4096) fail_suggestion(413);
-session_set_cookie_params(0, '/', '', true, true);
-session_start();
-$expected = isset($_SESSION['song_csrf']) ? $_SESSION['song_csrf'] : '';
-session_write_close();
+[$accountStatus,$identity] = fmProfile();
+if (!$identity) fail_suggestion($accountStatus,'account');
+$expected = hash_hmac('sha256','song-suggestion',fmToken('Session'));
 if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || !hash_equals($expected, $_POST['csrf'])) fail_suggestion(403, 'session');
 if (!isset($_POST['song']) || !is_string($_POST['song'])) fail_suggestion(400);
 $song = trim($_POST['song']);

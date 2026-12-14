@@ -11,6 +11,10 @@ header("Vary: User-Agent, Accept-Encoding");
 
 // Route subpages if loaded through root index
 $reqPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
+if (in_array($reqPath, ['/account/login','/account/callback','/account/status'], true)) {
+    require_once __DIR__.'/api/lib/account.php';
+    fmAccountRoute($reqPath);
+}
 if ($reqPath === '/about' || $reqPath === '/about/') {
     require __DIR__ . '/about.php';
     exit;

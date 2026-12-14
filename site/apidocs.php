@@ -264,7 +264,8 @@ header("Expires: 0");
             • <a href="#api-queue">7. Очередь ближайших заказов</a><br>
             • <a href="#api-top">8. Топ-10 заказов недели</a><br>
             • <a href="#api-rating">9. Рейтинги и голосование за треки</a><br>
-            • <a href="#api-art">10. Получение обложек альбомов</a>
+            • <a href="#api-art">10. Получение обложек альбомов</a><br>
+            • <a href="#api-suggest">11. Предложить песню</a>
         </div>
 
         <!-- РАЗДЕЛ 1: ОБЩИЕ ПРИНЦИПЫ -->
@@ -658,6 +659,22 @@ icy-metaint: 16000</div>
             </div>
         </div>
 
+        <div class="api-category" id="api-suggest">
+            <div class="api-category-title">11. Предложить песню</div>
+            <div class="api-category-desc">Откройте <a href="/suggest">форму предложения</a> и войдите через
+                <a href="//id.faero.top/apidocs">FaeroAccount</a>. Предложение отправляется на рассмотрение,
+                а не в очередь эфира. Обычный заказ из каталога доступен без входа.</div>
+            <div><span class="badge-post">POST</span> <strong>/api/suggest.php</strong></div>
+            <div class="url-box">Content-Type: application/x-www-form-urlencoded</div>
+            <table class="param-table">
+                <tr><th>Параметр</th><th>Описание</th></tr>
+                <tr><td>song</td><td>Исполнитель и название, до 200 символов.</td></tr>
+                <tr><td>csrf</td><td>Из формы /suggest, действует только с текущим сеансом FaeroFM.</td></tr>
+            </table>
+            <div class="api-category-desc">200 — <code>{"ok":true}</code>. 400 — неверная песня,
+                401 — нужен вход, 403 — запрос отклонён, 429 — одно предложение за 120 секунд,
+                503 — сервис недоступен или доставка не подтверждена.</div>
+        </div>
 <?php include __DIR__ . '/footer.php'; ?>
 
             </div>

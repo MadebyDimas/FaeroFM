@@ -3,13 +3,9 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
 ini_set('error_log', '/home/faero-fm/logs/php_errors.log');
-session_set_cookie_params(0, '/', '', true, true);
-session_start();
-if (empty($_SESSION['song_csrf'])) {
-    $_SESSION['song_csrf'] = bin2hex(random_bytes(32));
-}
-$songCsrf = $_SESSION['song_csrf'];
-session_write_close();
+require_once __DIR__.'/api/lib/account.php';
+[$accountStatus,$identity] = fmProfile();
+$songCsrf = hash_hmac('sha256','song-suggestion',fmToken('Session'));
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -46,6 +42,12 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
 <body>
                 <div class="song-card">
                     <h1 class="fm-page-title">Предложить песню</h1>
+                    <?php if ($accountStatus === 503): ?>
+                    <p class="fm-content-text">FaeroAccount временно недоступен. Попробуйте позже.</p>
+                    <?php elseif (!$identity): ?>
+                    <p class="fm-content-text">Чтобы предложить песню, войдите в FaeroAccount.</p>
+                    <a class="cta-btn y-btn-grad2" href="/account/login?next=suggest">Войти через FaeroAccount</a>
+                    <?php else: ?>
                     <form id="song-form" class="song-form fm-content-text" method="post" action="/api/suggest.php">
                         <label for="song-name">Напишите название и исполнителя песни</label>
                         <input type="hidden" id="song-token" name="csrf" value="<?php echo htmlspecialchars($songCsrf, ENT_QUOTES, 'UTF-8'); ?>">
@@ -55,7 +57,9 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                         </tr></table>
                         <div id="song-result" class="song-result" role="status"></div>
                     </form>
+                    <?php endif; ?>
                 </div>
+<?php if ($identity): ?>
 <script type="text/javascript">
 (function () {
     var form = document.getElementById('song-form');
@@ -82,6 +86,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             if (xhr.status === 200) {
                 result.innerHTML = 'Спасибо! Предложение отправлено.';
                 field.value = '';
+            } else if (xhr.status === 401) {
+                window.location.replace('/suggest');
             } else if (xhr.status === 429) {
                 result.innerHTML = 'Можно предложить одну песню раз в 2 минуты. Попробуйте позже.';
             } else if (xhr.status === 403 && xhr.responseText.indexOf('"reason":"blocked"') !== -1) {
@@ -99,5 +105,6 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
     };
 })();
 </script>
+<?php endif; ?>
 </body>
 </html>
