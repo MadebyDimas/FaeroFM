@@ -9,7 +9,7 @@ $songCsrf = hash_hmac('sha256','song-suggestion',fmToken('Session'));
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' ".fmScheme()."://id.faero.top; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 ?>
 <!DOCTYPE html>
 <!--[if lt IE 7]><html class="ua-ie ua-ie6 lt-ie7" lang="ru"><![endif]-->
@@ -45,6 +45,10 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                     <?php if ($accountStatus === 503): ?>
                     <p class="fm-content-text">FaeroAccount временно недоступен. Попробуйте позже.</p>
                     <?php elseif (!$identity): ?>
+                    <script type="text/javascript">
+                    window.accountReady = function () { window.location.reload(); };
+                    </script>
+                    <iframe title="FaeroAccount" src="/account/auto" style="display:none"></iframe>
                     <p class="fm-content-text">Чтобы предложить песню, войдите в FaeroAccount.</p>
                     <a class="cta-btn y-btn-grad2" href="/account/login?next=suggest" target="_blank" rel="noopener">Войти через FaeroAccount</a>
                     <?php else: ?>

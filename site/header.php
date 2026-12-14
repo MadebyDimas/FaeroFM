@@ -11,9 +11,19 @@ if (file_exists($centralTopbar)) {
 ?>
 <script type="text/javascript">
 (function () {
-    var link = document.getElementById('topbar-account'), busy = false;
+    var link = document.getElementById('topbar-account'), busy = false, last = 0;
     if (!link) return;
-    function refresh() {
+    var frame = document.createElement('iframe');
+    frame.style.display = 'none';
+    frame.title = 'FaeroAccount';
+    document.body.appendChild(frame);
+    function connect() {
+        var now = new Date().getTime();
+        if (now - last < 1500 || window.top !== window.self) return;
+        last = now;
+        frame.src = '/account/auto?t=' + now;
+    }
+    function refresh(connected) {
         if (busy) return;
         try {
             var req = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Microsoft.XMLHTTP');
@@ -26,12 +36,18 @@ if (file_exists($centralTopbar)) {
                 link.href = nick ? '//id.faero.top/?from=fm' : '/account/login';
                 while (link.firstChild) link.removeChild(link.firstChild);
                 link.appendChild(document.createTextNode(nick || 'FaeroAccount'));
+                if (!nick && connected !== true) connect();
             };
             busy = true;
             req.send(null);
         } catch (e) { busy = false; }
     }
-    if (window.addEventListener) window.addEventListener('focus', refresh, false);
+    window.accountReady = function () { refresh(true); };
+    if (link.href.indexOf('/account/login') !== -1) connect();
+    if (window.addEventListener) {
+        window.addEventListener('focus', refresh, false);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); }, false);
+    }
     else if (window.attachEvent) window.attachEvent('onfocus', refresh);
 }());
 </script>

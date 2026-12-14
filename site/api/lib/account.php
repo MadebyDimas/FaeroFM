@@ -61,6 +61,19 @@ function fmAccountRoute(string $path): never
     header('Cache-Control: private, no-store');
     header('Referrer-Policy: no-referrer');
     $id = fmScheme().'://id.faero.top';
+    $auto = $path === '/account/auto';
+    if ($auto) {
+        header("Content-Security-Policy: frame-ancestors 'self'; default-src 'none'; script-src 'self'");
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            if (fmProfile(false)[0] === 200) {
+                exit('<script src="/files/js/auto-ready.js"></script>');
+            }
+            $proof = bin2hex(random_bytes(32));
+            fmSetCookie('Auto',$proof,time()+180);
+            header('Location: '.$id.'/silent?client=fm&challenge='.hash('sha256',$proof),true,303);
+            exit;
+        }
+    }
     if ($path === '/account/status' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         header('Content-Type: text/plain; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
@@ -76,13 +89,15 @@ function fmAccountRoute(string $path): never
         exit;
     }
     $code = $_POST['code'] ?? '';
-    if ($path === '/account/callback' && $_SERVER['REQUEST_METHOD'] === 'POST'
-        && ($_SERVER['HTTP_ORIGIN'] ?? $id) === $id && fmToken('Proof')
+    $proofName = $auto ? 'Auto' : 'Proof';
+    if (($auto || $path === '/account/callback') && $_SERVER['REQUEST_METHOD'] === 'POST'
+        && ($_SERVER['HTTP_ORIGIN'] ?? $id) === $id && fmToken($proofName)
         && is_string($code) && preg_match('/^[a-f0-9]{64}$/D',$code)) {
-        [$status,$result] = fmIdRequest('exchange',['proof'=>fmToken('Proof'),'code'=>$code]);
+        [$status,$result] = fmIdRequest('exchange',['proof'=>fmToken($proofName),'code'=>$code]);
         if ($status === 200) {
             fmSetCookie('Session',$result['session'],$result['expires']);
-            fmSetCookie('Proof','',1);
+            fmSetCookie($proofName,'',1);
+            if ($auto) { exit('<script src="/files/js/auto-ready.js"></script>'); }
             fmSetCookie('Next','',1);
             $target = ($_COOKIE[fmCookie('Next')] ?? '') === 'suggest' ? '/suggest' : '/';
             header('Location: '.$target,true,303);
