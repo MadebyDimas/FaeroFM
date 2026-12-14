@@ -240,7 +240,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
                         </div>
                         <div class="action-row">
-                            <a href="/clients/lat.appx" class="cta-btn y-btn-grad2">Скачать</a>
+                            <a href="/clientss/lat.appx" class="cta-btn y-btn-grad2">Скачать</a>
                         </div>
                     </div>
 
@@ -252,7 +252,7 @@ header("Expires: 0");
                             Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
                         </div>
                         <div class="action-row">
-                            <a href="/clients/rel.apk" class="cta-btn y-btn-grad2">Скачать</a>
+                            <a href="/clientss/rel.apk" class="cta-btn y-btn-grad2">Скачать</a>
                         </div>
                     </div>
                 </div>
