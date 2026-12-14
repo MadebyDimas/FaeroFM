@@ -47,10 +47,31 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                     <?php elseif (!$identity): ?>
                     <script type="text/javascript">
                     window.accountReady = function () { window.location.reload(); };
+                    var lastSuggestionCheck = new Date().getTime();
+                    function refreshSuggestionLogin() {
+                        var frame = document.getElementById('suggest-login'), now = new Date().getTime();
+                        if (!frame || document.hidden || now - lastSuggestionCheck < 1000) { return; }
+                        lastSuggestionCheck = now;
+                        frame.src = '/account/auto?t=' + now;
+                    }
+                    if (window.addEventListener) {
+                        window.addEventListener('focus', refreshSuggestionLogin, false);
+                        document.addEventListener('visibilitychange', refreshSuggestionLogin, false);
+                    } else if (window.attachEvent) {
+                        window.attachEvent('onfocus', refreshSuggestionLogin);
+                    }
                     </script>
-                    <iframe title="FaeroAccount" src="/account/auto" style="display:none"></iframe>
+                    <iframe id="suggest-login" title="FaeroAccount" src="/account/auto" style="display:none"></iframe>
                     <p class="fm-content-text">Чтобы предложить песню, войдите в FaeroAccount.</p>
-                    <a class="cta-btn y-btn-grad2" href="/account/login?next=suggest" target="_blank" rel="noopener">Войти через FaeroAccount</a>
+                    <a id="suggest-account-link" class="cta-btn y-btn-grad2" href="/account/login?next=suggest" target="_blank" rel="noopener">Войти через FaeroAccount</a>
+                    <?php
+                    $bar = '/var/www/faero.top/site/topbar.php';
+                    if (is_readable($bar)) {
+                        define('TOPBAR_LIBRARY', true);
+                        require_once $bar;
+                        if (function_exists('accountTab')) { accountTab('suggest-account-link','fm'); }
+                    }
+                    ?>
                     <?php else: ?>
                     <form id="song-form" class="song-form fm-content-text" method="post" action="/api/suggest.php">
                         <label for="song-name">Напишите название и исполнителя песни</label>
