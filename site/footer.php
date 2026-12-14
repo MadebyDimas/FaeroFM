@@ -6,7 +6,7 @@
     <tr>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
             <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
-                <a href="<?= empty($fmIdentity) ? '/account/login?next=suggest' : '/suggest' ?>" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a>
+                <a href="/suggest" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
@@ -34,12 +34,6 @@
 
 <script type="text/javascript">
 function openSongSuggestion(link) {
-    var account = document.getElementById('topbar-account');
-    if (!account || account.href.indexOf('/account/login') !== -1) {
-        link.href = '/account/login?next=suggest';
-        return true;
-    }
-    link.href = '/suggest';
     var popup = window.open(link.href, 'faerofmSuggestion', 'width=620,height=250,resizable=yes,scrollbars=yes');
     if (!popup) return true;
     try { popup.focus(); } catch (e) {}
@@ -49,7 +43,7 @@ function openSongSuggestion(link) {
 
 <!-- ССЫЛКИ ДЛЯ ТЕЛЕФОНОВ (в потоке; на десктопе скрыто, см. mobile.css) -->
 <div class="fm-footlinks">
-    <span class="fm-fl-row"><a href="<?= empty($fmIdentity) ? '/account/login?next=suggest' : '/suggest' ?>" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a><span class="fm-mnav-dot">·</span><a href="/clients">Клиенты</a></span>
+    <span class="fm-fl-row"><a href="/suggest" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a><span class="fm-mnav-dot">·</span><a href="/clients">Клиенты</a></span>
     <span class="fm-fl-row"><a href="/about">О FaeroFM</a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
     <span class="fm-fl-row"><a href="/copyright">Правообладателям</a></span>
 </div>
