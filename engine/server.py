@@ -1531,7 +1531,7 @@ end
 
 %include "/opt/faerofm/automix.liq"
 radio = cue_cut(radio)
-radio = cross(duration={xfade:.1f}, minimum=0.0, automix_transition, radio)
+radio = cross(duration={xfade:.1f}, automix_transition, radio)
 
 # Map metadata: strip metadata for station jingles
 def filter_jingle_meta(m) =

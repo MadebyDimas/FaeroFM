@@ -65,12 +65,13 @@ ssh -L 7492:127.0.0.1:7492 user@server
 ## Тесты
 
 ```sh
-find site -name '*.php' -print0 | xargs -0 -n1 php -l
+find public -name '*.php' -print0 | xargs -0 -n1 php -l
 python3 -m py_compile engine/*.py
-cd engine
-python3 -m unittest discover -v -p 'test_*.py'
-node test_panel.js
+PYTHONPATH=engine python3 -m unittest discover -s tests -v -p 'test_*.py'
+node tests/test_panel.js
+node tests/test_site_history.js
+node tests/test_site_media_session.js
 ```
 
-Тесты требуют ffmpeg, Liquidsoap, Node.js, `aiohttp` и `mutagen`.
+Тесты требуют ffmpeg, Liquidsoap, Node.js, `aiohttp`, `mutagen`, `yt-dlp`, зависимости automix и `audioop-lts` на Python 3.13.
 Тест переходов не заменяет прослушивание эфира.
