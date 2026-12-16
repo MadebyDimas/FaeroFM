@@ -30,7 +30,7 @@ class StudioHealthTests(unittest.IsolatedAsyncioTestCase):
             def get(self, *args, **kwargs):
                 return Response()
 
-        sync = SimpleNamespace(state={"last_error": ""})
+        sync = SimpleNamespace(state={"last_error": ""}, task=None)
         namespace = {"web": web, "ClientSession": Session, "playlist_sync": sync}
         exec(compile(ast.Module(body=[handler], type_ignores=[]), "server.py", "exec"), namespace)
         import json

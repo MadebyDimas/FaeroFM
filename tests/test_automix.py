@@ -50,7 +50,7 @@ class CacheTests(unittest.TestCase):
             result = subprocess.run(['liquidsoap', str(script)], capture_output=True,
                                     text=True, timeout=60, check=True)
             log = result.stdout + result.stderr
-            self.assertIn('AUTOMIX compatible 120. -> 124., no tempo shift', log)
+            self.assertRegex(log, r'AUTOMIX compatible 120\.0* -> 124\.0*, no tempo shift')
             self.assertIn('AUTOMIX fallback: incompatible tempo', log)
             with wave.open(str(root / 'mix.wav'), 'rb') as audio:
                 self.assertGreater(audio.getnframes() / audio.getframerate(), 10)

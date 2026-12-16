@@ -1,3 +1,5 @@
+На Dell: `public/` — веб-корень, `public/assets/` — ресурсы, `app/shared/` — ссылки на соседний `FaeroShared`, `engine/` — движок, `tests/` — тесты. Для публикации веб-кода: `site-deploy fm`, затем `site-deploy fm --apply`. Обновление движка отдельно.
+
 <p align="center">
   <a href="https://fm.faero.top"><img src="site/files/img/logo-readme.png" alt="FaeroFM" width="470"></a>
 </p>
