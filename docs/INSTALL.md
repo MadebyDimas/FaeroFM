@@ -31,7 +31,7 @@ sudo faerofm-update
    `/var/www/fm.faero.top/site/`. Создайте
    `/opt/faerofm/data`, `/var/log/faerofm`, `/home/faero-fm/logs`,
    `cache/covers` в веб-корне и каталоги `Music` и `Jingles` в
-   `/srv/Data/Faero.Top/FaeroFM/`. Дайте процессам нужные права.
+   `/srv/Faero.Top/FaeroFM/`. Дайте процессам нужные права.
 3. Настройте Icecast с уникальными паролями и потоком `/radio.mp3`.
    Создайте `/etc/faerofm/secrets.env` с правами `0600` и
    `/home/faero-fm/secrets.php` по примерам в `deploy/examples/`.

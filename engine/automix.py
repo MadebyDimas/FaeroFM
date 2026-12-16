@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-CACHE = Path('/srv/Data/Faero.Top/FaeroFM/Automix')
+CACHE = Path('/srv/Faero.Top/FaeroFM/Automix')
 VERSION = 1
 
 def cache_path(path):

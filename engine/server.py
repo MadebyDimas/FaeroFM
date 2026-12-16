@@ -223,13 +223,13 @@ ROTATION_CYCLE_FILE = DATA_DIR / "rotation_cycle.json"
 CONFIG_FILE = BASE_DIR / "config.json"
 LIQ_FILE = BASE_DIR / "radio.liq"
 
-MUSIC_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Music")
+MUSIC_DIR = Path("/srv/Faero.Top/FaeroFM/Music")
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
-JINGLES_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Jingles")
+JINGLES_DIR = Path("/srv/Faero.Top/FaeroFM/Jingles")
 JINGLES_DIR.mkdir(parents=True, exist_ok=True)
-PODCASTS_DIR = Path("/srv/Data/Faero.Top/FaeroFM/Podcasts")
+PODCASTS_DIR = Path("/srv/Faero.Top/FaeroFM/Podcasts")
 
-COVERS_DIR = Path("/srv/Data/Sites/fm.faero.top/cache/covers")
+COVERS_DIR = Path("/srv/Sites/fm.faero.top/cache/covers")
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
 SITE_COVERS_DIR = Path("/var/www/fm.faero.top/site/cache/covers")
 DEFAULT_COVER_PATH = Path("/opt/faerofm/Cover.png")
@@ -245,8 +245,8 @@ ICECAST_ADMIN_URL = "http://127.0.0.1:8000/admin"
 LIQUIDSOAP_LOG_FILE = Path("/var/log/faerofm/liquidsoap.log")
 ICECAST_LOG_FILE = Path("/var/log/icecast2/error.log")
 SITE_REQUESTS_LOG = Path("/var/www/fm.faero.top/site/cache/requests_log.json")
-# Старый путь до переезда сайта из /srv/Data/Sites — оставлен как резерв
-SITE_REQUESTS_LOG_LEGACY = Path("/srv/Data/Sites/fm.faero.top/cache/requests_log.json")
+# Старый путь до переезда сайта из /srv/Sites — оставлен как резерв
+SITE_REQUESTS_LOG_LEGACY = Path("/srv/Sites/fm.faero.top/cache/requests_log.json")
 
 FALLBACK_SVG_COVER = """<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <defs>
@@ -1434,7 +1434,7 @@ settings.server.telnet.set(true)
 settings.server.telnet.bind_addr.set("127.0.0.1")
 settings.server.telnet.port.set(8004)
 
-music_dir = "/srv/Data/Faero.Top/FaeroFM/Music"
+music_dir = "/srv/Faero.Top/FaeroFM/Music"
 
 # 1. Jingles queue (station sweepers and ID)
 jingle_queue = request.queue(id="jingles")
