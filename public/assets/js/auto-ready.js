@@ -1,0 +1,1 @@
+../../../../FaeroShared/assets/js/auto-ready.js

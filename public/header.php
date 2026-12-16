@@ -1,0 +1,114 @@
+<?php
+// FaeroFM Global Header (Includes Universal Topbar from faero.top + Logo Header)
+$centralTopbar = dirname(__DIR__).'/app/shared/topbar.php';
+if (file_exists($centralTopbar)) {
+    require_once __DIR__.'/api/lib/account.php';
+    [, $fmIdentity] = fmProfile();
+    $topbarNick = $fmIdentity['topbar_label'] ?? $fmIdentity['nick'] ?? null;
+    $topbarAccountUrl = $fmIdentity ? '//id.faero.top/?from=fm' : '/account/login';
+    include $centralTopbar;
+}
+?>
+<script type="text/javascript">
+(function () {
+    var link = document.getElementById('topbar-account'), busy = false, last = 0;
+    if (!link) return;
+    var frame = document.createElement('iframe');
+    frame.style.display = 'none';
+    frame.title = 'FaeroAccount';
+    document.body.appendChild(frame);
+    function connect() {
+        var now = new Date().getTime();
+        if (now - last < 1500 || window.top !== window.self) return;
+        last = now;
+        frame.src = '/account/auto?t=' + now;
+    }
+    function refresh(connected) {
+        if (busy) return;
+        try {
+            var req = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Microsoft.XMLHTTP');
+            req.open('GET', '/account/status?t=' + new Date().getTime(), true);
+            req.onreadystatechange = function () {
+                if (req.readyState !== 4) return;
+                busy = false;
+                if (req.status !== 200) return;
+                var nick = req.responseText;
+                link.href = nick ? '//id.faero.top/?from=fm' : '/account/login';
+                while (link.firstChild) link.removeChild(link.firstChild);
+                link.appendChild(document.createTextNode(nick || 'FaeroAccount'));
+                if (!nick && connected !== true) connect();
+            };
+            busy = true;
+            req.send(null);
+        } catch (e) { busy = false; }
+    }
+    window.accountReady = function () { refresh(true); };
+    if (link.href.indexOf('/account/login') !== -1) connect();
+    if (window.addEventListener) {
+        window.addEventListener('focus', refresh, false);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); }, false);
+    }
+    else if (window.attachEvent) window.attachEvent('onfocus', refresh);
+}());
+</script>
+<style type="text/css">
+.faero-tb-inner {
+    width: 850px !important;
+}
+@media screen and (min-width: 1400px) {
+    .faero-tb-inner {
+        width: 980px !important;
+    }
+}
+@media screen and (min-width: 1900px) {
+    .faero-tb-inner {
+        width: 1062px !important;
+    }
+}
+</style>
+    <div id="xouter">
+        <div id="xcontainer">
+            <div class="main-wrapper">
+
+                <!-- TOP HEADER: LOGO -->
+                <div id="top-header">
+                    <div id="logo-box">
+                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="FaeroFM" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
+                        <img src="/files/img/logo-mobile.gif?v=2" alt="FaeroFM" class="fm-header-logo fm-logo-mobile" width="1414" height="361" style="border: 0; display: none;">
+                    </div>
+                </div>
+
+<script type="text/javascript">
+/* Пасхалка: десять нажатий на логотип. */
+(function () {
+    var logo = document.getElementById('logo-box');
+    var clicks = 0;
+    if (!logo) return;
+    logo.onclick = function () {
+        clicks++;
+        if (clicks === 10) {
+            clicks = 0;
+            window.open('/files/perec-zastavka.mp4', '_blank');
+        }
+    };
+})();
+
+/* iOS 6 после поворота экрана не пересчитывает раскладку — заставляем вручную */
+(function () {
+    var meta = document.getElementsByName('viewport')[0];
+    if (!meta) return;
+    function reflow() {
+        try {
+            meta.setAttribute('content', 'width=device-width');
+            var probe = document.createElement('div');
+            probe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:0;';
+            document.body.appendChild(probe);
+            document.body.removeChild(probe);
+            window.scrollTo(0, 0);
+        } catch (e) {}
+    }
+    if (window.addEventListener) {
+        window.addEventListener('orientationchange', function () { setTimeout(reflow, 350); }, false);
+    }
+})();
+</script>

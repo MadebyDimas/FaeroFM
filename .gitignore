@@ -26,3 +26,10 @@ site/cache/
 site/forclient/
 site/playlist.m3u
 site/playlist.pls
+
+/storage/
+/config/*.local.*
+/public/cache/
+/public/playlist.m3u
+/public/playlist.pls
+/public/forclient/
