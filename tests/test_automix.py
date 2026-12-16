@@ -45,7 +45,7 @@ class CacheTests(unittest.TestCase):
                 'settings.init.allow_root.set(true)\nsettings.log.level.set(3)\n' + transitions +
                 f'\n%include "{(Path(__file__).resolve().parents[1] / "engine").joinpath("automix.liq")}"\n'
                 f's=playlist(loop=false,mode="normal",reload_mode="never","{playlist}")\n'
-                's=cross(duration=4.5,minimum=0.,automix_transition,s)\n'
+                's=cross(duration=4.5,automix_transition,s)\n'
                 f'output.file(fallible=true,on_stop=shutdown,%wav,"{root}/mix.wav",s)\n')
             result = subprocess.run(['liquidsoap', str(script)], capture_output=True,
                                     text=True, timeout=60, check=True)

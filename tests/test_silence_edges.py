@@ -59,7 +59,7 @@ class SilenceEdgeTests(unittest.TestCase):
                     "settings.init.allow_root.set(true)\nsettings.log.level.set(2)\n" + transitions +
                     f'\n%include "{automix_liq}"\n'
                     f's=playlist(loop=false,mode="normal",reload_mode="never","{playlist}")\n'
-                    's=cue_cut(s)\ns=cross(duration=4.5,minimum=0.,automix_transition,s)\n'
+                    's=cue_cut(s)\ns=cross(duration=4.5,automix_transition,s)\n'
                     f'output.file(fallible=true,on_stop=shutdown,%wav,"{output}",s)\n')
                 subprocess.run(["liquidsoap", str(script)], capture_output=True, timeout=60, check=True)
                 analysis = subprocess.run([
