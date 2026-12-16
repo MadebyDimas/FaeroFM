@@ -5,5 +5,5 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) 
     exit('Access Denied');
 }
 
-$__secrets = '/home/faero-fm/secrets.php';
+$__secrets = '/etc/fm.faero.top/secrets.php';
 if (is_file($__secrets)) { require_once $__secrets; }

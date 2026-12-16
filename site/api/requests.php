@@ -2,7 +2,7 @@
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-ini_set('error_log', '/home/faero-fm/logs/php_errors.log');
+ini_set('error_log', '/var/log/php-sites/fm.faero.top.log');
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
@@ -78,7 +78,7 @@ if ($action === 'art') {
     }
 
     // Bound external artwork lookups globally, without limiting cached images.
-    $limitFile = '/home/faero-fm/art-fetch-limit.json';
+    $limitFile = '/var/www/fm.faero.top/var/art-fetch-limit.json';
     $limitHandle = @fopen($limitFile, 'c+');
     $allowFetch = false;
     if ($limitHandle && flock($limitHandle, LOCK_EX)) {

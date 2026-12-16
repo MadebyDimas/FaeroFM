@@ -2,7 +2,7 @@
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-ini_set('error_log', '/home/faero-fm/logs/php_errors.log');
+ini_set('error_log', '/var/log/php-sites/fm.faero.top.log');
 
 $format = isset($_GET['format']) ? strtolower(trim($_GET['format'])) : '';
 $uri = $_SERVER['REQUEST_URI'] ?? '';

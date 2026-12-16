@@ -19,11 +19,11 @@ if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || 
 if (!isset($_POST['song']) || !is_string($_POST['song'])) fail_suggestion(400);
 $song = trim($_POST['song']);
 if ($song === '' || !preg_match('//u', $song) || mb_strlen($song, 'UTF-8') > 200 || preg_match('/[\x00-\x1F\x7F]/', $song)) fail_suggestion(400);
-$secretFile = '/home/faero-fm/song-api-secret';
+$secretFile = '/etc/fm.faero.top/song-api-secret';
 if (!is_readable($secretFile)) fail_suggestion(503);
 $secret = trim(file_get_contents($secretFile));
 if ($secret === '') fail_suggestion(503);
-$path = dirname($secretFile) . '/song-suggestion-ratelimit.json';
+$path = '/var/www/fm.faero.top/var/song-suggestion-ratelimit.json';
 $fp = fopen($path, 'c+');
 if (!$fp || !flock($fp, LOCK_EX)) fail_suggestion(503);
 $raw = stream_get_contents($fp);
