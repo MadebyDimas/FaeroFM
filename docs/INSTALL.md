@@ -11,11 +11,11 @@
 1. Установите nginx, PHP-FPM с curl и mbstring, Python 3 с venv, Icecast2,
    Liquidsoap, ffmpeg и Git. В Python нужны `aiohttp` и `mutagen`; для
    анализа автомикса — `numpy` и `librosa`, для автозагрузки — `yt_dlp`.
-2. Скопируйте `engine/` в `/opt/faerofm/`, а `web/app/` — в `/var/www/fm.faero.top/app/`, `web/public/` — в веб-корень
+2. Скопируйте `engine/` в `/opt/faerofm/engine/`, а `web/app/` — в `/var/www/fm.faero.top/app/`, `web/public/` — в веб-корень
    `/var/www/fm.faero.top/site/`. Создайте
-   `/opt/faerofm/data`, `/var/log/faerofm`, `/home/faero-fm/logs`,
+   `/opt/faerofm/data`, `/opt/faerofm/config`, `/var/log/faerofm`, `/home/faero-fm/logs`,
    `cache/covers` в веб-корне и каталоги `Music` и `Jingles` в
-   `/srv/Faero.Top/FaeroFM/`. Дайте процессам нужные права.
+   `/srv/radio/`. Свяжите `/opt/faerofm/media` с `/srv/radio` до генерации конфигурации. Дайте процессам нужные права.
 3. Настройте Icecast с уникальными паролями и потоком `/radio.mp3`.
    Создайте `/etc/faerofm/secrets.env` с правами `0600` и
    `/home/faero-fm/secrets.php` по примерам в `deploy/examples/`.

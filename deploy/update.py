@@ -14,7 +14,7 @@ import urllib.request
 import json
 
 REPO = Path(__file__).resolve().parents[1]
-ENGINE = Path("/opt/faerofm")
+ENGINE = Path("/opt/faerofm/engine")
 SITE = Path("/var/www/fm.faero.top/site")
 STATE = ENGINE / "data" / "updater-state.json"
 

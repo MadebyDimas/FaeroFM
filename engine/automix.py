@@ -5,7 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
-CACHE = Path('/srv/Faero.Top/FaeroFM/Automix')
+ROOT_DIR = Path(__file__).resolve().parents[1]
+CACHE = ROOT_DIR / 'media' / 'Automix'
 VERSION = 1
 
 def cache_path(path):
@@ -118,7 +119,7 @@ def analyze(path):
 
 if __name__=='__main__':
     import sys,urllib.request
-    config = Path(__file__).with_name('config.json')
+    config = ROOT_DIR / 'config' / 'config.json'
     threshold = float(json.loads(config.read_text()).get('silence_threshold', -50)) if config.exists() else -50
     if not -60 <= threshold <= -25:
         raise ValueError('Invalid silence threshold')
