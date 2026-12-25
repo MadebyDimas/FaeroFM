@@ -4,30 +4,14 @@
 
 ## Обновление
 
-Один раз из корня репозитория:
-
-```sh
-sudo ln -s "$(pwd)/deploy/update.py" /usr/local/bin/faerofm-update
-```
-
-```sh
-sudo faerofm-update
-```
-
-Добавьте `--dry-run` для проверки. Обновления берутся из `origin/main`;
-репозиторий должен быть чистым. Перед первым запуском не делайте `git pull`.
-
-Обновлятор не перезаписывает локальные изменения, музыку, данные, секреты и кэш.
-Зависимости, systemd, nginx, Icecast и `radio.liq` обновляются отдельно.
-Перезапуск эфира блокируется при слушателях или заказах; автоматического
-отката нет. Для других путей и имён служб обновлятор нужно адаптировать.
+На Dell: `deploy check radio`, затем `deploy radio`. В выпуск входят `web/public`, `web/app` и `engine`. Музыка, джинглы, `radio.liq`, настройки и очередь хранятся отдельно. Пример структуры для другой установки приведён ниже.
 
 ## Установка
 
 1. Установите nginx, PHP-FPM с curl и mbstring, Python 3 с venv, Icecast2,
    Liquidsoap, ffmpeg и Git. В Python нужны `aiohttp` и `mutagen`; для
    анализа автомикса — `numpy` и `librosa`, для автозагрузки — `yt_dlp`.
-2. Скопируйте `engine/` в `/opt/faerofm/`, а `site/` — в веб-корень
+2. Скопируйте `engine/` в `/opt/faerofm/`, а `web/app/` — в `/var/www/fm.faero.top/app/`, `web/public/` — в веб-корень
    `/var/www/fm.faero.top/site/`. Создайте
    `/opt/faerofm/data`, `/var/log/faerofm`, `/home/faero-fm/logs`,
    `cache/covers` в веб-корне и каталоги `Music` и `Jingles` в

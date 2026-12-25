@@ -83,9 +83,10 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
             podcasts = Podcasts(root / "state.json", root / "media", PodcastTests.write)
             tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
             names = {"receive_audio_upload", "handle_podcast_upload", "handle_podcast_cover",
-                     "handle_podcast_schedule"}
+                     "handle_podcast_schedule", "handle_podcast_metadata"}
             nodes = [node for node in tree.body if isinstance(node, ast.AsyncFunctionDef) and node.name in names]
-            namespace = {"web": web, "podcasts": podcasts, "PODCASTS_DIR": root / "media",
+            namespace = {"web": web, "podcasts": podcasts, "radio": Mock(current_on_air_path=None),
+                         "PODCASTS_DIR": root / "media",
                          "SITE_COVERS_DIR": root / "covers", "MutagenFile": MutagenFile,
                          "Path": Path, "re": re, "uuid": uuid, "subprocess": subprocess,
                          "tempfile": tempfile, "hashlib": hashlib}
@@ -94,6 +95,7 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
             app.router.add_post("/upload", namespace["handle_podcast_upload"])
             app.router.add_post("/cover/{id}", namespace["handle_podcast_cover"])
             app.router.add_post("/schedule", namespace["handle_podcast_schedule"])
+            app.router.add_post("/metadata/{id}", namespace["handle_podcast_metadata"])
             async with TestClient(TestServer(app)) as client:
                 body = FormData()
                 body.add_field("file", audio.read_bytes(), filename="episode.mp3")
@@ -111,6 +113,24 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
                 response = await client.post("/schedule", json={"id": item_id, "scheduled_at": time.time() + 120})
                 self.assertEqual(response.status, 200)
                 self.assertEqual(item["status"], "scheduled")
+                url = "/metadata/" + item_id
+                for changes in ({"path": "other"}, {"artist": " "}, {"year": "20"}, {"title": "a\nb"}):
+                    self.assertEqual((await client.post(url, json=changes)).status, 400)
+                fields = dict(title="Пилот", artist="Автор", album="Радио", year="2026",
+                              genre="Интервью", episode="2", season="1", description="Тема\nГости")
+                self.assertEqual((await client.post(url, json=fields)).status, 200)
+                saved = Podcasts(root / "state.json", root / "media", PodcastTests.write)
+                episode = saved.get(item_id)
+                self.assertEqual({k: episode[k] for k in fields}, fields)
+                key = hashlib.md5("автор - пилот".encode()).hexdigest()
+                self.assertEqual((root / "covers" / (key + ".jpg")).read_bytes(),
+                                 (root / "media" / (item_id + ".jpg")).read_bytes())
+                controller = Mock()
+                controller.has_pending_priority.return_value = False
+                saved.dispatch_due(controller, "", now=episode["scheduled_at"])
+                controller.push_priority.assert_called_once_with(item["path"], artist="Автор", title="Пилот", album="Радио")
+                item["status"] = "queued"
+                self.assertEqual((await client.post(url, json=fields)).status, 409)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ class PublicApiTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory(prefix="fm-api-test-")
         root = Path(cls.temp.name)
-        shutil.copyfile(Path(__file__).resolve().parents[1] / "site/api/requests.php", root / "requests.php")
+        shutil.copyfile(Path(__file__).resolve().parents[1] / "web/public/api/requests.php", root / "requests.php")
         (root / "requests_helper.php").write_text("""<?php
 function get_client_ip() { return '127.0.0.1'; }
 function get_all_requestable_tracks() {

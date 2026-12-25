@@ -19,28 +19,11 @@ async function main() {
   assert.strictEqual(artistCtx.primaryArtist('AC/DC'), 'AC/DC');
   assert.strictEqual(artistCtx.albumTrackKey({artist: 'ТНМК, Олег', title: 'Фідель'}),
                      artistCtx.albumTrackKey({artist: 'ТНМК', title: 'Фідель'}));
-  assert(source.includes('Ниже — прошлые загрузки и ошибки'));
+  assert(/<details class="sync-history-details">[\s\S]*?id="playlist-sync-history"[\s\S]*?<\/details>/.test(source));
   assert(source.includes('Последняя проверка: '));
   assert(source.includes('class="sync-history-details"'));
   assert(source.includes('Показать историю загрузок'));
   assert(source.includes('Скрыть историю загрузок'));
-  const elements = {};
-  const document = {
-    getElementById(id) {
-      if (!elements[id]) elements[id] = {};
-      return elements[id];
-    }
-  };
-  const ctx = vm.createContext({
-    document,
-    fetch: async () => ({ json: async () => ({ compressor_gain: 0, limiter_threshold: 0 }) })
-  });
-  vm.runInContext(extract('    async function loadSoundConfig()', '    async function saveSoundConfig()'), ctx);
-  await ctx.loadSoundConfig();
-  assert.strictEqual(elements['cfg-comp-gain'].value, 0);
-  assert.strictEqual(elements['cfg-limiter'].value, 0);
-  assert.strictEqual(elements['cfg-crossfade'].value, 3.5);
-
   const trackElements = { 'top-tracks': { textContent: '' } };
   const tracksCtx = vm.createContext({
     document: { getElementById: id => trackElements[id] },
@@ -84,16 +67,6 @@ async function main() {
   await jingleCtx.deleteJingle('test');
   assert.strictEqual(messages[0], 'Не удалось удалить джингл');
   assert.strictEqual(reloads, 0);
-
-  const soundMessages = [];
-  const soundCtx = vm.createContext({
-    document: { getElementById: () => ({ value: '0' }) },
-    fetch: async () => ({ json: async () => ({ success: false, error: 'Ошибка сохранения' }) }),
-    showSnackbar: message => soundMessages.push(message)
-  });
-  vm.runInContext(extract('    async function saveSoundConfig()', '    // Logs'), soundCtx);
-  await soundCtx.saveSoundConfig();
-  assert.strictEqual(soundMessages[soundMessages.length - 1], 'Ошибка сохранения');
 
   const trimElements = {};
   for (const id of ['trim-start', 'trim-end', 'trim-preview', 'trim-selected', 'trim-start-label',

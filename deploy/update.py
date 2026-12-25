@@ -213,13 +213,8 @@ def main():
     parser = argparse.ArgumentParser(description="Безопасное обновление FaeroFM из origin/main")
     parser.add_argument("--dry-run", action="store_true", help="только показать план")
     args = parser.parse_args()
-    if (REPO / "public").is_dir() and (REPO / "site").is_symlink():
-        if args.dry_run:
-            print("Локальная сборка: проверка веб-сайта из Git, без обновления движка.", flush=True)
-            subprocess.run(["/usr/local/bin/site-deploy", "fm"], check=True)
-            return
-        raise RuntimeError("Новая структура: сайт публикуется через site-deploy fm --apply. "
-                           "Движок обновляется отдельно от сайта.")
+    if (REPO / "web/public").is_dir():
+        raise RuntimeError("Use deploy check radio, then deploy radio on Dell")
     if os.geteuid() != 0 and not args.dry_run:
         raise RuntimeError("Запустите обновление от root")
     if git("status", "--porcelain", "--untracked-files=normal").strip():

@@ -38,11 +38,11 @@ def annotations(path):
         return f'liq_cue_in="{silence[0]:.5f}",liq_cue_out="{silence[1]:.5f}",'
     return ''
 
-def detect_silence_edges(path, duration):
+def detect_silence_edges(path, duration, threshold=-50):
     """Detect short silent edges offline; leave long or uncertain edges untouched."""
     result = subprocess.run(
         ['ffmpeg', '-nostdin', '-hide_banner', '-i', str(path),
-         '-af', 'silencedetect=noise=-50dB:d=0.3', '-f', 'null', '-'],
+         '-af', f'silencedetect=noise={threshold:g}dB:d=0.3', '-f', 'null', '-'],
         capture_output=True, text=True, errors='replace', timeout=120, check=True)
     events = re.findall(r'silence_(start|end):\s*([0-9.]+)', result.stderr)
     segments, start = [], None
@@ -63,15 +63,16 @@ def detect_silence_edges(path, duration):
         return None
     return [max(0.0, lead - 0.1), min(duration, tail + 0.1)]
 
-def add_silence_edges(path, data):
+def add_silence_edges(path, data, threshold=-50):
     """Add edge analysis to an existing valid cache without redoing beat analysis."""
-    edges = detect_silence_edges(path, float(data['duration']))
+    edges = detect_silence_edges(path, float(data['duration']), threshold)
     # The file must not have changed while ffmpeg read it.
     st = Path(path).stat()
     if data['size'] != st.st_size or data['mtime_ns'] != st.st_mtime_ns:
         raise ValueError('file changed during silence analysis')
     data['silence_edges'] = edges
     data['silence_checked'] = True
+    data['silence_threshold'] = threshold
     target = cache_path(path)
     tmp = target.with_suffix('.silence.tmp')
     tmp.write_text(json.dumps(data))
@@ -117,6 +118,10 @@ def analyze(path):
 
 if __name__=='__main__':
     import sys,urllib.request
+    config = Path(__file__).with_name('config.json')
+    threshold = float(json.loads(config.read_text()).get('silence_threshold', -50)) if config.exists() else -50
+    if not -60 <= threshold <= -25:
+        raise ValueError('Invalid silence threshold')
     paths = list(sys.argv[1:])
     if not paths:
         tracks=json.load(urllib.request.urlopen('http://127.0.0.1:7492/api/station/1/requests',timeout=10))
@@ -124,8 +129,8 @@ if __name__=='__main__':
     for path in dict.fromkeys(paths):
         try:
             d=cached(path) or analyze(path)
-            if not d.get('silence_checked'):
-                d=add_silence_edges(path, d)
+            if not d.get('silence_checked') or d.get('silence_threshold', -50) != threshold:
+                d=add_silence_edges(path, d, threshold)
             print(json.dumps({k:d[k] for k in ('path','bpm','eligible')},ensure_ascii=False),flush=True)
         except Exception as e:
             print(json.dumps({'path':path,'error':str(e)}),flush=True)

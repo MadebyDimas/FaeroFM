@@ -1,11 +1,16 @@
 """Storage and scheduling decisions for one-off podcast broadcasts."""
+import hashlib
 import json
+import re
 import time
 import uuid
 from pathlib import Path
 
 
 class Podcasts:
+    metadata_limits = {"title": 300, "artist": 300, "album": 300, "year": 4,
+                       "genre": 100, "season": 4, "episode": 6, "description": 4000}
+
     def __init__(self, state_file, media_dir, write_json):
         self.state_file = Path(state_file)
         self.media_dir = Path(media_dir)
@@ -30,8 +35,8 @@ class Podcasts:
         self.write_json(self.state_file, self.items)
 
     def add(self, path, metadata):
-        item = {"id": uuid.uuid4().hex, "path": str(path), "title": metadata["title"],
-                "artist": metadata["artist"], "album": metadata["album"],
+        item = {"id": uuid.uuid4().hex, "path": str(path),
+                **{key: metadata.get(key, "") for key in self.metadata_limits},
                 "duration": metadata["duration"], "status": "draft", "scheduled_at": None}
         self.items.append(item)
         self.save()
@@ -39,6 +44,40 @@ class Podcasts:
 
     def get(self, item_id):
         return next((item for item in self.items if item["id"] == item_id), None)
+
+    def edit(self, item, changes):
+        if not changes or set(changes) - self.metadata_limits.keys():
+            raise ValueError("Проверьте поля выпуска")
+        updated = dict(item)
+        for key, value in changes.items():
+            if not isinstance(value, str) or len(value) > self.metadata_limits[key]:
+                raise ValueError("Проверьте длину и формат полей")
+            value = value.strip()
+            if key != "description" and re.search(r"[\x00-\x1f\x7f\\]", value):
+                raise ValueError("Уберите переносы строк и обратную косую черту")
+            if key in ("year", "season", "episode") and value and not re.fullmatch(
+                    r"[0-9]{4}" if key == "year" else r"[0-9]+", value):
+                raise ValueError("Проверьте год, сезон и номер выпуска")
+            updated[key] = value
+        if not updated["title"] or not updated["artist"]:
+            raise ValueError("Укажите название и автора")
+        self.write_json(self.state_file, [updated if row is item else row for row in self.items])
+        item.update(updated)
+
+    def publish_cover(self, item, directory, image=None):
+        original = self.media_dir / (item["id"] + ".jpg")
+        if image is not None:
+            original.write_bytes(image)
+        elif original.is_file():
+            image = original.read_bytes()
+        else:
+            return
+        directory.mkdir(parents=True, exist_ok=True)
+        artists = {item["artist"], re.split(r"[,;]", item["artist"], maxsplit=1)[0].strip()}
+        for artist in artists:
+            if artist:
+                key = hashlib.md5(f"{artist} - {item['title']}".lower().encode("utf-8")).hexdigest()
+                (directory / (key + ".jpg")).write_bytes(image)
 
     def schedule(self, item_id, timestamp, now=None):
         item = self.get(item_id)

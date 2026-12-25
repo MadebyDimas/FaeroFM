@@ -6,7 +6,7 @@ import unittest
 
 class SitePrimaryArtistTests(unittest.TestCase):
     def test_primary_artist_does_not_split_slashes(self):
-        metadata = Path(__file__).resolve().parents[1] / "site/api/lib/metadata.php"
+        metadata = Path(__file__).resolve().parents[1] / "web/public/api/lib/metadata.php"
         script = """require $argv[1]; $values = json_decode($argv[2], true);
         echo json_encode(array_map('primary_artist', $values), JSON_UNESCAPED_UNICODE);"""
         values = ["ТНМК, Олег Михайлюта, Олександр Сидоренко", "AC/DC", "Daft Punk", "Artist; Guest"]
@@ -15,7 +15,7 @@ class SitePrimaryArtistTests(unittest.TestCase):
         self.assertEqual(json.loads(output), ["ТНМК", "AC/DC", "Daft Punk", "Artist"])
 
     def test_history_shows_primary_artist_without_changing_title(self):
-        metadata = Path(__file__).resolve().parents[1] / "site/api/lib/metadata.php"
+        metadata = Path(__file__).resolve().parents[1] / "web/public/api/lib/metadata.php"
         script = """require $argv[1]; echo display_history_track($argv[2]);"""
         output = subprocess.check_output([
             "php", "-r", script, str(metadata),

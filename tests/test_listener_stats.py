@@ -1,6 +1,9 @@
 import ast
 import asyncio
 import gzip
+import ipaddress
+import hashlib
+import json
 import io
 import os
 from pathlib import Path
@@ -24,10 +27,26 @@ namespace = {
     "resolve_ip_location": lambda value: "test",
     "clean_user_agent": lambda value: value,
 }
-exec(compile(ast.Module(body=[function], type_ignores=[]), "server.py", "exec"), namespace)
+identity = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "listener_identity")
+namespace.update(ipaddress=ipaddress, hashlib=hashlib, json=json)
+exec(compile(ast.Module(body=[identity, function], type_ignores=[]), "server.py", "exec"), namespace)
 
 
 class ListenerStatsTests(unittest.TestCase):
+    def test_only_the_stream_proxy_can_supply_listener_addresses(self):
+        agent = "FM-Client/203.0.113.5 VLC"
+        identify = namespace["listener_identity"]
+        self.assertEqual(identify("192.168.1.2", agent), ("192.168.1.2", agent))
+        self.assertEqual(identify("10.100.0.1", "FM-Client/2001:db8::5 VLC"), ("2001:db8::5", "VLC"))
+        with tempfile.TemporaryDirectory() as temp:
+            log = ''.join(f'10.100.0.1 - - [{time.time()-60}] "GET /radio.mp3 HTTP/1.1" 200 2048 "-" "{ua}" 10\n'
+                          for ua in (agent, "FM-Client/203.0.113.6 Safari", "old player"))
+            (Path(temp) / "access.log").write_text(log)
+            result = namespace["_read_ip_stats_sync"]([], log_dir=temp)
+            self.assertEqual(result["total_connections"], 3)
+            self.assertEqual(result["unattributed_connections"], 1)
+            self.assertEqual({i["ip"] for i in result["items"]}, {"203.0.113.5", "203.0.113.6"})
+
     def test_missing_current_log_is_not_reported_as_empty_statistics(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(FileNotFoundError):

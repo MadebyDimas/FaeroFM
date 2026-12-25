@@ -3,7 +3,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../public/index.php'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../web/public/index.php'), 'utf8');
 const start = source.indexOf('        function displayHistoryTrack(value)');
 const end = source.indexOf('        function renderHistory(', start);
 assert(start >= 0 && end > start);

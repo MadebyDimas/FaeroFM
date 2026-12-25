@@ -10,6 +10,7 @@ import json
 import uuid
 import socket
 import hashlib
+import ipaddress
 import asyncio
 import random
 import functools
@@ -171,14 +172,26 @@ def clean_user_agent(ua: str) -> str:
         return "Linux Web Player"
     return ua[:35]
 
+def listener_identity(peer, ua):
+    # Only the stream proxy on WireGuard prepends this field. Never trust a
+    # forwarded address supplied by a direct listener.
+    if peer == "10.100.0.1" and ua.startswith("FM-Client/"):
+        tag, _, agent = ua.partition(" ")
+        try:
+            return str(ipaddress.ip_address(tag[10:])), agent
+        except ValueError:
+            pass
+    return peer, ua
+
+
 @functools.lru_cache(maxsize=4096)
 def resolve_ip_location(ip: str) -> str:
     if not ip:
         return "Неизвестно"
     if ip == "10.100.0.1":
-        return "FaeroVPS (Туннель WG)"
+        return "Адрес не передан"
     if ip.startswith("192.168.1.") or ip.startswith("192.168."):
-        return f"Домашняя сеть LAN ({ip})"
+        return "Локальная сеть"
     if ip == "127.0.0.1" or ip == "::1":
         return "Локальный хост (Localhost)"
     if ip.startswith("10.") or ip.startswith("172.16."):
@@ -431,20 +444,6 @@ class RadioController:
                 meta[k.strip()] = v
         return meta
 
-    def get_remaining_seconds(self) -> float:
-        for cmd in ("engine_buffer.consumer_0.remaining", "buffer.consumer_0.remaining", "engine_buffer.remaining", "FaeroFM.remaining"):
-            try:
-                res = self.send_telnet(cmd, timeout=1.0)
-                for line in res.splitlines():
-                    line = line.strip()
-                    if line and not line.startswith("END") and not line.startswith("ERROR") and line != "(undef)":
-                        val = float(line)
-                        if val >= 0:
-                            return val
-            except Exception:
-                pass
-        return 0.0
-
     def get_pending_requests(self) -> List[int]:
         res = self.send_telnet("requests.queue", timeout=1.0)
         return [int(t) for t in res.replace("END", "").replace("ERROR", "").split() if t.isdigit()]
@@ -470,8 +469,7 @@ class RadioController:
         return len(self.get_pending_jingles()) > 0
 
     def skip(self) -> bool:
-        res = self.send_telnet("FaeroFM.skip")
-        return "ERROR" not in res
+        return self.send_telnet("studio.skip").splitlines()[:1] == ["ok"]
 
     def drop_prepared_fallback(self, file_path: str) -> Optional[int]:
         path = str(file_path)
@@ -863,7 +861,7 @@ class RadioController:
         """Forget only paths no longer held by Liquidsoap or the audible output."""
         if not self.inflight_paths:
             return True
-        alive = self.send_telnet("request.alive", timeout=1.0)
+        alive = self.send_telnet("request.all", timeout=1.0)
         if alive.splitlines()[-1:] != ["END"] or alive.startswith("ERROR"):
             return False
         active_paths = set()
@@ -880,103 +878,32 @@ class RadioController:
         return True
 
     def play_now_from_queue(self, q_id: str) -> bool:
-        target = None
-        idx = -1
-        for i, it in enumerate(self.queue):
-            if it["id"] == q_id or it.get("media_id") == q_id or it.get("request_id") == q_id:
-                target = it
-                idx = i
-                break
+        target = next((item for item in self.queue
+                       if q_id in (item.get("id"), item.get("media_id"), item.get("request_id"))),
+                      self.library_by_id.get(q_id))
         if not target:
-            target = self.library_by_id.get(q_id)
-
-        if target:
-            target_path = target["path"]
-            target_artist = target.get("artist", "")
-            target_title = target.get("title", "")
-            target_album = target.get("album", "")
-
-            # Record the interrupted track before switching.
-            if self.last_real_song and not self.last_real_song.get("is_jingle"):
-                cur_text = self.last_real_song.get("text", "")
-                cur_art = self.last_real_song.get("artist", "").lower()
-                cur_tit = self.last_real_song.get("title", "").lower()
-                if cur_art not in ("faerofm", "") and cur_tit not in ("прямой эфир", "загрузка эфира...", "faerofm"):
-                    if not self.history or self.history[0].get("song", {}).get("text") != cur_text:
-                        self.history.insert(0, {
-                            "song": dict(self.last_real_song),
-                            "played_at": int(time.time())
-                        })
-                        self.history = self.history[:150]
-
-            # 2. Запушить выбранный трек в приоритетную очередь и дождаться готовности декодера (status="ready")
-            pushed_rid = self.push_priority(
-                target_path,
-                artist=target_artist,
-                title=target_title,
-                album=target_album,
-                is_jingle=False,
-                wait_ready=True
-            )
-
-            if pushed_rid:
-                # 3. Сбросить очереди ротации Liquidsoap от старых предбуферизованных треков
-                self.send_telnet("requests.flush_and_skip")
-                time.sleep(0.05)
-
-                # Skip the output if priority has not started.
-                on_air_check = self.send_telnet("request.on_air").replace("END", "").strip()
-                if pushed_rid not in on_air_check.split():
-                    self.skip()
-
-                # 5. Удалить сыгранный трек из очереди ожидания (не возвращать его в очередь!)
-                if idx != -1:
-                    self.queue.pop(idx)
-                else:
-                    self.queue = [it for it in self.queue if it.get("path") != target_path and it.get("id") != q_id]
-
-                # 6. Обновить кэш текущего трека на лету для моментальной отдачи в веб и API
-                cover_hash = hashlib.md5(f"{target_artist} - {target_title}".lower().encode("utf-8")).hexdigest()
-                target_art = target.get("art") or f"/api/art?h={cover_hash}&artist={urllib.parse.quote(target_artist)}&title={urllib.parse.quote(target_title)}"
-                current_song = {
-                    "id": cover_hash,
-                    "text": f"{target_artist} - {target_title}".strip(" -") or "FaeroFM - Прямой Эфир",
-                    "artist": target_artist or "FaeroFM",
-                    "title": target_title or "Прямой Эфир",
-                    "album": target_album or "",
-                    "path": target_path,
-                    "filename": Path(target_path).name if target_path else "",
-                    "art": target_art,
-                    "is_jingle": False
-                }
-                dur = float(target.get("duration", 180))
-                self.now_playing_cache = {
-                    "song": current_song,
-                    "elapsed": 0,
-                    "duration": int(dur),
-                    "remaining": int(dur)
-                }
-                self.current_on_air_rid = str(pushed_rid)
-                self.current_on_air_path = target_path
-                self.last_track_id = cover_hash
-                self.last_real_song = current_song
-                self.last_real_song_duration = dur
-                self.rotation_mark_played(target_path)
-                self.record_track_play(target_path)
-
-                # 7. Заполнить очередь свежими треками и сохранить кэш
-                self.last_pushed_path = None
-                self.populate_queue()
-                self.save_cache()
-
-                # 8. Мгновенно синхронизировать метаданные в Icecast и плейлисты
-                try:
-                    asyncio.create_task(self.sync_icecast_and_playlists(current_song))
-                except Exception:
-                    pass
-
-                return True
-        return False
+            return False
+        path = target["path"]
+        if path == self.current_on_air_path or self.get_pending_priority():
+            return False
+        if not self.refresh_inflight_paths():
+            return False
+        if path in self.inflight_paths:
+            # Skip only when the track is waiting, never when already decoding.
+            pending = self.get_pending_requests()
+            if not pending:
+                return False
+            metadata = self.parse_metadata_output(self.send_telnet(f"request.metadata {pending[0]}"))
+            return metadata.get("filename") == path and self.skip()
+        rid = self.push_priority(path, artist=target.get("artist", ""),
+                                 title=target.get("title", ""), album=target.get("album", ""),
+                                 wait_ready=True)
+        if not rid:
+            return False
+        self.inflight_paths.add(path)
+        # Output metadata commits history, counters and queue removal once audible.
+        active = self.send_telnet("request.on_air")
+        return rid in active.split() or self.skip()
 
     def shuffle_queue(self) -> None:
         orders = [it for it in self.queue if it.get("source") != "Ротация медиатеки"]
@@ -999,10 +926,16 @@ class RadioController:
         prio_result = self.send_telnet("priority.clear_pending")
         if req_result.splitlines()[:1] != ["ok"] or prio_result.splitlines()[:1] != ["ok"]:
             return False
+        # Defer the old selection without counting unheard songs as played.
+        previous = {item.get("path") for item in self.queue}
+        random.shuffle(self.rotation_order)
+        self.rotation_order.sort(key=lambda path: path in previous)
         self.queue = []
         self.last_pushed_path = None
+        self.refresh_inflight_paths()
+        self.populate_queue()
         self.save_cache()
-        return True
+        return bool(self.queue)
 
     def reload_library_in_engine(self):
         self.send_telnet("library.reload")
@@ -1293,7 +1226,7 @@ class RadioController:
         """Reject removal of files held by Liquidsoap; None means state unknown."""
         if path == self.current_on_air_path or path in self.inflight_paths:
             return False
-        alive = self.send_telnet("request.alive", timeout=1.0)
+        alive = self.send_telnet("request.all", timeout=1.0)
         if alive.splitlines()[-1:] != ["END"] or alive.startswith("ERROR"):
             return None
         for rid in (token for token in alive.split() if token.isdigit()):
@@ -1437,13 +1370,18 @@ settings.server.telnet.port.set(8004)
 music_dir = "/srv/Faero.Top/FaeroFM/Music"
 
 # 1. Jingles queue (station sweepers and ID)
-jingle_queue = request.queue(id="jingles")
+jingle_queue = request.queue()
 
 # 2. Priority queue (instant manual 'Play Now' tracks)
-priority_queue = request.queue(id="priority")
+priority_queue = request.queue()
 
 # 3. Request queue (user orders and scheduled tracks in rotation)
-req_queue = request.queue(id="requests")
+req_queue = request.queue()
+
+# Liquidsoap 2.3's stdlib resets the interactive names to request.queue.
+source.set_id(jingle_queue, "jingles")
+source.set_id(priority_queue, "priority")
+source.set_id(req_queue, "requests")
 
 # Clear waiting requests without skipping the currently playing track.
 def clear_requests_pending(_) =
@@ -1454,8 +1392,8 @@ def clear_priority_pending(_) =
   priority_queue.set_queue([])
   "ok"
 end
-server.register(namespace="requests", "clear_pending", clear_requests_pending)
-server.register(namespace="priority", "clear_pending", clear_priority_pending)
+req_queue.register_command(description="Clear waiting requests", "clear_pending", clear_requests_pending)
+priority_queue.register_command(description="Clear waiting priority tracks", "clear_pending", clear_priority_pending)
 
 # 4. Main Music Library (fallback if request queue is empty)
 recent_tracks = ref([])
@@ -1465,14 +1403,21 @@ def check_no_repeat(r) =
   uri = request.uri(r)
   if string.contains(substring="/Jingles/", uri) or string.contains(substring="/jingles/", uri) then
     false
-  elsif list.mem(uri, !recent_tracks) then
+  elsif list.mem(uri, recent_tracks()) then
     false
   else
     true
   end
 end
 
-library = playlist(music_dir, mode="randomize", reload_mode="never", id="library")
+library = playlist(music_dir, mode="randomize", reload_mode="never")
+source.set_id(library, "library")
+def decoder_ids(_) =
+  active = [jingle_queue.current(), priority_queue.current(), req_queue.current(), library.current()]
+  ids = list.filter_map(fun (r) -> if null.defined(r) then string(request.id(null.get(r))) else null() end, active)
+  string.concat(separator=" ", ids)
+end
+server.register(namespace="request", "on_air", decoder_ids)
 def drop_library_pending(uri) =
   queued = library.queue()
   removed = list.filter(fun (r) -> request.uri(r) == uri, queued)
@@ -1482,16 +1427,21 @@ def drop_library_pending(uri) =
   end
   "removed=#{{list.length(removed)}}"
 end
-server.register(namespace="library", "drop_pending", drop_library_pending)
+library.register_command(description="Remove a waiting URI", "drop_pending", drop_library_pending)
 library.on_track(fun (m) -> begin
   uri = m["filename"]
   if uri != "" then
-    recent_tracks := list.prefix(max_recent, [uri, ...!recent_tracks])
+    recent_tracks := list.prefix(max_recent, [uri, ...recent_tracks()])
   end
 end)
 
 # Fallback order: jingles > priority > request queue > library playlist
 radio = fallback(track_sensitive=true, [jingle_queue, priority_queue, req_queue, library])
+def skip_decoder(_) =
+  radio.skip()
+  "ok"
+end
+server.register(namespace="studio", "skip", skip_decoder)
 
 # Equal-power crossfade
 def is_jingle_track(m) =
@@ -1530,7 +1480,6 @@ def smart_transition(a, b) =
 end
 
 %include "/opt/faerofm/automix.liq"
-radio = cue_cut(radio)
 radio = cross(duration={xfade:.1f}, automix_transition, radio)
 
 # Map metadata: strip metadata for station jingles
@@ -1541,7 +1490,6 @@ def filter_jingle_meta(m) =
     m
   end
 end
-radio = metadata.map(update=false, strip=true, filter_jingle_meta, radio)
 
 # Broadcast Sound Processor
 radio = compress(threshold={comp_thresh:.1f}, ratio={comp_ratio:.2f}, attack=35.0, release=300.0, gain={comp_gain:.1f}, radio)
@@ -1552,6 +1500,19 @@ radio = amplify(override="", 0.7079457844, radio)
 
 # Audio Buffer
 radio = buffer(id="engine_buffer", buffer=4.0, max=15.0, radio)
+
+# Capture internal metadata after buffering, before filtering for Icecast.
+studio_meta = ref("{{}}")
+def capture_track(m) =
+  studio_meta := json.stringify(compact=true, {{
+    rid=m["rid"], filename=m["filename"], initial_uri=m["initial_uri"],
+    artist=m["artist"], title=m["title"], album=m["album"],
+    source=m["source"], type=m["type"], on_air_timestamp=time()
+  }})
+end
+radio.on_metadata(capture_track)
+server.register(namespace="studio", "metadata", fun (_) -> studio_meta())
+radio = metadata.map(update=false, strip=true, filter_jingle_meta, radio)
 
 # Safe fallback against empty silence
 radio = mksafe(id="faerofm_stream", radio)
@@ -1600,8 +1561,9 @@ output.icecast(
                             if not ip or ip in ("127.0.0.1", "::1", "localhost"):
                                 continue
                             ua = l.findtext("UserAgent", "")
+                            ip, ua = listener_identity(ip, ua)
                             conn = int(l.findtext("Connected", "0"))
-                            net_type = resolve_ip_location(ip)
+                            net_type = await asyncio.to_thread(resolve_ip_location, ip)
                             clients.append({
                                 "id": lid,
                                 "ip": ip,
@@ -1738,29 +1700,16 @@ output.icecast(
             try:
                 batch = self.send_telnet_batch([
                     "request.on_air",
-                    "engine_buffer.consumer_0.remaining",
                     "requests.queue",
                     "jingles.queue",
                     "priority.queue",
-                    "FaeroFM.metadata"
+                    "studio.metadata"
                 ])
 
                 # 1. Текущий RID
                 on_air_raw = batch.get("request.on_air", "")
                 on_air_rids = [int(t) for t in on_air_raw.replace("END", "").replace("ERROR", "").split() if t.isdigit()]
                 current_rid = str(on_air_rids[0]) if on_air_rids else ""
-
-                # 2. Оставшееся время трека
-                remaining = 0.0
-                rem_raw = batch.get("engine_buffer.consumer_0.remaining", "")
-                for token in rem_raw.replace("END", "").replace("ERROR", "").replace("(undef)", "").split():
-                    try:
-                        val = float(token)
-                        if val >= 0:
-                            remaining = val
-                            break
-                    except ValueError:
-                        pass
 
                 # 3. Содержимое очередей Liquidsoap
                 req_queue_raw = batch.get("requests.queue", "")
@@ -1771,7 +1720,8 @@ output.icecast(
 
                 # Read metadata at the broadcast output: request.on_air also includes
                 # tracks decoded ahead of the audible crossfade/buffer.
-                meta = self.parse_metadata_output(batch.get("FaeroFM.metadata", ""))
+                raw = batch.get("studio.metadata", "").splitlines()
+                meta = json.loads(raw[0]) if raw and raw[0].startswith("{") else {}
                 output_metadata_available = bool(meta)
                 if meta:
                     current_rid = str(meta.get("rid") or current_rid)
@@ -1795,6 +1745,8 @@ output.icecast(
                 )
 
                 now = time.time()
+                remaining = 0.0
+                elapsed = 0.0
 
                 if is_jingle:
                     # Джингл в эфире
@@ -1834,7 +1786,7 @@ output.icecast(
                     cover_hash = track_id
 
                     elapsed = max(0.0, now - on_air_ts) if on_air_ts > 0 else 0.0
-                    duration = elapsed + remaining if remaining > 0 else 180.0
+                    duration = 180.0
 
                     for it in self.library:
                         if (filename and it["filename"] in filename) or it["text"].lower() == track_text.lower():
@@ -1842,11 +1794,12 @@ output.icecast(
                                 album = it["album"]
                             if it.get("duration", 0) > 0:
                                 duration = it["duration"]
-                                elapsed = min(duration, max(0.0, duration - remaining)) if remaining > 0 else elapsed
                             break
                     podcast = next((item for item in podcasts.items if item["path"] == filename), None)
                     if podcast and podcast.get("duration"):
                         duration = podcast["duration"]
+                    elapsed = min(duration, elapsed)
+                    remaining = duration - elapsed
 
                     current_song = {
                         "id": track_id,
@@ -1859,6 +1812,8 @@ output.icecast(
                         "art": f"/api/art?h={cover_hash}&artist={urllib.parse.quote(artist)}&title={urllib.parse.quote(title)}",
                         "is_jingle": False
                     }
+                    if podcast:
+                        current_song.update({key: podcast.get(key, "") for key in podcasts.metadata_limits})
 
                     # After a panel restart, the already audible rotation track
                     # can still be present in the persisted queue. Remove only
@@ -1920,6 +1875,7 @@ output.icecast(
                         self.current_on_air_path = filename
                         # A fallback track can start after the queue was cleared.
                         # Refill on every transition, even if it had no queue entry.
+                        self.next_empty_queue_refill = 0.0
                         self.populate_queue()
                         self.save_cache()
 
@@ -1976,12 +1932,9 @@ output.icecast(
                         _meta0 = self.parse_metadata_output(
                             self.send_telnet(f"request.metadata {pending_req_ids[0]}", timeout=0.5)
                         )
-                        _uri0 = _meta0.get("initial_uri") or ""
-                        _name0 = Path(_uri0.rsplit(":", 1)[-1]).name.lower() if _uri0 else ""
-                        _order_items = [it for it in self.queue if it.get("source") != "Ротация медиатеки"]
-                        _names_source = _order_items if _order_items else self.queue
-                        _queue_names = {Path(it.get("path", "")).name.lower() for it in _names_source}
-                        if _name0 and _name0 not in _queue_names and self.current_on_air_rid not in pending_req_ids:
+                        pending_path = _meta0.get("filename")
+                        if (pending_path and not any(it.get("path") == pending_path for it in self.queue)
+                                and str(pending_req_ids[0]) != self.current_on_air_rid):
                             # Output metadata can lag behind the decoder during a
                             # crossfade. Never use flush_and_skip for housekeeping:
                             # it can interrupt an already playing request.
@@ -2022,25 +1975,27 @@ output.icecast(
                             self.inflight_paths.add(next_t["path"])
                             self.last_pushed_path = next_t["path"]
 
-                # Слушатели Icecast
+                source = {}
                 try:
                     async with ClientSession() as session:
                         async with session.get(ICECAST_STATUS_URL, timeout=1.0) as resp:
-                            if resp.status == 200:
-                                js = await resp.json()
-                                ic_source = js.get("icestats", {}).get("source", {})
-                                if isinstance(ic_source, list):
-                                    ic_source = ic_source[0] if ic_source else {}
-                                self.listeners = int(ic_source.get("listeners", 0))
-                                self.listener_peak = max(self.listener_peak, int(ic_source.get("listener_peak", self.listeners)))
-                except Exception:
+                            resp.raise_for_status()
+                            sources = (await resp.json(content_type=None)).get("icestats", {}).get("source", [])
+                            if isinstance(sources, dict):
+                                sources = [sources]
+                            source = next((item for item in sources if isinstance(item, dict)
+                                           and item.get("listenurl", "").split("?")[0].endswith("/radio.mp3")), {})
+                except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                     pass
+                self.listeners = int(source.get("listeners", 0))
+                self.listener_peak = max(self.listener_peak, int(source.get("listener_peak", self.listeners)))
 
                 self.now_playing_cache = {
+                    "is_online": bool(source),
                     "song": current_song,
                     "elapsed": int(elapsed),
                     "duration": int(duration),
-                    "remaining": int(remaining)
+                    "remaining": max(0, int(duration) - int(elapsed))
                 }
 
             except Exception as e:
@@ -2158,7 +2113,7 @@ async def handle_nowplaying(request):
             "name": "FaeroFM",
             "shortcode": "faerofm",
             "description": "FaeroFM - Душевные хиты нулевых и десятых",
-            "is_online": True
+            "is_online": cache.get("is_online", False)
         },
         "listeners": {
             "total": radio.listeners,
@@ -2254,12 +2209,9 @@ async def handle_request_submit(request):
     # Заказ попадает в общую очередь (radio.queue). Предбуферизация в poll_status_loop
     # сама отправит первый трек из очереди в Liquidsoap (requests.queue), поэтому
     # priority здесь не используем — иначе move/remove не синхронизируются с эфиром.
-    return web.json_response({"success": True, "message": f"Трек «{track['text']}» успешно поставлен следующим в очередь!"})
+    return web.json_response({"success": True, "message": "Трек добавлен в очередь"})
 
 async def handle_station_queue(request):
-    # Раньше здесь вызывался populate_queue() на каждый запрос — из-за этого
-    # очередь мгновенно наполнялась снова и «Очистить» выглядело неработающим.
-    # Дополняем очередь только при добавлении треков и смене трека в эфире.
     queue = []
     for entry in radio.queue:
         item = dict(entry)
@@ -2296,7 +2248,7 @@ async def handle_queue_play_now(request):
     if not qid:
         return web.json_response({"success": False, "message": "ID не указан"}, status=400)
     success = radio.play_now_from_queue(qid)
-    return web.json_response({"success": success, "message": "Трек запущен в эфир со студийным сведением!" if success else "Ошибка запуска трека"})
+    return web.json_response({"success": success, "message": "Трек выбран для воспроизведения" if success else "Не удалось включить трек"})
 
 async def handle_queue_shuffle(request):
     radio.shuffle_queue()
@@ -2304,8 +2256,8 @@ async def handle_queue_shuffle(request):
 
 async def handle_queue_clear(request):
     success = radio.clear_queue()
-    message = ("Очередь очищена. Уже подготовленный движком трек может прозвучать."
-               if success else "Не удалось очистить очередь движка; повторите попытку.")
+    message = ("Очередь пересоздана"
+               if success else "Не удалось пересоздать очередь. Проверьте движок и медиатеку.")
     return web.json_response({"success": success, "message": message}, status=200 if success else 503)
 
 async def handle_queue_move(request):
@@ -2400,6 +2352,7 @@ async def handle_skip(request):
             meta = radio.parse_metadata_output(radio.send_telnet(f"request.metadata {pending[0]}", timeout=1.0))
             if meta.get("filename") != next_track.get("path"):
                 return web.json_response({"success": False, "message": "Следующий трек уже готовится. Попробуйте через секунду."}, status=503)
+            radio.inflight_paths.add(next_track["path"])
         if next_track.get("path") in radio.inflight_paths:
             # The track is already in Liquidsoap's queue or decode buffer.
             # Pushing it again would play the same file twice.
@@ -2486,6 +2439,22 @@ async def handle_library_upload(request):
 async def handle_podcasts_list(request):
     return web.json_response({"items": [{k: v for k, v in item.items() if k != "path"} for item in podcasts.items]})
 
+async def handle_podcast_metadata(request):
+    changes = await request.json()
+    item = podcasts.get(request.match_info["id"])
+    if not item:
+        return web.json_response({"error": "Выпуск не найден"}, status=404)
+    if item["status"] not in ("draft", "scheduled", "played", "missed") or item["path"] == radio.current_on_air_path:
+        return web.json_response({"error": "Выпуск в эфире или уже передан на воспроизведение"}, status=409)
+    previous = item["artist"], item["title"]
+    try:
+        podcasts.edit(item, changes)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+    if previous != (item["artist"], item["title"]):
+        podcasts.publish_cover(item, SITE_COVERS_DIR)
+    return web.json_response({"success": True})
+
 async def handle_podcast_upload(request):
     PODCASTS_DIR.mkdir(parents=True, exist_ok=True)
     saved = await receive_audio_upload(request, PODCASTS_DIR)
@@ -2499,8 +2468,16 @@ async def handle_podcast_upload(request):
         def field(name, fallback=""):
             value = audio.get(name, [fallback])[0] if audio else fallback
             return re.sub(r"[\x00-\x1f\x7f\\]", " ", str(value)).strip()[:200] or fallback
+        year = field("date")[:4]
+        episode = field("tracknumber").split("/")[0]
+        season = field("discnumber").split("/")[0]
         meta = {"artist": field("artist", "FaeroFM"), "title": field("title", path.stem),
-                "album": field("album"), "duration": float(audio.info.length) if audio and audio.info else 0}
+                "album": field("album"), "genre": field("genre"),
+                "year": year if re.fullmatch(r"[0-9]{4}", year) else "",
+                "episode": episode if re.fullmatch(r"[0-9]{1,6}", episode) else "",
+                "season": season if re.fullmatch(r"[0-9]{1,4}", season) else "",
+                "description": field("description") or field("comment"),
+                "duration": float(audio.info.length) if audio is not None and audio.info else 0}
         meta["title"] = re.sub(r"[\x00-\x1f\x7f\\]", " ", meta["title"])
         new_path = PODCASTS_DIR / (uuid.uuid4().hex + path.suffix.lower())
         path.rename(new_path)
@@ -2547,11 +2524,7 @@ async def handle_podcast_cover(request):
         if result.returncode or not output.exists():
             raise ValueError("Не удалось прочитать изображение")
         image = output.read_bytes()
-    artists = {item["artist"], re.split(r"[,;]", item["artist"], maxsplit=1)[0].strip() or item["artist"]}
-    SITE_COVERS_DIR.mkdir(parents=True, exist_ok=True)
-    for artist in artists:
-        key = hashlib.md5(f"{artist} - {item['title']}".lower().encode("utf-8")).hexdigest()
-        (SITE_COVERS_DIR / (key + ".jpg")).write_bytes(image)
+    podcasts.publish_cover(item, SITE_COVERS_DIR, image)
     return web.json_response({"success": True})
 
 
@@ -2610,6 +2583,7 @@ def validated_sound_config(data):
         if not math.isfinite(number):
             raise ValueError("Число должно быть конечным")
         low, high = (-60., 0.) if "threshold" in key else (0., 30.)
+        if key == "silence_threshold": low, high = -60., -25.
         if key == "compressor_gain": low, high = -24., 24.
         if key == "compressor_ratio": low, high = 1., 20.
         if key == "jingle_interval": low, high = 1., 100.
@@ -2629,7 +2603,7 @@ async def handle_sound_config_post(request):
     radio.save_cache()
     radio.generate_radio_liq()
     subprocess.Popen(["systemctl", "restart", "faerofm-engine"])
-    return web.json_response({"success": True, "message": "Параметры сохранены и применены в эфир!"})
+    return web.json_response({"success": True, "message": "Настройки сохранены. Перезапуск эфира…"})
 
 async def handle_jingles_list(request):
     radio.scan_jingles()
@@ -2651,10 +2625,10 @@ async def handle_jingle_play(request):
         jid = data.get("id") or data.get("jingle_id")
         ok = radio.push_jingle(jid, force=True)
         if ok:
-            radio.skip()
+            ok = radio.skip()
         return web.json_response({
             "success": ok,
-            "message": "Джингл запущен в эфир со сведением!" if ok else "Ошибка отправки в движок (нет доступных джинглов)"
+            "message": "Джингл выбран" if ok else ("Нет джинглов" if not radio.jingles else "Не удалось включить джингл")
         })
     except Exception as e:
         return web.json_response({"success": False, "error": str(e)}, status=500)
@@ -2911,6 +2885,10 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
             active_ips.setdefault(cip, []).append(c)
 
     ip_data = {}
+    legacy = {}
+    mapping = Path(log_dir) / "listener-history.json"
+    if mapping.is_file():
+        legacy = json.loads(mapping.read_text())
     current_log = Path(log_dir) / "access.log"
     if not current_log.is_file():
         raise FileNotFoundError("Текущий журнал Icecast недоступен")
@@ -2945,6 +2923,10 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
                         ts, date_fmt = parse_access_date(date_raw)
                         if not cutoff <= ts <= now:
                             continue
+                        if ip == "10.100.0.1":
+                            ip, ua = listener_identity(ip, ua)
+                            if ip == "10.100.0.1" and legacy:
+                                ip = legacy.get(hashlib.sha256(line_str.encode()).hexdigest(), ip)
 
                         if ip not in ip_data:
                             ip_data[ip] = {
@@ -2990,7 +2972,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
                 "bytes": int(ac_conn * 24000),
                 "seconds": ac_conn,
                 "last_seen_ts": now,
-                "last_seen": "В эфире прямо сейчас",
+                "last_seen": "Сейчас",
                 "last_seen_raw": "online",
                 "raw_user_agent": ac_ua,
                 "user_agent": clean_user_agent(ac_ua),
@@ -3002,7 +2984,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
             d = ip_data[ip]
             d["is_online"] = True
             d["last_seen_ts"] = now
-            d["last_seen"] = "В эфире прямо сейчас"
+            d["last_seen"] = "Сейчас"
             d["client_id"] = ac.get("id") if len(sessions) == 1 else None
             d["active_sessions"] = len(sessions)
             d["connections"] += len(sessions)
@@ -3051,15 +3033,17 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
     else:
         total_hours_str = f"{total_seconds}с"
 
+    unknown = ip_data.get("10.100.0.1", {})
     return {
-        "total_unique": len(stats),
+        "total_unique": len(stats) - int(bool(unknown)),
+        "unattributed_connections": unknown.get("connections", 0),
         "total_connections": sum(s["connections"] for s in stats),
         "period_days": days,
         "online_count": sum(len(sessions) for sessions in active_ips.values()),
         "online_ips": len(active_ips),
         "total_traffic_str": total_traffic_str,
         "total_hours_str": total_hours_str,
-        "items": stats
+        "items": [s for s in stats if s["ip"] != "10.100.0.1"]
     }
 
 ip_stats_lock = asyncio.Lock()
@@ -3272,6 +3256,7 @@ def make_app():
     app.router.add_post("/api/podcasts/schedule", handle_podcast_schedule)
     app.router.add_post("/api/podcasts/cancel", handle_podcast_cancel)
     app.router.add_post("/api/podcasts/{id}/cover", handle_podcast_cover)
+    app.router.add_post("/api/podcasts/{id}/metadata", handle_podcast_metadata)
 
     # Audio Studio Editor
 

@@ -8,43 +8,46 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="stylesheet" href="https://fm.faero.top/fonts/ubuntu.css?v=1">
   <style>
-    /* Layout and typography */
+    :root {
+      color-scheme: dark;
+      --surface: #1c1b19;
+      --line: #423a2c;
+      --text: #eeeae0;
+      --muted: #b7ad9a;
+      --accent: #f2c458;
+      --danger: #ffc3b9;
+      --positive: #add8a9;
+      --button: #e1aa2f;
+      --focus: #ffe19a;
+      --input: #25231f;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Ubuntu', 'Segoe UI', Tahoma, sans-serif;
-      background-color: #ECEFF1;
-      color: #212121;
       font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      background: #0d0d0d;
+      color: var(--text);
     }
-
-    /* APP BAR */
     .app-bar {
-      background-color: #1976D2;
-      color: #FFFFFF;
       min-height: 64px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding: 0 24px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.24);
       position: sticky;
       top: 0;
       z-index: 100;
       flex-wrap: wrap;
       gap: 12px;
+      background: #15130f;
+      border-bottom: 1px solid #57451c;
+      box-shadow: none;
+      padding-left: 254px;
     }
-    .app-title-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .app-title {
-      font-size: 20px;
-      font-weight: 500;
-      letter-spacing: 0.2px;
-    }
+    .app-title-box { display: none; align-items: center; gap: 12px; }
+    .app-title { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; color: #f8c849; }
     .app-subtitle {
       font-size: 13px;
       opacity: 0.85;
@@ -52,14 +55,7 @@
       border-left: 1px solid rgba(255,255,255,0.3);
       padding-left: 10px;
     }
-    .app-bar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* BADGES */
+    .app-bar-actions, .podcast-upload-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -70,82 +66,54 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    .badge-live {
-      background-color: #2E7D32;
-      color: #FFFFFF;
-    }
-    .badge-info {
-      background-color: rgba(255,255,255,0.18);
-      color: #FFFFFF;
-    }
-
-    /* TABS */
-    .tabs-bar {
-      background-color: #1565C0;
-      display: flex;
-      padding: 0 16px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
-      overflow-x: auto;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .tabs-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .badge-live { background: #29422b; color: #c5e6be; }
+    .badge-info { background: #342c1b; color: #f5d982; }
     .tab-btn {
       background: none;
       border: none;
-      color: rgba(255,255,255,0.7);
       font-family: 'Ubuntu', sans-serif;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 16px 18px;
+      text-transform: none;
+      letter-spacing: .1px;
+      padding: 0 16px;
       cursor: pointer;
       position: relative;
       outline: none;
       white-space: nowrap;
       transition: color 0.2s, background-color 0.2s;
+      width: 100%;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      color: #c9bfaa;
+      border-radius: 2px;
+      flex-shrink: 0;
     }
-    .tab-btn:hover {
-      color: #FFFFFF;
-      background-color: rgba(255,255,255,0.08);
-    }
-    .tab-btn.active {
-      color: #FFFFFF;
-    }
-    .tab-btn.active::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background-color: #FFC107;
-    }
-
-    /* CONTAINER */
+    .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
+    .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; box-shadow: inset 0 0 0 2px #f8c13d; }
     .main-container {
-      max-width: 1100px;
-      margin: 24px auto;
-      padding: 0 16px;
+      max-width: 1250px;
+      margin: 24px 0 24px calc(230px + max(0px, (100% - 230px - 1250px) / 2));
+      padding: 0 24px;
+      width: calc(100% - 230px);
     }
-    .tab-panel {
+    .sync-history-details summary::-webkit-details-marker { display: none; }
+    .tab-panel, .row-actions-menu[hidden], .podcast-message:empty,
+    .sync-history-details .sync-history-hide, .sync-history-details[open] .sync-history-show, .sidebar-backdrop {
       display: none;
     }
-    .tab-panel.active {
-      display: block;
-    }
-
-    /* MATERIAL CARDS */
+    .tab-panel.active { display: block; }
     .md-card {
-      background-color: #FFFFFF;
       border-radius: 2px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
       margin-bottom: 20px;
       padding: 24px;
+      background: var(--surface);
+      border: 1px solid #3e382b;
+      color: var(--text);
+      box-shadow: 0 3px 12px rgba(0,0,0,.24);
     }
     .card-header {
       display: flex;
@@ -153,26 +121,19 @@
       justify-content: space-between;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #EEEEEE;
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
       gap: 10px;
+      border-color: var(--line);
     }
-    .card-title {
-      font-size: 18px;
-      font-weight: 500;
-      color: #212121;
-    }
-    .card-subtitle {
-      display: none;
-    }
-
-    /* BUTTONS */
+    .card-title { font-size: 18px; font-weight: 500; color: #f6f1e6; }
+    .card-subtitle { margin-top: 6px; font-size: 13px; color: var(--muted); }
     .btn {
-      font-family: 'Ubuntu', sans-serif;
+      font-family: inherit;
       font-size: 13.5px;
       font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      text-transform: none;
+      letter-spacing: .1px;
       padding: 0 16px;
       height: 36px;
       border-radius: 2px;
@@ -185,86 +146,23 @@
       text-decoration: none;
       transition: box-shadow 0.2s, background-color 0.2s;
     }
-    .btn-raised {
-      background-color: #1976D2;
-      color: #FFFFFF;
-      box-shadow: 0 2px 2px rgba(0,0,0,0.2);
-    }
-    .btn-raised:hover {
-      background-color: #1565C0;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
-    }
-    .btn-amber {
-      background-color: #FFA000;
-      color: #212121;
-      font-weight: 500;
-      box-shadow: 0 2px 2px rgba(0,0,0,0.2);
-    }
-    .btn-amber:hover {
-      background-color: #FF8F00;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
-    }
-    .btn-success {
-      background-color: #388E3C;
-      color: #FFFFFF;
-    }
-    .btn-success:hover {
-      background-color: #2E7D32;
-    }
-    .btn-danger {
-      background-color: #D32F2F;
-      color: #FFFFFF;
-    }
-    .btn-danger:hover {
-      background-color: #C62828;
-    }
-    .btn-flat {
-      background: transparent;
-      color: #1976D2;
-    }
-    .btn-flat:hover {
-      background-color: rgba(25, 118, 210, 0.08);
-    }
-    .btn-flat-light {
-      background: transparent;
-      color: #FFFFFF;
-    }
-    .btn-flat-light:hover {
-      background-color: rgba(255, 255, 255, 0.12);
-    }
-    .btn-outline {
-      background: transparent;
-      color: #1976D2;
-      border: 1px solid rgba(25, 118, 210, 0.45);
-    }
-    .btn-outline:hover {
-      background-color: rgba(25, 118, 210, 0.08);
-      border-color: #1976D2;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
-    }
-    .btn-outline-danger {
-      background: transparent;
-      color: #D32F2F;
-      border: 1px solid rgba(211, 47, 47, 0.45);
-    }
-    .btn-outline-danger:hover {
-      background-color: rgba(211, 47, 47, 0.08);
-      border-color: #D32F2F;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
-    }
-    .btn-sm {
-      height: 30px;
-      padding: 0 12px;
-      font-size: 12px;
-    }
-
-    /* NOW PLAYING CARD */
-    .np-layout {
-      display: flex;
-      gap: 24px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
+    .btn-raised { background: var(--button); color: #17130a; box-shadow: none; }
+    .btn-raised:hover, .btn-amber:hover { background: #f5c550; box-shadow: none; }
+    .btn-amber { font-weight: 500; background: var(--button); color: #17130a; box-shadow: none; }
+    .btn-success { background-color: #365937; color: #FFFFFF; }
+    .btn-success:hover { background-color: #437045; }
+    .btn-danger { background-color: #8d3632; color: #fff; }
+    .btn-danger:hover { background-color: #ab403a; }
+    .btn-flat { background: transparent; color: var(--accent); }
+    .btn-flat:hover { background: #3a301d; }
+    .btn-flat-light { background: transparent; color: #FFFFFF; }
+    .btn-flat-light:hover { background-color: rgba(255, 255, 255, 0.12); }
+    .btn-outline { background: #373126; border: 0; color: #f0debb; }
+    .btn-outline:hover { background: #4b4030; border: 0; color: #fff0c7; box-shadow: none; }
+    .btn-outline-danger { background: #482522; border: 0; color: var(--danger); }
+    .btn-outline-danger:hover { background: #65312c; border: 0; color: #ffe0da; box-shadow: none; }
+    .btn-sm { height: 30px; padding: 0 12px; font-size: 12px; }
+    .np-layout { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
     .np-cover {
       width: 160px;
       height: 160px;
@@ -274,87 +172,53 @@
       background-color: #000000;
       flex-shrink: 0;
     }
-    .np-details {
-      flex: 1;
-      min-width: 260px;
-    }
+    .np-details { flex: 1; min-width: 0; }
     .np-title {
       font-size: 20px;
       font-weight: 500;
-      color: #212121;
       margin-bottom: 4px;
       word-break: break-word;
+      color: #f6f1e6;
+      overflow-wrap: anywhere;
     }
-    .np-artist {
-      font-size: 15px;
-      color: #1976D2;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    .np-album {
-      font-size: 13px;
-      color: #757575;
-      margin-bottom: 14px;
-    }
-    .progress-box {
-      margin: 14px 0 10px 0;
-    }
-    .progress-track {
-      height: 6px;
-      background-color: #E0E0E0;
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-    .progress-fill {
-      height: 100%;
-      background-color: #1976D2;
-      width: 0%;
-      transition: width 0.5s ease;
-    }
+    .np-artist { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--accent); }
+    .np-album { font-size: 13px; margin-bottom: 14px; color: var(--muted); }
+    .progress-box { margin: 14px 0 10px 0; }
+    .progress-track { height: 6px; border-radius: 2px; overflow: hidden; position: relative; background: #413a30; }
+    .progress-fill { height: 100%; width: 0%; transition: width 0.5s ease; background: #e4b237; }
     .progress-times {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      color: #757575;
       margin-top: 6px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
-    .controls-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    /* TABLES */
-    .table-container {
-      width: 100%;
-      overflow-x: auto;
-    }
-    .md-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    .controls-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .table-container { width: 100%; overflow-x: auto; }
+    .md-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #ipstats-table-body td { overflow-wrap: anywhere; }
+    #ipstats-table-body td:first-child { min-width: 126px; }
+    #ipstats-table-body td:nth-child(3) { max-width: 190px; }
     .md-table th {
       text-align: left;
       padding: 12px 14px;
       font-weight: 500;
-      color: #757575;
-      border-bottom: 2px solid #E0E0E0;
+      border-bottom: 2px solid var(--line);
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      color: var(--muted);
+      border-color: #3c372d;
     }
     .md-table td {
       padding: 12px 14px;
-      border-bottom: 1px solid #EEEEEE;
-      color: #212121;
+      border-bottom: 1px solid var(--line);
       vertical-align: middle;
+      border-color: #3c372d;
+      color: #e9e3d6;
     }
-    .md-table tr:hover td {
-      background-color: #FAFAFA;
-    }
+    .md-table tr:hover td { background: #2b271f; }
     .table-thumb {
       width: 36px;
       height: 36px;
@@ -363,34 +227,26 @@
       vertical-align: middle;
       background-color: #000000;
     }
-
-    /* SEARCH INPUT */
-    .search-box {
-      margin-bottom: 16px;
-    }
+    .search-box { margin-bottom: 16px; }
     .search-input {
       width: 100%;
       height: 42px;
       padding: 0 14px;
       font-family: 'Ubuntu', sans-serif;
       font-size: 14px;
-      border: 1px solid #CFD8DC;
+      border: 1px solid var(--line);
       border-radius: 2px;
-      background-color: #FAFAFA;
       outline: none;
       transition: border-color 0.2s, background-color 0.2s;
+      background: var(--input);
+      border-color: #554b39;
+      color: #f2ece0;
     }
-    .search-input:focus {
-      border-color: #1976D2;
-      background-color: #FFFFFF;
-      box-shadow: 0 0 0 1px #1976D2;
-    }
-
-    /* SNACKBAR / TOAST */
+    .search-input:focus { background: var(--input); border-color: #e4b237; box-shadow: 0 0 0 1px #e4b237; }
     .snackbar {
       visibility: hidden;
       min-width: 280px;
-      background-color: #323232;
+      background-color: #383226;
       color: #FFFFFF;
       text-align: left;
       border-radius: 2px;
@@ -403,25 +259,12 @@
       box-shadow: 0 3px 5px rgba(0,0,0,0.3);
       opacity: 0;
       transition: opacity 0.3s, visibility 0.3s;
+      max-width: min(460px, calc(100vw - 24px));
+      overflow-wrap: anywhere;
     }
-    .snackbar.show {
-      visibility: visible;
-      opacity: 1;
-    }
-
-    /* UPLOAD ROW */
-    .upload-row {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .file-input {
-      font-family: 'Ubuntu', sans-serif;
-      font-size: 13px;
-    }
-
-    /* PAGINATION BAR */
+    .snackbar.show { visibility: visible; opacity: 1; }
+    .upload-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .file-input { font-family: 'Ubuntu', sans-serif; font-size: 13px; max-width: 100%; color: #c9bfaa; }
     .pagination-bar {
       display: flex;
       align-items: center;
@@ -430,39 +273,31 @@
       gap: 12px;
       padding: 14px 4px 6px 4px;
       font-size: 13px;
-      color: #616161;
-      border-top: 1px solid #EEEEEE;
+      border-top: 1px solid var(--line);
       margin-top: 12px;
+      border-color: var(--line);
+      color: var(--muted);
     }
-    .pagination-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .pagination-info { display: flex; align-items: center; gap: 12px; }
     .pagination-select {
       height: 32px;
       padding: 0 8px;
-      border: 1px solid #CFD8DC;
+      border: 1px solid var(--line);
       border-radius: 2px;
-      background: #FFFFFF;
       font-family: inherit;
       font-size: 13px;
-      color: #37474F;
       outline: none;
       cursor: pointer;
+      background: var(--input);
+      border-color: #554b39;
+      color: #f2ece0;
     }
-    .pagination-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .pagination-controls { display: flex; align-items: center; gap: 4px; }
     .page-btn {
       min-width: 32px;
       height: 32px;
       padding: 0 8px;
-      border: 1px solid #E0E0E0;
-      background: #FFFFFF;
-      color: #424242;
+      border: 1px solid var(--line);
       border-radius: 2px;
       font-size: 13px;
       font-weight: 500;
@@ -472,245 +307,394 @@
       justify-content: center;
       transition: all 0.15s ease;
       outline: none;
+      background: var(--input);
+      border-color: #554b39;
+      color: #f2ece0;
     }
-    .page-btn:hover:not(:disabled) {
-      background: #EEEEEE;
-      border-color: #BDBDBD;
-      color: #212121;
+    .page-btn:hover:not(:disabled), .move-btn:hover:not(:disabled) {
+      background: #4a3a1c;
+      color: #ffdc7b;
+      border-color: #a58134;
     }
-    .page-btn.active {
-      background: #1976D2;
-      border-color: #1976D2;
-      color: #FFFFFF;
-      font-weight: bold;
-    }
-    .page-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      border-color: #EEEEEE;
-    }
-    .page-ellipsis {
-      padding: 0 4px;
-      color: #9E9E9E;
-      font-weight: bold;
-    }
-
-    /* QUEUE DRAG & DROP AND MOVE BUTTONS */
-    .queue-row {
-      transition: background-color 0.15s ease;
-    }
-    .queue-row.dragging {
-      opacity: 0.45;
-      background-color: #E3F2FD !important;
-    }
-    .queue-row.drag-over-top td {
-      border-top: 2px solid #1976D2 !important;
-    }
-    .queue-row.drag-over-bottom td {
-      border-bottom: 2px solid #1976D2 !important;
-    }
+    .page-btn.active { font-weight: bold; background: var(--button); color: #17130a; border-color: var(--button); }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-ellipsis { padding: 0 4px; font-weight: bold; color: var(--muted); }
+    .queue-row { transition: background-color 0.15s ease; }
+    .queue-row.dragging { opacity: 0.45; background: #57421d; }
+    .queue-row.drag-over-top td { border-top: 2px solid var(--line); border-top-color: #e4b237; }
+    .queue-row.drag-over-bottom td { border-bottom: 2px solid var(--line); border-bottom-color: #e4b237; }
     .drag-handle {
       cursor: grab;
-      color: #9E9E9E;
       font-size: 16px;
       padding: 0 4px;
       user-select: none;
       display: inline-block;
       vertical-align: middle;
       transition: color 0.15s ease;
+      color: var(--muted);
     }
-    .drag-handle:hover {
-      color: #1976D2;
-    }
-    .drag-handle:active {
-      cursor: grabbing;
-    }
-    .move-btn-group {
-      display: inline-flex;
-      flex-direction: row;
-      gap: 3px;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
+    .drag-handle:hover { color: var(--accent); }
+    .drag-handle:active { cursor: grabbing; }
+    .move-btn-group { display: inline-flex; flex-direction: row; gap: 3px; vertical-align: middle; margin-right: 6px; }
     .move-btn {
       width: auto;
       height: 18px;
       line-height: 16px;
       padding: 0 5px;
-      font-size: 10px;
-      border: 1px solid #CFD8DC;
-      background: #FAFAFA;
-      color: #546E7A;
       font-size: 9px;
+      border: 1px solid var(--line);
       border-radius: 2px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.15s;
+      background: var(--input);
+      border-color: #554b39;
+      color: #f2ece0;
     }
-    .move-btn:hover:not(:disabled) {
-      background: #1976D2;
-      border-color: #1976D2;
-      color: #FFFFFF;
-    }
-    .move-btn:disabled {
-      opacity: 0.25;
-      cursor: not-allowed;
-    }
-
-    body { background: #0d0d0d; color: #eeeae0; }
-    .app-bar { background: #15130f; border-bottom: 1px solid #57451c; box-shadow: none; padding-left: 254px; justify-content: flex-end; }
-    .app-title-box { display: none; }
-    .app-title, .card-title, .np-title { color: #f6f1e6; }
-    .app-title { color: #f8c849; font-weight: 700; }
-    .badge-info { background: #342c1b; color: #f5d982; }
-    .badge-live { background: #29422b; color: #c5e6be; }
+    .move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
     .badge-source { background: #302e29; color: #d8d0c0; }
     .badge-source-request { background: #47351b; color: #f5d17a; }
     .badge-pending { background: #302e29; color: #c4baaa; }
-    .listener-status { padding: 3px 8px; border-radius: 2px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .listener-status {
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
     .listener-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .listener-online { background: #253b29; color: #add8a9; }
+    .listener-online { background: #253b29; color: var(--positive); }
     .listener-offline { background: #302e29; color: #c0b7a9; }
-    .tabs-bar { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: 230px; padding: 24px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #17140e; border-right: 1px solid #59471d; box-shadow: none; }
+    .tabs-bar {
+      position: fixed;
+      z-index: 110;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 230px;
+      padding: 24px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #17140e;
+      border-right: 1px solid #59471d;
+      box-shadow: none;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+    }
     .sidebar-heading { display: flex; align-items: center; justify-content: center; padding: 0 0 20px; }
     .sidebar-title { color: #ffcb45; font-size: 19px; font-weight: 700; }
     .studio-logo { display: block; width: 145px; height: auto; max-width: 100%; }
-    .sidebar-group-label { margin: 12px 4px 2px; padding: 10px 12px 0; border-top: 1px solid #3e382b; color: #9f937c; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .sidebar-group-label {
+      margin: 12px 4px 2px;
+      padding: 10px 12px 0;
+      border-top: 1px solid #3e382b;
+      color: #9f937c;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
     .sidebar-heading + .sidebar-group-label { margin-top: 0; padding-top: 0; border-top: 0; }
-    .tab-btn { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 16px; text-align: left; color: #c9bfaa; padding: 0 16px; border-radius: 2px; text-transform: none; letter-spacing: .1px; font-size: 14px; }
-    .tab-btn svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .tab-btn:hover { background: rgba(255, 221, 145, .08); color: #fff0c7; }
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
     .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
-    .tab-btn.active { background: rgba(248, 193, 61, .16); color: #ffcd50; box-shadow: inset 0 0 0 2px #f8c13d; }
-    .tab-btn.active::after { display: none; }
-    .main-container { width: calc(100% - 230px); max-width: 1250px; margin: 24px 0 24px calc(230px + max(0px, (100% - 230px - 1250px) / 2)); padding: 0 24px; }
-    .metadata-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 22px; color: #eeeae0; background: #1c1b19; border: 1px solid #594b30; border-radius: 2px; }
+    .metadata-dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(520px, calc(100% - 32px));
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid #594b30;
+      border-radius: 2px;
+    }
     .metadata-dialog::backdrop { background: rgba(0, 0, 0, .75); }
     .metadata-dialog label { display: block; margin-top: 14px; color: #d7d0c2; }
     .metadata-dialog input { display: block; width: 100%; margin-top: 6px; font-size: 16px; }
     .metadata-dialog .sync-actions { margin-top: 20px; }
-    .metadata-error { color: #ffc3b9; margin-top: 12px; }
-    .trim-editor { margin-top: 18px; padding: 16px; background: #14130f; border: 1px solid #423a2c; border-radius: 2px; }
+    .episode-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .episode-numbers input { padding: 0 8px; }
+    #episode-description { height: 100px; padding: 10px; resize: vertical; margin-top: 6px; font-size: 16px; }
+    .metadata-error { color: var(--danger); margin-top: 12px; }
+    .trim-editor { margin-top: 18px; padding: 16px; background: #14130f; border: 1px solid var(--line); border-radius: 2px; }
     .trim-track-name { font-weight: 500; color: #f6f1e6; overflow-wrap: anywhere; }
-    .trim-hint { color: #b7ad9a; font-size: 12px; margin-top: 4px; }
+    .trim-hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
     #trim-dialog { width: min(860px, calc(100% - 32px)); }
     .trim-timeline { position: relative; height: 120px; margin: 18px 10px 10px; touch-action: pan-y; background: #211e17; }
     .trim-waveform { display: block; position: absolute; width: 100%; height: 100%; object-fit: fill; }
-    .trim-selected { position: absolute; top: 0; bottom: 0; background: rgba(225,170,47,.15); border-left: 2px solid #f8c13d; border-right: 2px solid #f8c13d; pointer-events: none; }
-    .trim-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff2c4; pointer-events: none; z-index: 4; }
-    .trim-timeline input[type=range] { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 120px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; }
+    .trim-selected {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(225,170,47,.15);
+      border-left: 2px solid #f8c13d;
+      border-right: 2px solid #f8c13d;
+      pointer-events: none;
+    }
+    .trim-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff2c4;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .trim-timeline input[type=range] {
+      position: absolute;
+      top: 0;
+      left: -10px;
+      width: calc(100% + 20px);
+      height: 120px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      pointer-events: none;
+    }
     .trim-timeline input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
-    .trim-timeline input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 20px; height: 32px; margin-top: -12px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
-    .trim-timeline input[type=range]::-moz-range-track { height: 8px; background: transparent; }
-    .trim-timeline input[type=range]::-moz-range-thumb { width: 16px; height: 28px; background: #e1aa2f; border: 2px solid #f7d97a; border-radius: 2px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
-    .trim-values { display: flex; justify-content: space-between; gap: 12px; color: #b7ad9a; font-size: 12px; }
+    .trim-timeline input[type=range]::-moz-range-track {
+      height: 8px;
+      background: transparent;
+    }
+    .trim-timeline input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 32px;
+      margin-top: -12px;
+      background: var(--button);
+      border: 2px solid #f7d97a;
+      border-radius: 2px;
+      cursor: ew-resize;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .trim-timeline input[type=range]::-moz-range-thumb {
+      width: 16px;
+      height: 28px;
+      background: var(--button);
+      border: 2px solid #f7d97a;
+      border-radius: 2px;
+      cursor: ew-resize;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .trim-values { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
     .trim-values strong { display: block; font-size: 16px; color: #f6f1e6; }
     .trim-times { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
     .trim-times label { flex: 1 1 120px; margin: 0; font-size: 12px; }
     .trim-times input { margin-top: 5px; font-variant-numeric: tabular-nums; }
     .trim-transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
     .row-actions-trigger { min-width: 44px; min-height: 40px; font-size: 20px; }
-    .row-actions-menu { position: fixed; z-index: 1000; width: 220px; max-width: calc(100vw - 16px); padding: 6px; background: #24211b; border: 1px solid #594b30; box-shadow: 0 8px 25px rgba(0,0,0,.55); border-radius: 2px; }
-    .row-actions-menu[hidden] { display: none; }
-    .row-actions-menu .btn { display: flex; width: 100%; justify-content: flex-start; min-height: 42px; white-space: normal; background: transparent; }
+    .row-actions-menu {
+      position: fixed;
+      z-index: 1000;
+      width: 220px;
+      max-width: calc(100vw - 16px);
+      padding: 6px;
+      background: #24211b;
+      border: 1px solid #594b30;
+      box-shadow: 0 8px 25px rgba(0,0,0,.55);
+      border-radius: 2px;
+    }
+    .row-actions-menu .btn {
+      display: flex;
+      width: 100%;
+      justify-content: flex-start;
+      min-height: 42px;
+      white-space: normal;
+      background: transparent;
+    }
     .row-actions-menu .btn:hover { background: #403725; }
     .duplicate-audio { display: block; width: min(100%, 380px); height: 40px; margin: 8px 0 14px; color-scheme: dark; }
-    .md-card, #tab-ipstats > div:first-child > div { background: #1c1b19 !important; border: 1px solid #3e382b; border-radius: 2px; color: #eeeae0; box-shadow: 0 3px 12px rgba(0,0,0,.24); }
-    .card-header, .pagination-bar { border-color: #423a2c; }
-    .card-subtitle, .np-album, .progress-times, .pagination-bar, .md-table th { color: #b7ad9a; }
-    .np-artist, .btn-flat, .btn-outline { color: #f2c458; }
-    a:not(.btn) { color: #f2c458; }
-    a:not(.btn):hover { color: #ffe19a; }
-    .btn { border-radius: 2px; text-transform: none; letter-spacing: .1px; font-weight: 500; }
-    .btn:focus-visible { outline: 2px solid #ffe19a; outline-offset: 2px; }
-    .btn-amber, .btn-raised { background: #e1aa2f; color: #17130a; box-shadow: none; }
-    .btn-amber:hover, .btn-raised:hover { background: #f5c550; box-shadow: none; }
-    .btn-outline { background: #373126; border: 0; color: #f0debb; }
-    .btn-outline:hover { background: #4b4030; border: 0; color: #fff0c7; box-shadow: none; }
-    .btn-outline-danger { background: #482522; border: 0; color: #ffc3b9; }
-    .btn-outline-danger:hover { background: #65312c; border: 0; color: #ffe0da; box-shadow: none; }
-    #np-next-box { background: #29251d !important; border-color: #c99c35 !important; color: #e8dfcd !important; }
-    #np-next-txt { color: #f2c458 !important; }
-    .btn-flat:hover { background: #3a301d; }
-    .progress-track { background: #413a30; }
-    .progress-fill { background: #e4b237; }
-    .md-table th, .md-table td { border-color: #3c372d; }
-    .md-table td { color: #e9e3d6; }
-    .md-table tr:hover td { background: #2b271f; }
-    .search-input, .pagination-select, .page-btn, .move-btn, input:not([type="range"]):not([type="file"]), select, textarea {
-      background: #25231f; border-color: #554b39; color: #f2ece0;
+    a:not(.btn) { color: var(--accent); }
+    a:not(.btn):hover { color: var(--focus); }
+    .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    #np-next-box {
+      background: #29251d;
+      color: #e8dfcd;
+      margin-top: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 4px solid #c99c35;
+      border-radius: 2px;
+      font-size: 13.5px;
     }
-    .search-input:focus { background: #25231f; border-color: #e4b237; box-shadow: 0 0 0 1px #e4b237; }
-    .file-input { max-width: 100%; color: #c9bfaa; font-family: 'Ubuntu', sans-serif; }
-    .file-input::file-selector-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 2px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
+    #np-next-txt { color: var(--accent); font-weight: 500; }
+    input:not([type="range"]):not([type="file"]), select, textarea {
+      background: var(--input);
+      border-color: #554b39;
+      color: #f2ece0;
+    }
+    .file-input::file-selector-button {
+      margin-right: 12px;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 2px;
+      background: #373126;
+      color: #f0debb;
+      font: inherit;
+      cursor: pointer;
+    }
     .file-input::file-selector-button:hover { background: #4b4030; }
-    .file-input::-webkit-file-upload-button { margin-right: 12px; padding: 9px 14px; border: 0; border-radius: 2px; background: #373126; color: #f0debb; font: inherit; cursor: pointer; }
-    input[type="range"] { accent-color: #e1aa2f; color-scheme: dark; cursor: pointer; }
-    input[type="range"]:focus-visible { outline: 2px solid #ffe19a; outline-offset: 4px; }
-    .page-btn:hover:not(:disabled), .move-btn:hover:not(:disabled) { background: #4a3a1c; color: #ffdc7b; border-color: #a58134; }
-    .page-btn.active { background: #e1aa2f; color: #17130a; border-color: #e1aa2f; }
-    .queue-row.dragging { background: #57421d !important; }
-    .queue-row.drag-over-top td { border-top-color: #e4b237 !important; }
-    .queue-row.drag-over-bottom td { border-bottom-color: #e4b237 !important; }
-    #ipstats-table-body td[style] { color: #ddd5c7 !important; }
-    #tab-ipstats > div:first-child > div > div:first-child { color: #c4b9a4 !important; }
-    #tab-ipstats > div:first-child > div > div:nth-child(2) { color: #f2c458 !important; }
-    .sync-block { background: #171612; border: 1px solid #3b3527; border-radius: 2px; padding: 16px 18px; margin-bottom: 14px; }
-    .sync-block-title { font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #f2c458; margin-bottom: 10px; }
-    .sync-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input[type="range"] { accent-color: var(--button); color-scheme: dark; cursor: pointer; }
+    input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+    .sync-block {
+      background: #171612;
+      border: 1px solid #3b3527;
+      border-radius: 2px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .sync-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .sync-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
     .sync-block-head .sync-block-title { margin-bottom: 0; }
     .sync-block label { display: block; color: #d7d0c2; font-size: 14px; }
     .sync-block .search-input { width: 100%; margin: 8px 0 0; box-sizing: border-box; }
-    .sync-check { display: flex !important; align-items: center; gap: 10px; margin-top: 16px; color: #e6dcc7; }
-    .sync-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #e1aa2f; }
+    .sync-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--button); }
     .sync-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .sync-actions .btn { min-height: 40px; }
+    .sync-actions .btn, .playlist-time-row .btn, .podcast-controls .btn { min-height: 40px; }
     .sync-actions .btn:disabled, .sync-block-head .btn:disabled { opacity: .55; cursor: default; }
     .playlist-time-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-    .playlist-time-row input { width: 160px; max-width: 100%; height: 40px; padding: 0 10px; border: 1px solid #554b39; border-radius: 2px; font: inherit; color-scheme: dark; box-sizing: border-box; }
-    .playlist-time-row .btn { min-height: 40px; }
+    .playlist-time-row input {
+      width: 160px;
+      max-width: 100%;
+      height: 40px;
+      padding: 0 10px;
+      border: 1px solid #554b39;
+      border-radius: 2px;
+      font: inherit;
+      color-scheme: dark;
+      box-sizing: border-box;
+    }
     #playlist-add-time { margin-top: 10px; }
     #playlist-sync-status { color: #e6d7b6; line-height: 1.55; overflow-wrap: anywhere; }
-    .sync-note { margin-top: 2px; color: #b7ad9a; font-size: 13px; line-height: 1.55; }
+    .sync-note { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.55; }
     .podcast-upload { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
     .podcast-upload-copy { max-width: 650px; }
     .podcast-upload-copy .card-title { margin-bottom: 6px; }
-    #tab-podcasts .card-subtitle { display: block; margin-top: 6px; font-size: 13px; line-height: 1.55; }
-    .podcast-upload-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .podcast-filename { color: #b7ad9a; font-size: 13px; overflow-wrap: anywhere; }
-    .podcast-message { color: #f2c458; font-size: 13px; margin-top: 12px; }
-    .podcast-message:empty { display: none; }
+    .podcast-filename { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .podcast-message { color: var(--accent); font-size: 13px; margin-top: 12px; }
     .podcast-empty { padding: 38px 16px; text-align: center; border: 1px dashed #504634; background: #171612; }
     .podcast-empty strong { display: block; color: #e9dfcc; font-size: 15px; font-weight: 500; }
     .podcast-empty span { display: block; margin-top: 7px; color: #a99e89; font-size: 13px; line-height: 1.5; }
     .podcast-item { padding: 18px; margin-top: 12px; background: #171612; border: 1px solid #3b3527; }
     .podcast-item:first-child { margin-top: 0; }
-    .podcast-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .podcast-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .podcast-item-title { color: #f6f1e6; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
-    .podcast-item-meta { color: #b7ad9a; font-size: 13px; margin-top: 5px; overflow-wrap: anywhere; }
-    .podcast-status { color: #f2c458; background: #302819; border: 1px solid #66542c; padding: 5px 9px; font-size: 12px; }
+    .podcast-item-meta { color: var(--muted); font-size: 13px; margin-top: 5px; overflow-wrap: anywhere; }
+    .podcast-status { color: var(--accent); background: #302819; border: 1px solid #66542c; padding: 5px 9px; font-size: 12px; }
     .podcast-controls { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 16px; }
-    .podcast-controls label { display: block; color: #b7ad9a; font-size: 12px; margin-bottom: 6px; }
-    .podcast-date { min-height: 40px; padding: 0 10px; border: 1px solid #554b39; border-radius: 2px; font: inherit; color-scheme: dark; }
-    .podcast-controls .btn { min-height: 40px; }
+    .podcast-controls label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .podcast-date {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid #554b39;
+      border-radius: 2px;
+      font: inherit;
+      color-scheme: dark;
+    }
     .sync-history-details { margin-top: 12px; }
-    .sync-history-details summary { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid #66542c; border-radius: 2px; background: #211e16; color: #f2c458; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
-    .sync-history-details summary::-webkit-details-marker { display: none; }
-    .sync-history-details summary::before { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-top: -3px; }
+    .sync-history-details summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 12px;
+      box-sizing: border-box;
+      border: 1px solid #66542c;
+      border-radius: 2px;
+      background: #211e16;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    .sync-history-details summary::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg);
+      margin-top: -3px;
+    }
     .sync-history-details[open] summary::before { transform: rotate(225deg); margin-top: 3px; }
     .sync-history-details summary:hover { background: #302919; border-color: #a4873e; color: #ffe2a1; }
-    .sync-history-details summary:focus-visible { outline: 2px solid #f2c458; outline-offset: 3px; }
-    .sync-history-details .sync-history-hide, .sync-history-details[open] .sync-history-show { display: none; }
+    .sync-history-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .sync-history-details[open] .sync-history-hide { display: inline; }
-    .sync-history-details #playlist-sync-history { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3b3527; overflow-wrap: anywhere; }
+    .sync-history-details #playlist-sync-history {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #3b3527;
+      overflow-wrap: anywhere;
+    }
     .sync-history-details #playlist-sync-history p { margin: 0; padding: 5px 0; }
     .menu-toggle { display: none; }
     .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    .sidebar-backdrop { display: none; }
     .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .dsp-controls { padding: 24px; max-width: 680px; }
+    .sync-block .sync-check { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: #e6dcc7; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .stat-value { color: var(--accent); font-size: 28px; font-weight: 700; margin-top: 4px; }
+    #ipstats-note { margin-bottom: 14px; }
+    .badge-error { background: #482522; color: var(--danger); }
+    .jingle-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .jingle-options input[type="number"] { width: 76px; padding: 8px; border: 1px solid var(--line); font: inherit; }
     @media (max-width: 800px) {
       .app-bar { padding: 8px 12px 10px; position: static; justify-content: space-between; gap: 4px; }
       .app-title-box { display: flex; width: 100%; gap: 8px; }
@@ -744,16 +728,45 @@
       .sync-block-head .btn { min-height: 40px; }
       .sync-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .sync-actions .btn { width: 100%; min-height: 44px; height: auto; padding: 10px; white-space: normal; }
-      .sync-check { font-size: 15px; }
+      .sync-block .sync-check { font-size: 15px; }
       .sync-block .search-input { font-size: 16px; }
       .sync-block-title { font-size: 11px; }
       #np-next-box { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
       #np-next-box > div { min-width: 0; flex: 1 1 180px; }
       #np-next-box .btn { min-height: 40px; }
       .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .table-container::before { content: 'Прокрутите таблицу вправо →'; display: block; color: #b7ad9a; font-size: 12px; margin-bottom: 8px; }
+      .table-container::before { content: 'Прокрутите таблицу вправо →'; display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
       .md-table { min-width: 650px; }
-      #tab-ipstats .md-table { min-width: 950px; }
+      .stat-card:last-child { grid-column: 1 / -1; }
+      #tab-ipstats .table-container::before { display: none; }
+      #tab-ipstats .md-table, #ipstats-table-body { display: block; min-width: 0; }
+      #tab-ipstats thead { display: none; }
+      #ipstats-table-body td:nth-child(3) { max-width: none; }
+      #ipstats-table-body tr {
+        display: grid;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 4px;
+        background: var(--input);
+      }
+      #ipstats-table-body td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        border: 0;
+        padding: 4px 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      #ipstats-table-body td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font: 400 12px Ubuntu, sans-serif;
+        flex: none;
+      }
+      #ipstats-table-body td:last-child:not(:has(button)):not([colspan]) { display: none; }
+      #ipstats-table-body td[colspan] { display: block; }
       .md-table th, .md-table td { padding: 10px; }
       .md-table .btn-sm { min-height: 40px; }
       .move-btn { height: 36px; min-width: 42px; padding: 0 6px; font-size: 11px; }
@@ -762,17 +775,15 @@
       .search-input, .pagination-select { font-size: 16px; }
       .upload-row { align-items: stretch; }
       .file-input { width: 100%; }
-      .dsp-controls { padding: 4px 0; }
-      #tab-ipstats > div:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-      #tab-ipstats > div:first-child > div { padding: 12px !important; min-width: 0; overflow-wrap: anywhere; }
-      #tab-ipstats > div:first-child > div > div:nth-child(2) { font-size: 23px !important; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 12px; }
+      .stat-value { font-size: 23px; }
       .snackbar { min-width: 0; left: 12px; right: 12px; bottom: 12px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- APP BAR -->
   <header class="app-bar">
     <div class="app-title-box">
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -786,7 +797,6 @@
     </div>
   </header>
 
-  <!-- NAVIGATION TABS -->
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
     <div class="sidebar-heading">
       <div class="sidebar-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="FaeroFM"></div>
@@ -797,31 +807,24 @@
     <button class="tab-btn" onclick="switchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h12M4 16h9M17 15l4 2.5-4 2.5z"/></svg>Очередь</button>
     <button class="tab-btn" onclick="switchTab('orders')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Заказы</button>
     <button class="tab-btn" onclick="switchTab('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6M12 7v5l3 2"/></svg>История</button>
+    <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
     <div class="sidebar-group-label">Музыка</div>
     <button class="tab-btn" onclick="switchTab('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5-1 2 15-5 1z"/></svg>Фонотека</button>
     <button class="tab-btn" onclick="switchTab('downloads')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/></svg>Автозагрузка</button>
     <button class="tab-btn" onclick="switchTab('duplicates')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></svg>Дубликаты</button>
     <button class="tab-btn" onclick="switchTab('jingles')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 8l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Джинглы</button>
     <button class="tab-btn" onclick="switchTab('podcasts')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="3"/><path d="M8 20l2-6M16 20l-2-6M5 15a9 9 0 0 1 0-8M19 7a9 9 0 0 1 0 8"/></svg>Подкасты</button>
-    <div class="sidebar-group-label">Управление</div>
-    <button class="tab-btn" onclick="switchTab('ipstats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Статистика</button>
-    <button class="tab-btn" onclick="switchTab('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16M3 8h4M10 15h4M17 10h4"/></svg>Звук и DSP</button>
-    <button class="tab-btn" onclick="switchTab('logs')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg>Журналы</button>
-    <button class="tab-btn" onclick="switchTab('services')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1"/><rect x="4" y="13" width="16" height="7" rx="1"/><path d="M8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5"/></svg>Службы</button>
   </nav>
   <button class="sidebar-backdrop" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"></button>
 
-  <!-- MAIN CONTAINER -->
   <main class="main-container">
     <div id="studio-warnings" class="sync-block metadata-error" role="status" hidden></div>
 
-    <!-- TAB 1: NOW PLAYING -->
     <section id="tab-nowplaying" class="tab-panel active">
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Сейчас играет в эфире</h2>
-            <div class="card-subtitle">Текущий трек и оперативное управление станцией</div>
+            <h2 class="card-title">Сейчас играет</h2>
           </div>
         </div>
 
@@ -849,34 +852,33 @@
               <button class="btn btn-raised" onclick="skipTrack();">
                 Пропустить трек
               </button>
-              <button class="btn btn-outline-danger" onclick="restartEngine();">
-                Перезапустить вещание
+              <button class="btn btn-outline-danger" onclick="restartBroadcast(this);">
+                Перезапустить эфир
               </button>
               <button class="btn btn-outline" onclick="rescanLibrary();">
                 Обновить медиатеку
               </button>
             </div>
 
-            <div id="np-next-box" style="margin-top: 16px; padding: 12px 16px; background: #ECEFF1; border-radius: 2px; font-size: 13.5px; color: #37474F; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #1976D2;">
-              <div><strong>Далее в эфире:</strong> <span id="np-next-txt" style="color: #1565C0; font-weight: 500;">Загрузка очереди...</span></div>
-              <button class="btn btn-flat btn-sm" onclick="switchTab('queue');">Вся очередь</button>
+            <div id="np-next-box">
+              <div><strong>Далее в эфире:</strong> <span id="np-next-txt">Загрузка очереди...</span></div>
+              <button class="btn btn-flat btn-sm" onclick="switchTab('queue');">К очереди</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: QUEUE -->
     <section id="tab-queue" class="tab-panel">
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Очередь вещания</h2>
-            <div class="card-subtitle" id="queue-subtitle">Заказы слушателей и запланированные композиции. Передвигайте стрелочками или перетаскивайте мышкой.</div>
+            <h2 class="card-title">Очередь</h2>
+            <div class="card-subtitle" id="queue-subtitle">Меняйте порядок стрелками или перетаскиванием.</div>
           </div>
           <div class="card-actions">
             <button class="btn btn-flat btn-sm" onclick="loadQueue();">Обновить</button>
-            <button class="btn btn-danger btn-sm" onclick="clearQueue();">Очистить очередь</button>
+            <button class="btn btn-danger btn-sm" onclick="clearQueue();">Пересоздать очередь</button>
           </div>
         </div>
 
@@ -893,7 +895,7 @@
               </tr>
             </thead>
             <tbody id="queue-table-body">
-              <tr><td colspan="6" style="text-align: center; color: #757575;">Загрузка очереди...</td></tr>
+              <tr><td colspan="6" style="text-align: center; color: var(--muted);">Загрузка очереди...</td></tr>
             </tbody>
           </table>
         </div>
@@ -905,7 +907,7 @@
         <div class="card-header"><h2 class="card-title">История заказов</h2>
           <button type="button" class="btn btn-outline" onclick="loadOrders()">Обновить</button>
         </div>
-        <p class="sync-note">Последние 50 заказов сайта. IP не указывает имя слушателя и может быть общим.</p>
+        <p class="sync-note">Последние 50 заказов с сайта.</p>
         <div class="table-container"><table class="md-table">
           <thead><tr><th>Время</th><th>Исполнитель</th><th>Трек</th><th>IP</th></tr></thead>
           <tbody id="orders-table-body"><tr><td colspan="4">Загрузка...</td></tr></tbody>
@@ -913,13 +915,12 @@
       </div>
     </section>
 
-    <!-- TAB: PODCASTS -->
     <section id="tab-podcasts" class="tab-panel">
       <div class="md-card">
         <div class="podcast-upload">
           <div class="podcast-upload-copy">
             <h2 class="card-title">Загрузка подкаста</h2>
-            <div class="card-subtitle">Добавьте аудиофайл — название и исполнитель возьмутся из его метаданных. Затем можно загрузить обложку и назначить эфир.</div>
+            <div class="card-subtitle">Название и исполнитель берутся из тегов файла.</div>
           </div>
           <div class="podcast-upload-actions">
             <input id="podcast-file" type="file" accept=".mp3,.flac,.m4a,.ogg,.wav,audio/*" hidden onchange="podcastFileSelected(this)">
@@ -937,13 +938,11 @@
         <div id="podcast-list"><div class="podcast-empty"><strong>Загрузка выпусков...</strong></div></div>
       </div>
     </section>
-    <!-- TAB 3: JINGLES -->
     <section id="tab-jingles" class="tab-panel">
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Загрузка нового джингла</h2>
-            <div class="card-subtitle">Файлы сохраняются в папку джинглов станции</div>
+            <h2 class="card-title">Загрузка джингла</h2>
           </div>
         </div>
         <form id="jingle-upload-form" class="upload-row" onsubmit="uploadJingle(event);">
@@ -955,11 +954,15 @@
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Джинглы радиостанции</h2>
-            <div class="card-subtitle">Воспроизводятся автоматически каждые 4 трека с легким переходом</div>
+            <h2 class="card-title">Джинглы</h2>
           </div>
           <button class="btn btn-flat btn-sm" onclick="loadJingles();">Обновить</button>
         </div>
+        <form class="jingle-options" onsubmit="saveJingleConfig(event)">
+          <label><input id="jingle-enabled" type="checkbox"> Автоматически</label>
+          <label>Интервал в треках <input id="jingle-interval" type="number" min="1" max="100" required></label>
+          <button class="btn btn-outline" type="submit">Сохранить</button>
+        </form>
 
         <div class="table-container">
           <table class="md-table">
@@ -971,19 +974,18 @@
               </tr>
             </thead>
             <tbody id="jingles-table-body">
-              <tr><td colspan="3" style="text-align: center; color: #757575;">Загрузка джинглов...</td></tr>
+              <tr><td colspan="3" style="text-align: center; color: var(--muted);">Загрузка джинглов...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: LIBRARY -->
     <section id="tab-library" class="tab-panel">
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Фонотека станции</h2>
+            <h2 class="card-title">Фонотека</h2>
             <div class="card-subtitle" id="library-count-subtitle">Всего треков: загрузка...</div>
           </div>
           <div class="card-actions">
@@ -1010,7 +1012,7 @@
               </tr>
             </thead>
             <tbody id="library-table-body">
-              <tr><td colspan="6" style="text-align: center; color: #757575;">Загрузка медиатеки...</td></tr>
+              <tr><td colspan="6" style="text-align: center; color: var(--muted);">Загрузка медиатеки...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1071,13 +1073,12 @@
         </div>
         <div class="sync-block">
           <div class="sync-block-title">История автозагрузки</div>
-          <div class="sync-note">Ниже — прошлые загрузки и ошибки, не результат последней проверки.</div>
           <details class="sync-history-details">
             <summary><span class="sync-history-show">Показать историю загрузок</span><span class="sync-history-hide">Скрыть историю загрузок</span></summary>
             <div id="playlist-sync-history" class="sync-note">Загрузок и ошибок пока нет.</div>
           </details>
         </div>
-        <div class="sync-note">Проверяется весь плейлист, за один запуск скачивается не больше заданного количества новых треков. Уже загруженные видео повторно не скачиваются. Похожие треки можно проверить в разделе «Дубликаты».</div>
+        <div class="sync-note">Уже загруженные видео пропускаются.</div>
       </div>
     </section>
 
@@ -1091,13 +1092,11 @@
       </div>
     </section>
 
-    <!-- TAB 5: HISTORY -->
     <section id="tab-history" class="tab-panel">
       <div class="md-card">
         <div class="card-header">
           <div>
             <h2 class="card-title">История эфира</h2>
-            <div class="card-subtitle">Недавно отзвучавшие композиции станции</div>
           </div>
           <button class="btn btn-flat btn-sm" onclick="loadHistory();">Обновить</button>
         </div>
@@ -1113,47 +1112,41 @@
               </tr>
             </thead>
             <tbody id="history-table-body">
-              <tr><td colspan="4" style="text-align: center; color: #757575;">Загрузка истории...</td></tr>
+              <tr><td colspan="4" style="text-align: center; color: var(--muted);">Загрузка истории...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 6: IP-СТАТИСТИКА -->
     <section id="tab-ipstats" class="tab-panel">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px;">
-        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Подключено сейчас</div>
-          <div id="stat-card-online" style="font-size: 28px; font-weight: 700; color: #2e7d32; margin-top: 4px;">0</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">подключений, кроме localhost</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Сейчас онлайн</div>
+          <div id="stat-card-online" class="stat-value">0</div>
         </div>
-        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">IP-адресов</div>
-          <div id="stat-card-unique" style="font-size: 28px; font-weight: 700; color: #005a9e; margin-top: 4px;">0</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">за выбранный период и сейчас</div>
+        <div class="stat-card">
+          <div class="stat-label">IP-адресов</div>
+          <div id="stat-card-unique" class="stat-value">0</div>
         </div>
-        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Подключений за период</div>
-          <div id="stat-card-connections" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">—</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">записи журнала и активные сессии</div>
+        <div class="stat-card">
+          <div class="stat-label">Подключений</div>
+          <div id="stat-card-connections" class="stat-value">—</div>
         </div>
-        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Передано трафика</div>
-          <div id="stat-card-traffic" style="font-size: 28px; font-weight: 700; color: #f57c00; margin-top: 4px;">0 МБ</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">журналы + оценка активных сессий</div>
+        <div class="stat-card">
+          <div class="stat-label">Трафик</div>
+          <div id="stat-card-traffic" class="stat-value">0 МБ</div>
         </div>
-        <div style="background: #ffffff; border-radius: 2px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #757575;">Суммарное время</div>
-          <div id="stat-card-hours" style="font-size: 28px; font-weight: 700; color: #7b1fa2; margin-top: 4px;">0ч 0м</div>
-          <div style="font-size: 12px; color: #9e9e9e; margin-top: 2px;">сумма времени подключений</div>
+        <div class="stat-card">
+          <div class="stat-label">Время прослушивания</div>
+          <div id="stat-card-hours" class="stat-value">0ч 0м</div>
         </div>
       </div>
 
       <div class="md-card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">IP-статистика слушателей</h2>
+            <h2 class="card-title">Слушатели</h2>
           </div>
           <div class="card-actions">
             <label for="ipstats-period">Период:</label>
@@ -1164,7 +1157,7 @@
             <button class="btn btn-outline btn-sm" onclick="loadIpStats();">Обновить</button>
           </div>
         </div>
-        <p class="sync-note" style="margin-bottom: 16px;">Последние 7 или 30 суток по сохранившимся журналам Icecast и текущим подключениям. IP не равен человеку, прокси может скрывать настоящие адреса. Трафик активных сессий приблизительный; завершённые сессии учитываются целиком.</p>
+        <p id="ipstats-note" class="sync-note" hidden></p>
         <div class="table-container">
           <table class="md-table">
             <thead>
@@ -1181,121 +1174,7 @@
               </tr>
             </thead>
             <tbody id="ipstats-table-body">
-              <tr><td colspan="9" style="text-align: center; color: #757575;">Загрузка...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 7: SOUND & DSP -->
-    <section id="tab-sound" class="tab-panel">
-      <div class="md-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Параметры сведения и звуковой процессор</h2>
-            <div class="card-subtitle">Настройка кроссфейда, затухания, компрессора и лимитера эфира</div>
-          </div>
-          <button class="btn btn-raised btn-sm" onclick="saveSoundConfig();">Сохранить и применить DSP</button>
-        </div>
-        <div class="dsp-controls">
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Длительность сведения (Crossfade Overlap): <strong id="lbl-crossfade">3.5</strong> сек</label>
-            <input type="range" id="cfg-crossfade" min="1.0" max="8.0" step="0.5" value="3.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-crossfade').innerText = this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Плавное нарастание (Fade-in): <strong id="lbl-fadein">2.5</strong> сек</label>
-            <input type="range" id="cfg-fadein" min="0.5" max="6.0" step="0.5" value="2.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-fadein').innerText = this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Плавное затухание (Fade-out): <strong id="lbl-fadeout">3.0</strong> сек</label>
-            <input type="range" id="cfg-fadeout" min="0.5" max="6.0" step="0.5" value="3.0" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-fadeout').innerText = this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Порог обрезки тишины (Silence Threshold): <strong id="lbl-silence">-45</strong> dB</label>
-            <input type="range" id="cfg-silence" min="-60" max="-25" step="1" value="-45" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-silence').innerText = this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Порог компрессора (Compressor Threshold): <strong id="lbl-comp-thresh">-13</strong> dB</label>
-            <input type="range" id="cfg-comp-thresh" min="-30" max="-5" step="1" value="-13" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-comp-thresh').innerText = this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Усиление компрессора (Compressor Gain): <strong id="lbl-comp-gain">+1.5</strong> dB</label>
-            <input type="range" id="cfg-comp-gain" min="0" max="6" step="0.5" value="1.5" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-comp-gain').innerText = '+' + this.value;">
-          </div>
-          <div style="margin-bottom: 20px;">
-            <label style="display:block; font-weight:500; margin-bottom: 6px;">Пиковый лимитер (Limiter Ceiling): <strong id="lbl-limiter">-1.0</strong> dB</label>
-            <input type="range" id="cfg-limiter" min="-3.0" max="0.0" step="0.5" value="-1.0" style="width:100%; cursor:pointer;" oninput="document.getElementById('lbl-limiter').innerText = this.value;">
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 8: LOGS -->
-    <section id="tab-logs" class="tab-panel">
-      <div class="md-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Журналы вещания (Live Logs)</h2>
-            <div class="card-subtitle">Оперативные системные логи компонентов вещания</div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-raised btn-sm" id="btn-log-liquidsoap" onclick="loadLogs('liquidsoap');">Liquidsoap</button>
-            <button class="btn btn-flat btn-sm" id="btn-log-icecast" onclick="loadLogs('icecast');">Icecast2</button>
-            <button class="btn btn-flat btn-sm" id="btn-log-panel" onclick="loadLogs('panel');">Панель</button>
-          </div>
-        </div>
-        <div style="padding: 16px;">
-          <pre id="log-viewer" style="background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:2px; font-family:monospace; font-size:12px; height:450px; overflow-y:auto; white-space:pre-wrap; word-break:break-all;">Загрузка журнала...</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 9: SERVICES -->
-    <section id="tab-services" class="tab-panel">
-      <div class="md-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Управление службами эфирного комплекса</h2>
-            <div class="card-subtitle">Мониторинг фоновых сервисов и перезапуск в один клик</div>
-          </div>
-          <button class="btn btn-flat btn-sm" onclick="loadServices();">Обновить статусы</button>
-        </div>
-        <div class="table-container">
-          <table class="md-table">
-            <thead>
-              <tr>
-                <th>Служба</th>
-                <th>Описание</th>
-                <th>Статус</th>
-                <th style="text-align: right; width: 170px;">Действие</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="font-weight:700;">faerofm-engine</td>
-                <td>Liquidsoap Smart Automix (Аудиопроцессор и поток)</td>
-                <td id="status-faerofm-engine"><span class="badge badge-pending">Проверка...</span></td>
-                <td style="text-align: right;">
-                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('faerofm-engine');">Перезапустить</button>
-                </td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;">icecast2</td>
-                <td>Потоковый сервер Icecast (Порт 8000 /radio.mp3)</td>
-                <td id="status-icecast2"><span class="badge badge-pending">Проверка...</span></td>
-                <td style="text-align: right;">
-                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('icecast2');">Перезапустить</button>
-                </td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;">faerofm-panel</td>
-                <td>Студия автоматизации и API (Порт 7492)</td>
-                <td id="status-faerofm-panel"><span class="badge badge-pending">Проверка...</span></td>
-                <td style="text-align: right;">
-                  <button class="btn btn-flat btn-sm" onclick="restartServiceByName('faerofm-panel');">Перезапустить</button>
-                </td>
-              </tr>
+              <tr><td colspan="9" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1303,6 +1182,26 @@
     </section>
 
   </main>
+  <dialog id="episode-dialog" class="metadata-dialog" aria-labelledby="episode-heading">
+    <form id="episode-form" onsubmit="saveEpisode(event)">
+      <h2 class="card-title" id="episode-heading">Метаданные выпуска</h2>
+      <label>Название выпуска<input class="search-input" name="title" maxlength="300" required></label>
+      <label>Автор или ведущий<input class="search-input" name="artist" maxlength="300" required></label>
+      <label>Подкаст (альбом)<input class="search-input" name="album" maxlength="300"></label>
+      <div class="episode-numbers">
+        <label>Сезон<input class="search-input" name="season" inputmode="numeric" pattern="[0-9]+" maxlength="4"></label>
+        <label>Выпуск<input class="search-input" name="episode" inputmode="numeric" pattern="[0-9]+" maxlength="6"></label>
+        <label>Год<input class="search-input" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+      </div>
+      <label>Жанр<input class="search-input" name="genre" maxlength="100"></label>
+      <label>Описание<textarea class="search-input" id="episode-description" name="description" maxlength="4000"></textarea></label>
+      <div id="episode-error" class="metadata-error" role="alert"></div>
+      <div class="sync-actions">
+        <button class="btn btn-raised" type="submit">Сохранить</button>
+        <button class="btn btn-outline" type="button" onclick="document.getElementById('episode-dialog').close()">Отмена</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="metadata-dialog" class="metadata-dialog" aria-labelledby="metadata-title">
     <form id="metadata-form" onsubmit="saveMetadata(event)">
       <h2 id="metadata-title" class="card-title">Редактор метаданных</h2>
@@ -1355,11 +1254,22 @@
   </dialog>
 
   <div id="row-actions-popup" class="row-actions-menu" role="menu" hidden></div>
-  <!-- SNACKBAR TOAST -->
-  <div id="snackbar" class="snackbar"></div>
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
 
   <script>
     let currentNowPlaying = null;
+    let progressStarted = 0;
+
+    function renderProgress() {
+      const np = currentNowPlaying && currentNowPlaying.now_playing;
+      if (!np || !np.duration) return;
+      const delta = Math.min(5, Math.floor((performance.now() - progressStarted) / 1000));
+      const elapsed = Math.min(np.duration, (np.elapsed || 0) + delta);
+      document.getElementById('np-elapsed-txt').textContent = formatTime(elapsed);
+      document.getElementById('np-duration-txt').textContent = formatTime(np.duration);
+      document.getElementById('np-progress-fill').style.width = (elapsed / np.duration * 100) + '%';
+    }
+    setInterval(renderProgress, 500);
     let fullLibrary = [];
 
     function escapeHtml(value) {
@@ -1374,6 +1284,7 @@
     }
 
     let rowActionsButton = null;
+    let menuAnchor;
     function closeRowActions() {
       const popup = document.getElementById('row-actions-popup');
       popup.hidden = true;
@@ -1386,9 +1297,9 @@
       closeRowActions();
       const popup = document.getElementById('row-actions-popup');
       const actions = kind === 'track'
-        ? [['Сыграть следующим', () => orderTrack(id)], ['Метаданные', () => openMetadataEditor(id)],
+        ? [['В очередь', () => orderTrack(id)], ['Метаданные', () => openMetadataEditor(id)],
            ['Обрезать аудио', () => openTrimEditor(id)], ['Удалить', () => deleteTrack(id)]]
-        : [['Сыграть сейчас', () => playSingleJingle(id)], ['Удалить', () => deleteJingle(id)]];
+        : [['Сыграть сейчас', () => triggerJingle(id)], ['Удалить', () => deleteJingle(id)]];
       popup.textContent = '';
       actions.forEach(([label, action]) => {
         const item = document.createElement('button');
@@ -1396,7 +1307,7 @@
         item.className = 'btn btn-outline';
         item.setAttribute('role', 'menuitem');
         item.textContent = label;
-        if (label === 'Удалить') item.style.color = '#ffc3b9';
+        if (label === 'Удалить') item.style.color = 'var(--danger)';
         item.onclick = () => { closeRowActions(); action(); };
         popup.appendChild(item);
       });
@@ -1404,6 +1315,7 @@
       rowActionsButton = button;
       button.setAttribute('aria-expanded', 'true');
       const rect = button.getBoundingClientRect();
+      menuAnchor = rect;
       const width = popup.offsetWidth, height = popup.offsetHeight;
       popup.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width)) + 'px';
       const below = rect.bottom + 4;
@@ -1415,14 +1327,20 @@
       if (rowActionsButton && !popup.contains(event.target) && !rowActionsButton.contains(event.target)) closeRowActions();
     });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && rowActionsButton) closeRowActions(); });
-    window.addEventListener('scroll', () => { if (rowActionsButton) closeRowActions(); }, true);
+    window.addEventListener('scroll', () => {
+      if (!rowActionsButton) return;
+      const rect = rowActionsButton.getBoundingClientRect();
+      if (rect.left !== menuAnchor.left || rect.top !== menuAnchor.top) closeRowActions();
+    }, true);
     window.addEventListener('resize', () => { if (rowActionsButton) closeRowActions(); });
 
+    let snackbarTimer;
     function showSnackbar(msg) {
+      clearTimeout(snackbarTimer);
       const s = document.getElementById('snackbar');
       s.textContent = msg;
       s.className = 'snackbar show';
-      setTimeout(() => { s.className = 'snackbar'; }, 3200);
+      snackbarTimer = setTimeout(() => { s.className = 'snackbar'; }, 3200);
     }
 
     function formatTime(sec) {
@@ -1451,18 +1369,16 @@
       const targetPanel = document.getElementById('tab-' + tabId);
       if (targetPanel) targetPanel.classList.add('active');
 
-      if (tabId === 'queue') loadQueue();
-      if (tabId === 'orders') loadOrders();
-      if (tabId === 'jingles') loadJingles();
-      if (tabId === 'podcasts') loadPodcasts();
-      if (tabId === 'library') loadLibrary();
-      if (tabId === 'downloads') loadPlaylistSync();
-      if (tabId === 'duplicates') loadDuplicates();
-      if (tabId === 'history') loadHistory();
-      if (tabId === 'ipstats') loadIpStats();
-      if (tabId === 'sound') loadSoundConfig();
-      if (tabId === 'logs') loadLogs(currentLogType || 'liquidsoap');
-      if (tabId === 'services') loadServices();
+      loadTab(tabId);
+    }
+
+    function loadTab(tabId) {
+      const loaders = {
+        queue: loadQueue, orders: loadOrders, podcasts: loadPodcasts, library: loadLibrary,
+        downloads: loadPlaylistSync, duplicates: loadDuplicates, jingles: loadJingles,
+        history: loadHistory, ipstats: loadIpStats
+      };
+      if (loaders[tabId]) return loaders[tabId]();
     }
 
     async function podcastRequest(url, options) {
@@ -1497,28 +1413,64 @@
         button.textContent = 'Выбрать аудиофайл';
       }
     }
+    let episodes = [];
+    function editEpisode(id) {
+      const item = episodes.find(row => row.id === id);
+      if (!item) return;
+      const form = document.getElementById('episode-form');
+      form.dataset.id = id;
+      for (const field of form.elements) {
+        if (field.name) field.value = item[field.name] || '';
+      }
+      document.getElementById('episode-error').textContent = '';
+      document.getElementById('episode-dialog').showModal();
+    }
+
+    async function saveEpisode(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type=submit]');
+      const id = form.dataset.id;
+      button.disabled = true;
+      try {
+        await podcastRequest('/api/podcasts/' + encodeURIComponent(id) + '/metadata', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        document.getElementById('episode-dialog').close();
+        await loadPodcasts();
+        showSnackbar('Метаданные сохранены');
+      } catch (e) {
+        document.getElementById('episode-error').textContent = e.message;
+      } finally { button.disabled = false; }
+    }
+
     async function loadPodcasts() {
       const target = document.getElementById('podcast-list');
       try {
         const data = await podcastRequest('/api/podcasts');
+        episodes = data.items;
         const statuses = {draft:'Не запланирован', scheduled:'Ожидает эфира', dispatching:'Передаётся в эфир',
                           queued:'Ожидает начала', played:'Вышел в эфир', missed:'Пропущен — проверьте файл и время',
                           uncertain:'Неизвестный статус — проверьте эфир вручную'};
         if (!data.items.length) {
-          target.innerHTML = '<div class="podcast-empty"><strong>Здесь пока нет выпусков</strong><span>Загрузите первый аудиофайл, чтобы настроить его эфир.</span></div>';
+          target.innerHTML = '<div class="podcast-empty"><strong>Нет выпусков</strong><span>Загрузите первый аудиофайл, чтобы настроить его эфир.</span></div>';
           return;
         }
         target.innerHTML = data.items.map(item => {
           const id = escapeHtml(item.id);
           const when = item.scheduled_at ? new Date(item.scheduled_at * 1000).toLocaleString() : '';
           const editable = ['draft','scheduled','played','missed'].includes(item.status);
+          const info = [item.artist, item.album, item.season && 'Сезон ' + item.season,
+            item.episode && 'Выпуск ' + item.episode, item.year, item.genre].filter(Boolean).join(' · ');
           return `<div class="podcast-item">
             <div class="podcast-item-head">
               <div><div class="podcast-item-title">${escapeHtml(item.title)}</div>
-                <div class="podcast-item-meta">${escapeHtml(item.artist)}${item.album ? ' · ' + escapeHtml(item.album) : ''}</div></div>
+                <div class="podcast-item-meta">${escapeHtml(info)}</div></div>
               <div class="podcast-status">${escapeHtml(statuses[item.status] || item.status)}${when ? ' · ' + escapeHtml(when) : ''}</div>
             </div>
             <div class="podcast-controls">
+              ${editable ? `<button type="button" class="btn btn-outline btn-sm" onclick="editEpisode('${id}')">Метаданные</button>` : ''}
               <input type="file" accept="image/*" id="cover-${id}" hidden onchange="uploadPodcastCover('${id}')">
               <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cover-${id}').click()">Загрузить обложку</button>
               ${editable ? `<div><label for="date-${id}">Дата и время эфира</label><input class="podcast-date" type="datetime-local" id="date-${id}"></div>
@@ -1532,25 +1484,25 @@
     async function schedulePodcast(id) {
       const value = document.getElementById('date-' + id).value;
       const date = new Date(value);
-      if (!value || isNaN(date.getTime())) { alert('Выберите дату и время.'); return; }
+      if (!value || isNaN(date.getTime())) { showSnackbar('Выберите дату и время'); return; }
       try {
         await podcastRequest('/api/podcasts/schedule', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({id, scheduled_at:date.getTime()/1000})});
         await loadPodcasts();
-      } catch(e) { alert(e.message); }
+      } catch(e) { showSnackbar(e.message); }
     }
     async function cancelPodcast(id) {
       try {
         await podcastRequest('/api/podcasts/cancel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})});
         await loadPodcasts();
-      } catch(e) { alert(e.message); }
+      } catch(e) { showSnackbar(e.message); }
     }
     async function uploadPodcastCover(id) {
       const input = document.getElementById('cover-' + id);
-      if (!input.files.length) { alert('Выберите картинку.'); return; }
+      if (!input.files.length) { showSnackbar('Выберите изображение'); return; }
       const body = new FormData(); body.append('file', input.files[0]);
-      try { await podcastRequest('/api/podcasts/' + id + '/cover', {method:'POST', body}); alert('Обложка загружена.'); }
-      catch(e) { alert(e.message); }
+      try { await podcastRequest('/api/podcasts/' + id + '/cover', {method:'POST', body}); showSnackbar('Обложка загружена'); }
+      catch(e) { showSnackbar(e.message); }
       finally { input.value = ''; }
     }
 
@@ -1801,10 +1753,16 @@
         const res = await fetch('/api/nowplaying/1');
         if (!res.ok) return;
         const data = await res.json();
+        const previousId = currentNowPlaying?.now_playing?.song?.id;
         currentNowPlaying = data;
 
         const np = data.now_playing || {};
         const song = np.song || {};
+        if (previousId && song.id !== previousId) {
+          loadQueuePreview();
+          if (document.querySelector('#tab-queue.active') && queueDragIdx === null) loadQueue();
+          if (document.querySelector('#tab-history.active')) loadHistory();
+        }
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
         document.getElementById('top-listeners').textContent = 'Подключений: ' + listeners;
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
@@ -1829,13 +1787,8 @@
           coverEl.style.background = '#000';
         }
 
-        const elapsed = np.elapsed || 0;
-        const duration = np.duration || 180;
-        document.getElementById('np-elapsed-txt').textContent = formatTime(elapsed);
-        document.getElementById('np-duration-txt').textContent = formatTime(duration);
-
-        const pct = Math.min(100, Math.max(0, (elapsed / (duration || 1)) * 100));
-        document.getElementById('np-progress-fill').style.width = pct + '%';
+        progressStarted = performance.now();
+        renderProgress();
       } catch (e) {
         console.error('NP poll error:', e);
       }
@@ -1845,7 +1798,7 @@
       try {
         const res = await fetch('/api/station/1/skip', { method: 'POST' });
         const data = await res.json();
-        showSnackbar(data.message || 'Трек пропущен');
+        showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек пропущен' : 'Не удалось пропустить трек'));
         setTimeout(fetchNowPlaying, 800);
       } catch (e) {
         showSnackbar('Ошибка при пропуске трека');
@@ -1853,19 +1806,19 @@
     }
 
     let isJingleDebounce = false;
-    async function triggerJingle() {
+    async function triggerJingle(id) {
       if (isJingleDebounce) {
-        showSnackbar('Джингл уже подается в эфир, подождите...');
+        showSnackbar('Джингл уже запрошен');
         return;
       }
       isJingleDebounce = true;
       try {
-        const res = await fetch('/api/jingles/play', { credentials: 'same-origin', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+        const res = await fetch('/api/jingles/play', { credentials: 'same-origin', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(id ? {id} : {}) });
         const data = await res.json();
         if (data && data.success) {
-          showSnackbar(data.message || 'Джингл запущен в эфир со сведением!');
+          showSnackbar(data.message || 'Джингл выбран');
         } else {
-          showSnackbar((data && data.error) || 'Не удалось запустить джингл');
+          showSnackbar(data.message || data.error || 'Не удалось включить джингл');
         }
         setTimeout(fetchNowPlaying, 1000);
       } catch (e) {
@@ -1875,24 +1828,15 @@
       }
     }
 
-    async function restartEngine() {
-      try {
-        const res = await fetch('/api/services/restart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: 'faerofm-engine' }) });
-        const data = await res.json();
-        showSnackbar(data.message || 'Перезапуск движка вещания...');
-        setTimeout(fetchNowPlaying, 2500);
-      } catch (e) {
-        showSnackbar('Ошибка при перезапуске');
-      }
-    }
-
     async function rescanLibrary() {
       try {
         showSnackbar('Сканирование медиатеки...');
         const res = await fetch('/api/station/1/rescan', { method: 'POST' });
         const data = await res.json();
-        showSnackbar('Готово. Найдено треков: ' + (data.count || ''));
-        loadLibrary();
+        if (!res.ok || !data.success) throw new Error();
+        showSnackbar('Треков в медиатеке: ' + data.count);
+        fullLibrary = [];
+        await loadLibrary();
       } catch (e) {
         showSnackbar('Ошибка сканирования');
       }
@@ -1907,10 +1851,10 @@
         const list = await res.json();
         currentQueueList = list || [];
         const tbody = document.getElementById('queue-table-body');
-        document.getElementById('queue-subtitle').textContent = 'В очереди: ' + currentQueueList.length + ' треков. Передвигайте стрелочками или перетаскивайте мышкой.';
+        document.getElementById('queue-subtitle').textContent = 'Треков: ' + currentQueueList.length;
 
         if (!currentQueueList || currentQueueList.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #757575;">Очередь вещания пуста</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">Очередь пуста</td></tr>';
           return;
         }
 
@@ -1935,21 +1879,21 @@
                 <button type="button" class="move-btn" title="Переместить выше" ${isFirst ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'up');">Выше</button>
                 <button type="button" class="move-btn" title="Переместить ниже" ${isLast ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'down');">Ниже</button>
               </div>
-              <span style="font-weight: 500; color: #757575; font-size: 12px;">${idx + 1}</span>
+              <span style="font-weight: 500; color: var(--muted); font-size: 12px;">${idx + 1}</span>
             </td>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-            <td style="color: #f2c458;">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
+            <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
             <td><span class="badge ${isReq ? 'badge-source-request' : 'badge-source'}">${escapeHtml(src)}</span></td>
             <td style="text-align: right; white-space: nowrap;">
-              <button class="btn btn-flat btn-sm" style="color: #2E7D32; margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
-              <button class="btn btn-flat btn-sm" style="color: #D32F2F;" onclick="queueRemove(${htmlJsArg(item.id)});">Удалить</button>
+              <button class="btn btn-flat btn-sm" style="color: var(--positive); margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
+              <button class="btn btn-flat btn-sm" style="color: var(--danger);" onclick="queueRemove(${htmlJsArg(item.id)});">Удалить</button>
             </td>
           </tr>`;
         });
         tbody.innerHTML = html;
       } catch (e) {
-        document.getElementById('queue-table-body').innerHTML = '<tr><td colspan="6" style="color: red; text-align: center;">Ошибка загрузки очереди</td></tr>';
+        document.getElementById('queue-table-body').innerHTML = '<tr><td colspan="6" style="color: var(--danger); text-align: center;">Ошибка загрузки очереди</td></tr>';
       }
     }
 
@@ -2053,7 +1997,7 @@
       try {
         const res = await fetch('/api/station/1/queue/play_now/' + id, { method: 'POST' });
         const data = await res.json();
-        showSnackbar(data.message || 'Трек запущен прямо сейчас');
+        showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек выбран' : 'Не удалось включить трек'));
         setTimeout(loadQueue, 500);
         setTimeout(fetchNowPlaying, 800);
       } catch (e) {
@@ -2073,27 +2017,43 @@
     }
 
     async function clearQueue() {
-      if (!confirm('Очистить очередь полностью? Музыка продолжит играть из ротации медиатеки.')) return;
+      if (!confirm('Заменить очередь новой подборкой? Ожидающие заказы будут отменены.')) return;
       try {
         const res = await fetch('/api/station/1/queue/clear', { method: 'POST' });
         const data = await res.json();
-        showSnackbar(data.message || (data.success ? 'Очередь очищена' : 'Не удалось очистить очередь'));
+        showSnackbar(data.message || (data.success ? 'Очередь пересоздана' : 'Не удалось пересоздать очередь'));
         loadQueue();
         loadQueuePreview();
       } catch (e) {
-        showSnackbar('Ошибка очистки очереди');
+        showSnackbar('Не удалось пересоздать очередь');
       }
+    }
+
+    async function saveJingleConfig(event) {
+      event.preventDefault();
+      const enabled = document.getElementById('jingle-enabled').checked;
+      const interval = document.getElementById('jingle-interval').valueAsNumber;
+      try {
+        const res = await fetch('/api/jingles/config', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({enabled, interval})
+        });
+        const result = await res.json();
+        showSnackbar(res.ok && result.success ? 'Настройки сохранены' : result.error || 'Ошибка сохранения');
+      } catch (e) { showSnackbar('Не удалось сохранить настройки'); }
     }
 
     async function loadJingles() {
       try {
         const res = await fetch('/api/jingles');
         const data = await res.json();
+        document.getElementById('jingle-enabled').checked = data.config.enabled;
+        document.getElementById('jingle-interval').value = data.config.interval;
         const jingles = data.jingles || [];
         const tbody = document.getElementById('jingles-table-body');
 
         if (jingles.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #757575;">Джинглы не найдены в папке Jingles</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">Нет джинглов</td></tr>';
           return;
         }
 
@@ -2101,7 +2061,7 @@
         jingles.forEach(j => {
           html += `<tr>
             <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
-            <td style="color: #757575;">${escapeHtml(j.size_mb || 0)} МБ</td>
+            <td style="color: var(--muted);">${escapeHtml(j.size_mb || 0)} МБ</td>
             <td style="text-align: right; white-space: nowrap;">
               <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с джинглом" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'jingle', ${htmlJsArg(j.id)});">⋯</button>
             </td>
@@ -2109,29 +2069,7 @@
         });
         tbody.innerHTML = html;
       } catch (e) {
-        document.getElementById('jingles-table-body').innerHTML = '<tr><td colspan="3" style="color: red; text-align: center;">Ошибка загрузки джинглов</td></tr>';
-      }
-    }
-
-    async function playSingleJingle(id) {
-      if (isJingleDebounce) {
-        showSnackbar('Джингл уже подается в эфир, подождите...');
-        return;
-      }
-      isJingleDebounce = true;
-      try {
-        const res = await fetch('/api/jingles/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, jingle_id: id }) });
-        const data = await res.json();
-        if (data && data.success) {
-          showSnackbar(data.message || 'Джингл запущен в эфир со сведением!');
-        } else {
-          showSnackbar((data && data.error) || 'Не удалось запустить джингл');
-        }
-        setTimeout(fetchNowPlaying, 800);
-      } catch (e) {
-        showSnackbar('Ошибка запуска джингла');
-      } finally {
-        setTimeout(() => { isJingleDebounce = false; }, 3000);
+        document.getElementById('jingles-table-body').innerHTML = '<tr><td colspan="3" style="color: var(--danger); text-align: center;">Ошибка загрузки джинглов</td></tr>';
       }
     }
 
@@ -2165,7 +2103,7 @@
         const res = await fetch('/api/jingles/upload', { method: 'POST', body: fd });
         const data = await res.json();
         if (data.success) {
-          showSnackbar('Джингл успешно загружен');
+          showSnackbar('Джингл загружен');
           input.value = '';
           loadJingles();
         } else {
@@ -2403,10 +2341,9 @@
           fullLibrary = await res.json();
         }
         document.getElementById('top-tracks').textContent = 'Песен: ' + fullLibrary.length;
-        currentFilteredLibrary = fullLibrary || [];
-        renderLibraryPage(1);
+        filterLibrary();
       } catch (e) {
-        document.getElementById('library-table-body').innerHTML = '<tr><td colspan="6" style="color: red; text-align: center;">Ошибка загрузки фонотеки</td></tr>';
+        document.getElementById('library-table-body').innerHTML = '<tr><td colspan="6" style="color: var(--danger); text-align: center;">Ошибка загрузки фонотеки</td></tr>';
       }
     }
 
@@ -2435,7 +2372,7 @@
       document.getElementById('library-count-subtitle').textContent = 'Всего композиций: ' + fullLibrary.length + (totalItems !== fullLibrary.length ? ' (найдено: ' + totalItems + ')' : '');
 
       if (!currentFilteredLibrary || totalItems === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #757575;">Песни не найдены</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">Песни не найдены</td></tr>';
         if (paginBox) paginBox.style.display = 'none';
         return;
       }
@@ -2454,9 +2391,9 @@
         html += `<tr>
           <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
           <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-          <td style="color: #f2c458;">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
-          <td style="color: #757575;">${escapeHtml(item.album || '')}</td>
-          <td style="color: #757575;">${formatTime(item.duration)}</td>
+          <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
+          <td style="color: var(--muted);">${escapeHtml(item.album || '')}</td>
+          <td style="color: var(--muted);">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
             <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с треком" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'track', ${htmlJsArg(item.request_id || item.id)});">⋯</button>
           </td>
@@ -2464,7 +2401,6 @@
       });
       tbody.innerHTML = html;
 
-      // Настройка панели пагинации
       if (paginBox) paginBox.style.display = 'flex';
       if (pageInfo) {
         pageInfo.textContent = `Показано ${startIdx + 1}–${endIdx} из ${totalItems} (Стр. ${libraryCurrentPage} из ${totalPages})`;
@@ -2525,24 +2461,29 @@
       try {
         const res = await fetch('/api/station/1/request/' + reqId, { method: 'POST' });
         const data = await res.json();
-        showSnackbar(data.message || 'Трек добавлен в очередь вещания');
+        showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек добавлен в очередь' : 'Не удалось добавить трек'));
+        if (data.success) loadQueuePreview();
       } catch (e) {
         showSnackbar('Ошибка при заказе трека');
       }
     }
 
     let ipStatsRequest = 0;
-    async function loadIpStats() {
+    async function loadIpStats(quiet = false) {
       const tbody = document.getElementById('ipstats-table-body');
       const requestId = ++ipStatsRequest;
       const days = document.getElementById('ipstats-period').value;
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#757575;">Загрузка...</td></tr>';
+      if (!quiet) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color: var(--muted);">Загрузка...</td></tr>';
       try {
         const res = await fetch('/api/station/1/ip_stats?days=' + encodeURIComponent(days), {cache: 'no-store'});
         const data = await res.json();
         if (requestId !== ipStatsRequest) return;
         if (!res.ok || data.error) throw new Error(data.error || 'Ошибка загрузки');
 
+        const note = document.getElementById('ipstats-note');
+        const missing = data.unattributed_connections || 0;
+        note.hidden = !missing;
+        note.textContent = missing ? `Без IP: ${missing}. Эти подключения учтены только в итогах.` : '';
         const cardOnline = document.getElementById('stat-card-online');
         const cardUnique = document.getElementById('stat-card-unique');
         const cardConnections = document.getElementById('stat-card-connections');
@@ -2555,7 +2496,7 @@
         if (cardHours) cardHours.textContent = data.total_hours_str || '0ч 0м';
 
         if (!data.items || data.items.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#757575;">Нет данных о подключениях</td></tr>';
+          if (!quiet) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color: var(--muted);">Нет данных о подключениях</td></tr>';
           return;
         }
         let html = '';
@@ -2565,21 +2506,21 @@
             : '<span class="listener-status listener-offline">Офлайн</span>';
 
           const actionBtn = (ip.is_online && ip.client_id)
-            ? `<button class="btn btn-flat btn-sm" style="color:#d32f2f;padding:2px 8px;font-size:12px;" onclick="kickListener(${htmlJsArg(ip.client_id)}, ${htmlJsArg(ip.ip)})">Отключить</button>`
-            : (ip.is_online && ip.active_sessions > 1 ? '<span title="Несколько подключений с одного IP">Несколько сессий</span>' : '<span style="color:#bdbdbd;">—</span>');
+            ? `<button class="btn btn-flat btn-sm" style="color: var(--danger);padding:2px 8px;font-size:12px;" onclick="kickListener(${htmlJsArg(ip.client_id)}, ${htmlJsArg(ip.ip)})">Отключить</button>`
+            : (ip.is_online && ip.active_sessions > 1 ? '<span title="Несколько подключений с одного IP">Несколько сессий</span>' : '<span style="color: var(--muted);">—</span>');
 
           const rawUa = escapeHtml(ip.raw_user_agent || '');
 
           html += `<tr>
-            <td style="font-family:monospace;font-size:13px;font-weight:600;color:#212121;">${escapeHtml(ip.ip)}</td>
-            <td style="font-size:13px;color:#424242;">${escapeHtml(ip.location)}</td>
-            <td style="font-size:13px;color:#f2c458;" title="${rawUa}">${escapeHtml(ip.user_agent)}</td>
-            <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.connections)}</td>
-            <td style="text-align:center;font-size:13px;font-weight:600;color:#2e7d32;">${escapeHtml(ip.traffic_str)}</td>
-            <td style="text-align:center;font-size:13px;color:#616161;">${escapeHtml(ip.duration_str)}</td>
-            <td style="color:#757575;font-size:12px;">${escapeHtml(ip.last_seen)}</td>
-            <td style="text-align:center;">${statusBadge}</td>
-            <td style="text-align:center;">${actionBtn}</td>
+            <td data-label="IP" style="font-family:monospace;font-size:13px;font-weight:600;color: var(--text);">${escapeHtml(ip.ip)}</td>
+            <td data-label="Локация" style="font-size:13px;color: var(--text);">${escapeHtml(ip.location)}</td>
+            <td data-label="Плеер" style="font-size:13px;color:var(--accent);" title="${rawUa}">${escapeHtml(ip.user_agent)}</td>
+            <td data-label="Подключений" style="text-align:center;font-size:13px;color: var(--muted);">${escapeHtml(ip.connections)}</td>
+            <td data-label="Трафик" style="text-align:center;font-size:13px;font-weight:600;color: var(--positive);">${escapeHtml(ip.traffic_str)}</td>
+            <td data-label="Время" style="text-align:center;font-size:13px;color: var(--muted);">${escapeHtml(ip.duration_str)}</td>
+            <td data-label="Последний сеанс" style="color: var(--muted);font-size:12px;">${escapeHtml(ip.last_seen)}</td>
+            <td data-label="Статус" style="text-align:center;">${statusBadge}</td>
+            <td data-label="" style="text-align:center;">${actionBtn}</td>
           </tr>`;
         });
         tbody.innerHTML = html;
@@ -2588,7 +2529,7 @@
         ['stat-card-online', 'stat-card-unique', 'stat-card-connections', 'stat-card-traffic', 'stat-card-hours'].forEach(id => {
           document.getElementById(id).textContent = '—';
         });
-        tbody.innerHTML = '<tr><td colspan="9" style="color:red;text-align:center;">Ошибка загрузки</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="color: var(--danger);text-align:center;">Ошибка загрузки</td></tr>';
       }
     }
 
@@ -2615,7 +2556,7 @@
         const tbody = document.getElementById('history-table-body');
 
         if (!list || list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #757575;">История эфира пуста</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--muted);">История эфира пуста</td></tr>';
           return;
         }
 
@@ -2628,129 +2569,31 @@
           html += `<tr>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(song.title || song.text || 'Трек')}</td>
-            <td style="color: #f2c458;">${escapeHtml(primaryArtist(song.artist) || 'FaeroFM')}</td>
-            <td style="color: #757575;">${escapeHtml(playedAt)}</td>
+            <td style="color: var(--accent);">${escapeHtml(primaryArtist(song.artist) || 'FaeroFM')}</td>
+            <td style="color: var(--muted);">${escapeHtml(playedAt)}</td>
           </tr>`;
         });
         tbody.innerHTML = html;
       } catch (e) {
-        document.getElementById('history-table-body').innerHTML = '<tr><td colspan="4" style="color: red; text-align: center;">Ошибка загрузки истории</td></tr>';
+        document.getElementById('history-table-body').innerHTML = '<tr><td colspan="4" style="color: var(--danger); text-align: center;">Ошибка загрузки истории</td></tr>';
       }
     }
 
 
-    // Sound & DSP
-    async function loadSoundConfig() {
+    async function restartBroadcast(button) {
+      if (!confirm('Перезапустить эфир? Поток ненадолго прервётся.')) return;
+      button.disabled = true;
       try {
-        const res = await fetch('/api/sound/config');
-        const c = await res.json();
-        const setVal = (id, lbl, val, prefix) => {
-          const el = document.getElementById(id);
-          const lb = document.getElementById(lbl);
-          if (el && val !== undefined) el.value = val;
-          if (lb && val !== undefined) lb.innerText = (prefix || '') + val;
-        };
-        const fallback = (value, defaultValue) => value == null ? defaultValue : value;
-        setVal('cfg-crossfade', 'lbl-crossfade', fallback(c.crossfade_duration, 3.5));
-        setVal('cfg-fadein', 'lbl-fadein', fallback(c.fade_in, 2.5));
-        setVal('cfg-fadeout', 'lbl-fadeout', fallback(c.fade_out, 3.0));
-        setVal('cfg-silence', 'lbl-silence', fallback(c.silence_threshold, -45));
-        setVal('cfg-comp-thresh', 'lbl-comp-thresh', fallback(c.compressor_threshold, -13));
-        setVal('cfg-comp-gain', 'lbl-comp-gain', fallback(c.compressor_gain, 1.5), '+');
-        setVal('cfg-limiter', 'lbl-limiter', fallback(c.limiter_threshold, -1.0));
-      } catch (e) {}
-    }
-
-    async function saveSoundConfig() {
-      const payload = {
-        crossfade_duration: parseFloat(document.getElementById('cfg-crossfade').value),
-        fade_in: parseFloat(document.getElementById('cfg-fadein').value),
-        fade_out: parseFloat(document.getElementById('cfg-fadeout').value),
-        silence_threshold: parseFloat(document.getElementById('cfg-silence').value),
-        compressor_threshold: parseFloat(document.getElementById('cfg-comp-thresh').value),
-        compressor_gain: parseFloat(document.getElementById('cfg-comp-gain').value),
-        limiter_threshold: parseFloat(document.getElementById('cfg-limiter').value)
-      };
-      try {
-        showSnackbar('Применение параметров DSP...');
-        const res = await fetch('/api/sound/config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const d = await res.json();
-        showSnackbar(d.message || d.error || (d.success
-          ? 'Параметры DSP сохранены и применены в эфир!'
-          : 'Не удалось сохранить параметры DSP'));
-      } catch (e) {
-        showSnackbar('Ошибка сохранения параметров');
-      }
-    }
-
-    // Logs
-    let currentLogType = 'liquidsoap';
-
-    async function loadLogs(type) {
-      currentLogType = type || 'liquidsoap';
-      ['liquidsoap', 'icecast', 'panel'].forEach(t => {
-        const btn = document.getElementById('btn-log-' + t);
-        if (btn) {
-          if (t === currentLogType) {
-            btn.classList.add('btn-raised');
-            btn.classList.remove('btn-flat');
-          } else {
-            btn.classList.remove('btn-raised');
-            btn.classList.add('btn-flat');
-          }
-        }
-      });
-      const viewer = document.getElementById('log-viewer');
-      if (!viewer) return;
-      try {
-        const res = await fetch('/api/logs/' + currentLogType);
-        const d = await res.json();
-        viewer.innerText = d.log || 'Лог пуст.';
-        viewer.scrollTop = viewer.scrollHeight;
-      } catch (e) {
-        viewer.innerText = 'Ошибка получения журнала.';
-      }
-    }
-
-    // Services
-    async function loadServices() {
-      try {
-        const res = await fetch('/api/services/status');
-        const data = await res.json();
-        const svcs = data.services || {};
-        for (const [name, active] of Object.entries(svcs)) {
-          const el = document.getElementById('status-' + name);
-          if (el) {
-            el.innerHTML = active
-              ? '<span class="badge" style="background:#2E7D32; color:#fff;">Активен</span>'
-              : '<span class="badge" style="background:#D32F2F; color:#fff;">Остановлен</span>';
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function restartServiceByName(svc) {
-      if (!confirm('Перезапустить системную службу ' + svc + '?')) return;
-      try {
-        showSnackbar('Перезапуск ' + svc + '...');
         const res = await fetch('/api/services/restart', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ service: svc })
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({service: 'faerofm-engine'})
         });
-        const d = await res.json();
-        if (d.success) {
-          showSnackbar('Служба ' + svc + ' перезапускается');
-          setTimeout(loadServices, 2500);
-        } else {
-          showSnackbar(d.error || 'Ошибка перезапуска');
-        }
+        const data = await res.json();
+        showSnackbar(res.ok && data.success ? 'Перезапуск эфира…' : 'Не удалось перезапустить эфир');
       } catch (e) {
-        showSnackbar('Сбой запроса перезапуска');
+        showSnackbar('Не удалось перезапустить эфир');
+      } finally {
+        setTimeout(() => { button.disabled = false; updateStudioHealth(); }, 5000);
       }
     }
 
@@ -2773,30 +2616,22 @@
     function refreshAllData() {
       fetchNowPlaying();
       loadQueuePreview();
-      updateTrackCount();
       const active = document.querySelector('.tab-panel.active');
-      if (active) {
-        const id = active.id.replace('tab-', '');
-        if (id === 'queue') loadQueue();
-        if (id === 'jingles') loadJingles();
-        if (id === 'library') loadLibrary();
-        if (id === 'downloads') loadPlaylistSync();
-        if (id === 'history') loadHistory();
-        if (id === 'ipstats') loadIpStats();
-        if (id === 'sound') loadSoundConfig();
-        if (id === 'logs') loadLogs(currentLogType || 'liquidsoap');
-        if (id === 'services') loadServices();
-      }
-      showSnackbar('Данные обновлены');
+      if (active && active.id === 'tab-library') fullLibrary = [];
+      else updateTrackCount();
+      if (active) loadTab(active.id.slice(4));
+      updateStudioHealth();
     }
 
-    // Init
     fetchNowPlaying();
     updateStudioHealth();
     loadQueuePreview();
     updateTrackCount();
     setInterval(fetchNowPlaying, 2500);
     setInterval(updateStudioHealth, 30000);
+    setInterval(() => {
+      if (!document.hidden && document.querySelector('#tab-ipstats.active')) loadIpStats(true);
+    }, 15000);
     setInterval(loadQueuePreview, 5000);
     setInterval(updateTrackCount, 60000);
     setInterval(() => {
