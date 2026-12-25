@@ -7,8 +7,11 @@ import sys
 
 def main():
     source_password = os.environ.get("ICECAST_SOURCE_PASS", "")
-    if not re.fullmatch(r"[A-Za-z0-9]{16,}", source_password):
-        print("ICECAST_SOURCE_PASS must be at least 16 ASCII letters/digits",
+    pattern = r"[A-Za-z0-9]{16,}"
+    if os.environ.get("FAEROFM_LEGACY_SOURCE") == "1":
+        pattern = r"[A-Za-z0-9_.@-]{14,}"
+    if not re.fullmatch(pattern, source_password):
+        print("ICECAST_SOURCE_PASS does not match the configured format",
               file=sys.stderr)
         return 1
     # Import only after validation; server.py creates its configured directories.
