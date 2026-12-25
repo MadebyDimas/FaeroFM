@@ -12,10 +12,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail_suggestion(405);
 require_once __DIR__.'/lib/account.php';
 if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== fmScheme().'://fm.faero.top') fail_suggestion(403);
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 4096) fail_suggestion(413);
-[$accountStatus,$identity] = fmProfile();
-if (!$identity) fail_suggestion($accountStatus,'account');
-$expected = hash_hmac('sha256','song-suggestion',fmToken('Session'));
-if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || !hash_equals($expected, $_POST['csrf'])) fail_suggestion(403, 'session');
+if (isset($_POST['app_session'])) {
+    $token = $_POST['app_session'];
+    if (!is_string($token) || !preg_match('/^app_[a-f0-9]{64}$/D',$token)) fail_suggestion(403,'session');
+    require_once dirname(__DIR__,2).'/app/shared/id-http.php';
+    [$accountStatus,$result] = sharedIdRequest('fm',$token,fmScheme()==='https','app-profile',[],$_SERVER['HTTP_USER_AGENT'] ?? '');
+    $identity = $result['identity'] ?? null;
+    if ($accountStatus !== 200 || !$identity) fail_suggestion(403,'account');
+} else {
+    [$accountStatus,$identity] = fmProfile();
+    if (!$identity) fail_suggestion($accountStatus,'account');
+    $expected = hash_hmac('sha256','song-suggestion',fmToken('Session'));
+    if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || $expected === '' || !hash_equals($expected, $_POST['csrf'])) fail_suggestion(403, 'session');
+}
 if (!isset($_POST['song']) || !is_string($_POST['song'])) fail_suggestion(400);
 $song = trim($_POST['song']);
 if ($song === '' || !preg_match('//u', $song) || mb_strlen($song, 'UTF-8') > 200 || preg_match('/[\x00-\x1F\x7F]/', $song)) fail_suggestion(400);
