@@ -114,7 +114,7 @@ header("Expires: 0");
                         <div class="client-row">
                             <div class="fm-content-text">
                                 <h2 class="fm-section-title">Cardputer Zero</h2>
-                                Debian arm64 · Автор: <a href="https://github.com/AdvaScript" target="_blank" rel="noopener noreferrer">AdvaScriptCC</a>
+                                Автор: <a href="https://t.me/advascriptcc" target="_blank" rel="noopener noreferrer">AdvaScriptCC</a>
                             </div>
                             <div class="client-actions">
                                 <a class="cta-btn y-btn-grad2" href="https://cardputer.cc/#/apps/FAFM" target="_blank" rel="noopener noreferrer">.deb (Cardputer Store)</a>
