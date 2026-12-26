@@ -43,7 +43,8 @@ header("Expires: 0");
             display: block; box-sizing: border-box; width: 100%;
             font-size: 13px; padding: 5px 16px !important; text-decoration: none;
         }
-        .client-actions .cta-btn + .cta-btn { margin-top: 6px; }
+        .client-actions .client-proxy { display: inline-block; margin-top: 5px; font-size: 12px; color: #dedbd2 !important; }
+        .client-actions .client-proxy:hover { color: #fcc42e !important; }
         @media (max-width: 640px) {
             .client-row { display: block; }
             .client-actions { width: 100%; margin-top: 10px; }
@@ -70,7 +71,7 @@ header("Expires: 0");
                                 Windows XP и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore</a>
+                                <a class="cta-btn y-btn-grad2" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">.exe (LunaStore)</a>
                             </div>
                         </div>
                         <div class="client-row">
@@ -79,8 +80,8 @@ header("Expires: 0");
                                 macOS 10.6 и новее · Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="/files/downloads/FaeroFMForMac.dmg">Скачать с прокси</a>
-                                <a class="cta-btn y-btn-grad2" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">Прямая ссылка (DMG)</a>
+                                <a class="cta-btn y-btn-grad2" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">.dmg</a>
+                                <a class="client-proxy" href="/files/downloads/FaeroFMForMac.dmg">С прокси</a>
                             </div>
                         </div>
                         <div class="client-row">
@@ -89,7 +90,7 @@ header("Expires: 0");
                                 Android 4.0 и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="/clientss/rel.apk">Скачать APK</a>
+                                <a class="cta-btn y-btn-grad2" href="/clientss/rel.apk">.apk</a>
                             </div>
                         </div>
                         <div class="client-row">
@@ -98,7 +99,7 @@ header("Expires: 0");
                                 iOS 6 · Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub</a>
+                                <a class="cta-btn y-btn-grad2" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">.ipa (GitHub)</a>
                             </div>
                         </div>
                         <div class="client-row">
@@ -107,7 +108,16 @@ header("Expires: 0");
                                 Windows Phone 8 / Windows 10 Mobile · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="/clientss/lat.appx">Скачать APPX</a>
+                                <a class="cta-btn y-btn-grad2" href="/clientss/lat.appx">.appx</a>
+                            </div>
+                        </div>
+                        <div class="client-row">
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">Cardputer Zero</h2>
+                                Debian arm64 · Автор: <a href="https://github.com/AdvaScript" target="_blank" rel="noopener noreferrer">AdvaScriptCC</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="cta-btn y-btn-grad2" href="https://cardputer.cc/#/apps/FAFM" target="_blank" rel="noopener noreferrer">.deb (Cardputer Store)</a>
                             </div>
                         </div>
                     </div>
