@@ -117,7 +117,7 @@ header("Expires: 0");
                                 Автор: <a href="https://t.me/advascriptcc" target="_blank" rel="noopener noreferrer">AdvaScriptCC</a>
                             </div>
                             <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="https://cardputer.cc/#/apps/FAFM" target="_blank" rel="noopener noreferrer">.deb (Cardputer Store)</a>
+                                <a class="cta-btn y-btn-grad2" href="https://cardputer.cc/#/apps/FAFM" target="_blank" rel="noopener noreferrer">CardputerZero Store</a>
                             </div>
                         </div>
                     </div>
