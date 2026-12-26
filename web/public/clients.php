@@ -26,152 +26,30 @@ header("Expires: 0");
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
-        /* Square buttons */
-        button,
-        input[type="button"],
-        input[type="submit"],
-        input[type="reset"],
-        .cta-btn,
-        button.cta-btn,
-        .y-btn-grad2 {
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            border-radius: 0 !important;
-            -webkit-border-radius: 0 !important;
-            -moz-border-radius: 0 !important;
+        .client-back { display: inline-block; margin-bottom: 16px; color: #ccc !important; }
+        .client-list { background: #111; border: 1px solid #303030; }
+        .client-row { display: flex; align-items: center; padding: 16px 20px; color: #bbb; font-size: 13px; line-height: 1.5; }
+        .client-row + .client-row { border-top: 1px solid #303030; }
+        .client-row:hover { background: #181818; }
+        .client-row svg { float: left; margin-right: 16px; color: #fcc42e; }
+        .client-info { flex: 1; }
+        .client-info h2 { margin: 0 0 3px; color: #fff; font-size: 18px; line-height: 1.3; }
+        .client-info a, .client-alt { color: #ddd !important; text-decoration: underline; }
+        .client-row a:hover, .client-back:hover { color: #fcc42e !important; }
+        .client-actions { text-align: center; margin-left: 12px; }
+        .client-actions .client-link {
+            display: block; box-sizing: border-box; width: 164px; padding: 10px 6px;
+            background: #fcc42e; color: #151000 !important; font-size: 14px; font-weight: bold; text-decoration: none !important;
         }
-
-        .client-category {
-            background: #111111;
-            border: 1px solid #333333;
-            padding: 16px 20px;
-            margin-bottom: 20px;
-            box-sizing: border-box;
-        }
-        .client-category-title {
-            font-size: 17px;
-            font-weight: bold;
-            color: #fcc42e;
-            margin-bottom: 8px;
-            border-bottom: 1px solid #292929;
-            padding-bottom: 6px;
-        }
-        .client-category-desc {
-            font-size: 13px;
-            color: #dedbd2;
-            line-height: 1.6;
-            margin-bottom: 12px;
-        }
-        .client-category-desc a,
-        .client-category-desc a:visited {
-            color: #dedbd2 !important;
-            text-decoration: underline !important;
-            transition: color 0.15s ease;
-        }
-        .client-category-desc a:hover {
-            color: #fcc42e !important;
-            text-decoration: underline !important;
-        }
-        .client-category-list {
-            margin: 8px 0 14px 18px;
-            padding: 0;
-            color: #dedbd2;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        .client-category-list li {
-            margin-bottom: 4px;
-        }
-        .url-box {
-            background: #000000;
-            border: 1px solid #d49f05;
-            padding: 8px 12px;
-            font-family: 'Consolas', 'Courier New', monospace !important;
-            font-size: 13px;
-            color: #fcc42e;
-            word-break: break-all;
-            margin: 8px 0 12px 0;
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .action-row {
-            margin-top: 10px;
-        }
-        .action-row a, .action-row button {
-            display: inline-block;
-            margin-right: 10px;
-            margin-bottom: 6px;
-            text-decoration: none;
-        }
-        .client-badge {
-            display: inline-block;
-            background: #222222;
-            border: 1px solid #444444;
-            color: #fcc42e;
-            font-size: 11px;
-            padding: 2px 8px;
-            margin-left: 8px;
-            vertical-align: middle;
-            font-weight: normal;
-        }
-        .client-badge-dev {
-            color: #ff9900;
-            border-color: #774400;
-        }
-        .client-note {
-            font-size: 12px;
-            color: #888888;
-            margin-top: 8px;
-            line-height: 1.4;
-        }
-
-        /* Mobile adaptation (<= 768px) */
-        @media screen and (max-width: 768px) {
-            .client-category {
-                padding: 12px 14px !important;
-                margin-bottom: 14px !important;
-            }
-            .client-category-title {
-                font-size: 15px !important;
-                line-height: 1.35 !important;
-                margin-bottom: 8px !important;
-            }
-            .client-badge {
-                display: inline-block !important;
-                margin-left: 0 !important;
-                margin-top: 4px !important;
-                font-size: 10.5px !important;
-                padding: 1px 6px !important;
-            }
-            .client-category-desc {
-                font-size: 12.5px !important;
-                line-height: 1.5 !important;
-                margin-bottom: 8px !important;
-            }
-            .client-category-list {
-                margin: 6px 0 10px 16px !important;
-                font-size: 12.5px !important;
-                line-height: 1.5 !important;
-            }
-            .client-category-list li {
-                margin-bottom: 4px !important;
-            }
-            .action-row {
-                margin-top: 8px !important;
-            }
-            .action-row a, .action-row button {
-                display: block !important;
-                width: 100% !important;
-                box-sizing: border-box !important;
-                text-align: center !important;
-                padding: 7px 10px !important;
-                font-size: 12.5px !important;
-                margin-right: 0 !important;
-                white-space: normal !important;
-                line-height: 1.35 !important;
-            }
+        .client-actions .client-link:hover { background: #ffda69; color: #000 !important; }
+        .client-alt { display: block; margin-top: 6px; }
+        @media (max-width: 640px) {
+            .client-row { display: block; padding: 14px; }
+            .client-row svg { margin-right: 10px; width: 30px; }
+            .client-info { overflow: hidden; }
+            .client-actions { margin: 12px 0 0; }
+            .client-actions .client-link { width: 100%; padding: 12px 0; }
+            .client-alt { padding: 5px 0; }
         }
     </style>
 </head>
@@ -181,78 +59,59 @@ header("Expires: 0");
 
                 <!-- CONTENT CARD -->
                 <div class="fm-content-card">
-                    <div style="margin-bottom: 18px;">
-                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
-                            Вернуться к плееру
-                        </a>
-                    </div>
-
+                    <a class="client-back" href="/" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;">← Вернуться к плееру</a>
                     <h1 class="fm-page-title">Клиенты FaeroFM</h1>
-
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            FaeroFM для Mac
+                    <div class="client-list">
+                        <div class="client-row">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5l18-3v20L3 19z M11 4v16 M3 12h18"/></svg>
+                            <div class="client-info">
+                                <h2>Windows</h2>
+                                Windows XP и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="client-link" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore ↗</a>
+                            </div>
                         </div>
-                        <div class="client-category-desc">
-                            Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>. ОС: macOS 10.6 и новее.
+                        <div class="client-row">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v14H2z M2 14h20 M12 18v3 M8 21h8"/></svg>
+                            <div class="client-info">
+                                <h2>Mac</h2>
+                                macOS 10.6 и новее · Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="client-link" href="/files/downloads/FaeroFMForMac.dmg">Скачать с прокси</a>
+                                <a class="client-alt" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">Прямая ссылка (DMG)</a>
+                            </div>
                         </div>
-                        <div class="action-row">
-                            <a href="/files/downloads/FaeroFMForMac.dmg" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;">
-                                Скачать с прокси
-                            </a>
-                            <a href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                Скачать по прямой ссылке
-                            </a>
+                        <div class="client-row">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 16 0z M8 4L6 1 M16 4l2-3 M8 8h.1 M16 8h.1 M4 14v5h16v-5 M8 19v3 M16 19v3"/></svg>
+                            <div class="client-info">
+                                <h2>Android</h2>
+                                Android 4.0 и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="client-link" href="/clientss/rel.apk">Скачать APK</a>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            FaeroFM для iOS
+                        <div class="client-row">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2z M10 5h4 M12 19h.1"/></svg>
+                            <div class="client-info">
+                                <h2>iOS</h2>
+                                iOS 6 · Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="client-link" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                            </div>
                         </div>
-                        <div class="client-category-desc">
-                            Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>. ОС: iOS 6.
-                        </div>
-                        <div class="action-row">
-                            <a href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 6px 18px !important;" rel="noopener noreferrer">
-                                GitHub
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            FaeroFM для Windows
-                        </div>
-                        <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows XP и новее.
-                        </div>
-                        <div class="action-row">
-                            <a href="//lunastore.app/app.php?id=664" target="_blank" class="cta-btn y-btn-grad2" rel="noopener noreferrer">LunaStore</a>
-                        </div>
-                    </div>
-
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            FaeroFM для Windows Phone
-                        </div>
-                        <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Windows Phone 8 / Windows 10 Mobile.
-                        </div>
-                        <div class="action-row">
-                            <a href="/clientss/lat.appx" class="cta-btn y-btn-grad2">Скачать</a>
-                        </div>
-                    </div>
-
-                    <div class="client-category">
-                        <div class="client-category-title">
-                            FaeroFM для Android
-                        </div>
-                        <div class="client-category-desc">
-                            Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>. ОС: Android 4.0 и новее.
-                        </div>
-                        <div class="action-row">
-                            <a href="/clientss/rel.apk" class="cta-btn y-btn-grad2">Скачать</a>
+                        <div class="client-row">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 2h12v20H6z M9 7h6v6H9z M12 7v6 M9 10h6 M11 19h2"/></svg>
+                            <div class="client-info">
+                                <h2>Windows Phone</h2>
+                                Windows Phone 8 / Windows 10 Mobile · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
+                            </div>
+                            <div class="client-actions">
+                                <a class="client-link" href="/clientss/lat.appx">Скачать APPX</a>
+                            </div>
                         </div>
                     </div>
                 </div>
