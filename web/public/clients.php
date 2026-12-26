@@ -26,28 +26,27 @@ header("Expires: 0");
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
-        .client-back { display: inline-block; margin-bottom: 16px; color: #ccc !important; }
-        .client-list { background: #111; border: 1px solid #303030; }
-        .client-row { display: flex; align-items: center; padding: 16px 20px; color: #bbb; font-size: 13px; line-height: 1.5; }
-        .client-row + .client-row { border-top: 1px solid #303030; }
-        .client-row:hover { background: #181818; }
-        .client-info { flex: 1; }
-        .client-info h2 { margin: 0 0 3px; color: #fff; font-size: 18px; line-height: 1.3; }
-        .client-info a, .client-alt { color: #ddd !important; text-decoration: underline; }
-        .client-row a:hover, .client-back:hover { color: #fcc42e !important; }
-        .client-actions { text-align: center; margin-left: 12px; }
-        .client-actions .client-link {
-            display: block; box-sizing: border-box; width: 164px; padding: 10px 6px;
-            background: #fcc42e; color: #151000 !important; font-size: 14px; font-weight: bold; text-decoration: none !important;
+        button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
+            border-radius: 0 !important;
+            -webkit-border-radius: 0 !important;
+            -moz-border-radius: 0 !important;
         }
-        .client-actions .client-link:hover { background: #ffda69; color: #000 !important; }
-        .client-alt { display: block; margin-top: 6px; }
+        .client-row { display: flex; align-items: center; padding: 12px 0; }
+        .client-row + .client-row { border-top: 1px solid #292929; }
+        .client-row .fm-content-text { flex: 1; margin-bottom: 0; }
+        .client-row .fm-section-title { margin: 0 0 4px; }
+        .client-actions { width: 180px; text-align: center; }
+        .client-actions .cta-btn {
+            display: block; box-sizing: border-box; width: 100%;
+            font-size: 13px; padding: 5px 16px !important; text-decoration: none;
+        }
+        .client-actions .cta-btn + .cta-btn { margin-top: 6px; }
         @media (max-width: 640px) {
-            .client-row { display: block; padding: 14px; }
-            .client-info { overflow: hidden; }
-            .client-actions { margin: 12px 0 0; }
-            .client-actions .client-link { width: 100%; padding: 12px 0; }
-            .client-alt { padding: 5px 0; }
+            .client-row { display: block; }
+            .client-actions { width: 100%; margin-top: 10px; }
         }
     </style>
 </head>
@@ -57,53 +56,58 @@ header("Expires: 0");
 
                 <!-- CONTENT CARD -->
                 <div class="fm-content-card">
-                    <a class="client-back" href="/" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;">Вернуться к плееру</a>
+                    <div style="margin-bottom: 18px;">
+                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
+                            Вернуться к плееру
+                        </a>
+                    </div>
+
                     <h1 class="fm-page-title">Клиенты FaeroFM</h1>
                     <div class="client-list">
                         <div class="client-row">
-                            <div class="client-info">
-                                <h2>Windows</h2>
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">Windows</h2>
                                 Windows XP и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore</a>
+                                <a class="cta-btn y-btn-grad2" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <div class="client-info">
-                                <h2>Mac</h2>
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">Mac</h2>
                                 macOS 10.6 и новее · Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="/files/downloads/FaeroFMForMac.dmg">Скачать с прокси</a>
-                                <a class="client-alt" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">Прямая ссылка (DMG)</a>
+                                <a class="cta-btn y-btn-grad2" href="/files/downloads/FaeroFMForMac.dmg">Скачать с прокси</a>
+                                <a class="cta-btn y-btn-grad2" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">Прямая ссылка (DMG)</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <div class="client-info">
-                                <h2>Android</h2>
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">Android</h2>
                                 Android 4.0 и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="/clientss/rel.apk">Скачать APK</a>
+                                <a class="cta-btn y-btn-grad2" href="/clientss/rel.apk">Скачать APK</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <div class="client-info">
-                                <h2>iOS</h2>
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">iOS</h2>
                                 iOS 6 · Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub</a>
+                                <a class="cta-btn y-btn-grad2" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <div class="client-info">
-                                <h2>Windows Phone</h2>
+                            <div class="fm-content-text">
+                                <h2 class="fm-section-title">Windows Phone</h2>
                                 Windows Phone 8 / Windows 10 Mobile · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="/clientss/lat.appx">Скачать APPX</a>
+                                <a class="cta-btn y-btn-grad2" href="/clientss/lat.appx">Скачать APPX</a>
                             </div>
                         </div>
                     </div>
