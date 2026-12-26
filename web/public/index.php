@@ -11,10 +11,6 @@ header("Vary: User-Agent, Accept-Encoding");
 
 // Route subpages if loaded through root index
 $reqPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
-if ($reqPath === '/account/app') {
-    require_once __DIR__.'/../app/shared/id-http.php';
-    sharedAppSession('fm');
-}
 if (in_array($reqPath, ['/account/login','/account/callback','/account/status','/account/auto'], true)) {
     require_once __DIR__.'/api/lib/account.php';
     fmAccountRoute($reqPath);
