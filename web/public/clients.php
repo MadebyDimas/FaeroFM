@@ -31,7 +31,6 @@ header("Expires: 0");
         .client-row { display: flex; align-items: center; padding: 16px 20px; color: #bbb; font-size: 13px; line-height: 1.5; }
         .client-row + .client-row { border-top: 1px solid #303030; }
         .client-row:hover { background: #181818; }
-        .client-row svg { float: left; margin-right: 16px; color: #fcc42e; }
         .client-info { flex: 1; }
         .client-info h2 { margin: 0 0 3px; color: #fff; font-size: 18px; line-height: 1.3; }
         .client-info a, .client-alt { color: #ddd !important; text-decoration: underline; }
@@ -45,7 +44,6 @@ header("Expires: 0");
         .client-alt { display: block; margin-top: 6px; }
         @media (max-width: 640px) {
             .client-row { display: block; padding: 14px; }
-            .client-row svg { margin-right: 10px; width: 30px; }
             .client-info { overflow: hidden; }
             .client-actions { margin: 12px 0 0; }
             .client-actions .client-link { width: 100%; padding: 12px 0; }
@@ -59,21 +57,19 @@ header("Expires: 0");
 
                 <!-- CONTENT CARD -->
                 <div class="fm-content-card">
-                    <a class="client-back" href="/" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;">← Вернуться к плееру</a>
+                    <a class="client-back" href="/" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;">Вернуться к плееру</a>
                     <h1 class="fm-page-title">Клиенты FaeroFM</h1>
                     <div class="client-list">
                         <div class="client-row">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5l18-3v20L3 19z M11 4v16 M3 12h18"/></svg>
                             <div class="client-info">
                                 <h2>Windows</h2>
                                 Windows XP и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore ↗</a>
+                                <a class="client-link" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">LunaStore</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v14H2z M2 14h20 M12 18v3 M8 21h8"/></svg>
                             <div class="client-info">
                                 <h2>Mac</h2>
                                 macOS 10.6 и новее · Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>
@@ -84,7 +80,6 @@ header("Expires: 0");
                             </div>
                         </div>
                         <div class="client-row">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 16 0z M8 4L6 1 M16 4l2-3 M8 8h.1 M16 8h.1 M4 14v5h16v-5 M8 19v3 M16 19v3"/></svg>
                             <div class="client-info">
                                 <h2>Android</h2>
                                 Android 4.0 и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
@@ -94,17 +89,15 @@ header("Expires: 0");
                             </div>
                         </div>
                         <div class="client-row">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2z M10 5h4 M12 19h.1"/></svg>
                             <div class="client-info">
                                 <h2>iOS</h2>
                                 iOS 6 · Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>
                             </div>
                             <div class="client-actions">
-                                <a class="client-link" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                                <a class="client-link" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">GitHub</a>
                             </div>
                         </div>
                         <div class="client-row">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 2h12v20H6z M9 7h6v6H9z M12 7v6 M9 10h6 M11 19h2"/></svg>
                             <div class="client-info">
                                 <h2>Windows Phone</h2>
                                 Windows Phone 8 / Windows 10 Mobile · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
