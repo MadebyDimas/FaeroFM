@@ -353,6 +353,10 @@ if (function_exists('get_fm_status')) {
                 <!-- DESCRIPTION TEXT -->
                 <div class="intro-text" style="text-align: center; margin-top: 15px; margin-bottom: 15px;">
                    <?= fmEsc(FM_DESCRIPTION) ?>
+                   <?php
+                   $intro = dirname(__DIR__).'/app/faero/intro.php';
+                   if (is_file($intro)) include $intro;
+                   ?>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>
