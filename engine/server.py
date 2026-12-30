@@ -3350,6 +3350,7 @@ def main():
         logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler(),
             RotatingFileHandler(PANEL_LOG, maxBytes=2**20, backupCount=2)])
         radio.generate_radio_liq()
+        Path('/run/station/ready').touch()
     app = make_app()
     app.on_startup.append(start_background_tasks)
     app.on_cleanup.append(cleanup_background_tasks)

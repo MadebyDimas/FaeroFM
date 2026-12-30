@@ -1,4 +1,6 @@
 <?php
+$docSite = htmlspecialchars(getenv('FM_SITE_URL') ?: 'http://fm.faero.top', ENT_QUOTES, 'UTF-8');
+$docStream = htmlspecialchars(getenv('FM_STREAM_URL') ?: 'http://potok.faero.top/', ENT_QUOTES, 'UTF-8');
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -266,7 +268,7 @@ header("Expires: 0");
             • <a href="#api-top">8. Топ-10 заказов недели</a><br>
             • <a href="#api-rating">9. Рейтинги и голосование за треки</a><br>
             • <a href="#api-art">10. Получение обложек альбомов</a><br>
-            • <a href="#api-suggest">11. Предложить песню</a>
+            <?php if (!getenv('FM_STANDALONE')): ?>• <a href="#api-suggest">11. Предложить песню</a><?php endif; ?>
         </div>
 
         <!-- РАЗДЕЛ 1: ОБЩИЕ ПРИНЦИПЫ -->
@@ -276,8 +278,8 @@ header("Expires: 0");
                 Открытые API FaeroFM не требуют ключа или регистрации. Ниже приведены HTTP-адреса, совместимые со старыми клиентами.
             </div>
             <ul class="api-general-list">
-                <li><strong>API сайта:</strong> <code>http://fm.faero.top</code></li>
-                <li><strong>Аудиопоток:</strong> <code>http://potok.faero.top/</code></li>
+                <li><strong>API сайта:</strong> <code><?= $docSite ?></code></li>
+                <li><strong>Аудиопоток:</strong> <code><?= $docStream ?></code></li>
                 <li><strong>Формат:</strong> методы состояния, каталога и заказов возвращают JSON в UTF-8; поток, обложки и плейлисты возвращаются в своих форматах.</li>
                 <li><strong>Параметры:</strong> API заказов принимает параметры в URL, форме POST или JSON.</li>
                 <li><strong>HTTPS:</strong> также поддерживается. Для страниц, открытых по HTTPS, используйте HTTPS и для запросов API и потока, иначе браузер может блокировать их. HTTP не шифрует данные.</li>
@@ -298,8 +300,8 @@ header("Expires: 0");
             <div style="margin-top: 10px;">
                 <span class="badge-stream">STREAM</span> <strong>Основной аудиопоток (MP3 192 kbps):</strong>
             </div>
-            <div class="url-box">http://potok.faero.top</div>
-            <div class="url-box">http://potok.faero.top/radio.mp3</div>
+            <div class="url-box"><?= $docStream ?></div>
+            <?php if (!getenv('FM_STREAM_URL')): ?><div class="url-box">http://potok.faero.top/radio.mp3</div><?php endif; ?>
 
             <table class="param-table">
                 <tr><th>Параметр</th><th>Значение</th><th>Описание</th></tr>
@@ -315,7 +317,7 @@ header("Expires: 0");
             </div>
             <div class="code-box">icy-name: FaeroFM - old hits. Good memories.
 icy-description: FaeroFM - радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!
-icy-url: http://fm.faero.top
+icy-url: <?= $docSite ?>
 icy-genre: Retro, Dance 2000s
 icy-br: 192
 icy-metaint: 16000</div>
@@ -323,8 +325,8 @@ icy-metaint: 16000</div>
             <div style="margin-top: 14px;">
                 <span class="badge-get">GET</span> <strong>Файлы плейлистов для медиаплееров:</strong>
             </div>
-            <div class="url-box">http://fm.faero.top/playlist.m3u</div>
-            <div class="url-box">http://fm.faero.top/playlist.pls</div>
+            <div class="url-box"><?= $docSite ?>/playlist.m3u</div>
+            <div class="url-box"><?= $docSite ?>/playlist.pls</div>
             <div class="api-category-desc">
                 Оба файла содержат ссылку на поток и название песни на момент скачивания. M3U также содержит ссылку на обложку FaeroFM; её отображение зависит от плеера. PLS не имеет стандартного поля обложки. Текущие названия песен плеер может получать непосредственно из ICY-метаданных потока.
             </div>
@@ -341,7 +343,7 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/status.php</div>
+            <div class="url-box"><?= $docSite ?>/api/status.php</div>
 
             <div class="api-category-desc">
                 <strong>Рекомендуемая частота опроса:</strong> один раз в 5–10 секунд. Сервер кэширует ответ на ~3 секунды для предотвращения перегрузки бэкенда.
@@ -356,7 +358,7 @@ icy-metaint: 16000</div>
   "album": "A Head Full of Dreams",
   "cover": "/cache/covers/9a810c91c1c22756c32c4dc4580e4649.jpg",
   "bitrate": "192 kbps MP3",
-  "stream_url": "//potok.faero.top",
+  "stream_url": "<?= $docStream ?>",
   "history": [
     {
       "track": "Morandi, Helen, Alexandra Ungureanu — Save Me",
@@ -408,8 +410,8 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php</div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=list&amp;q=coldplay&amp;page=1&amp;limit=20</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=list&amp;q=coldplay&amp;page=1&amp;limit=20</div>
 
             <table class="param-table">
                 <tr><th>Параметр</th><th>Тип</th><th>Обязателен</th><th>Описание</th></tr>
@@ -453,7 +455,7 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-post">POST</span> <span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=submit</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=submit</div>
             <div class="api-category-desc">POST подходит для новых клиентов; GET сохранён для совместимости со старыми. Не открывайте ссылку заказа автоматически: она отправляет заказ.</div>
 
             <table class="param-table">
@@ -497,7 +499,7 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=check&amp;request_id=a1b2c3d4e5f60718293a4b5c</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=check&amp;request_id=a1b2c3d4e5f60718293a4b5c</div>
 
             <div class="api-category-desc">
                 <em>Алиасы параметра action:</em> <code>can_request</code>, <code>status</code>.
@@ -534,7 +536,7 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=queue</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=queue</div>
 
             <div class="api-category-desc"><strong>Пример ответа:</strong></div>
             <div class="code-box">{
@@ -565,7 +567,7 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=top&amp;limit=10</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=top&amp;limit=10</div>
 
             <div class="api-category-desc">
                 <em>Алиасы параметра action:</em> <code>top_week</code>, <code>top10</code>.<br>
@@ -607,7 +609,7 @@ icy-metaint: 16000</div>
             <div style="margin-top: 10px;">
                 <span class="badge-post">POST</span> <span class="badge-get">GET</span> <strong>Поставить оценку песне:</strong>
             </div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=rate</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=rate</div>
 
             <table class="param-table">
                 <tr><th>Параметр</th><th>Тип</th><th>Обязателен</th><th>Описание</th></tr>
@@ -628,7 +630,7 @@ icy-metaint: 16000</div>
             <div style="margin-top: 14px;">
                 <span class="badge-get">GET</span> <strong>Получить рейтинг трека (или всех треков):</strong>
             </div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=rating&amp;request_id=bd6f1fe48a80d92849136ede</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=rating&amp;request_id=bd6f1fe48a80d92849136ede</div>
             <div class="api-category-desc">
                 Если параметр <code>request_id</code> не указан, эндпоинт вернёт полный массив всех когда-либо оценённых треков на радиостанции.
             </div>
@@ -645,8 +647,8 @@ icy-metaint: 16000</div>
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=art&amp;artist=Coldplay&amp;title=Adventure+of+a+Lifetime</div>
-            <div class="url-box">http://fm.faero.top/api/requests.php?action=art&amp;h=9a810c91c1c22756c32c4dc4580e4649</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=art&amp;artist=Coldplay&amp;title=Adventure+of+a+Lifetime</div>
+            <div class="url-box"><?= $docSite ?>/api/requests.php?action=art&amp;h=9a810c91c1c22756c32c4dc4580e4649</div>
 
             <table class="param-table">
                 <tr><th>Параметр</th><th>Тип</th><th>Описание</th></tr>
@@ -660,6 +662,7 @@ icy-metaint: 16000</div>
             </div>
         </div>
 
+        <?php if (!getenv('FM_STANDALONE')): ?>
         <div class="api-category" id="api-suggest">
             <div class="api-category-title">11. Предложить песню</div>
             <div class="api-category-desc">Откройте <a href="/suggest">форму предложения</a> и войдите через
@@ -676,7 +679,7 @@ icy-metaint: 16000</div>
                 401 — нужен вход, 403 — запрос отклонён, 429 — одно предложение за 120 секунд,
                 503 — сервис недоступен или доставка не подтверждена.</div>
         </div>
-<?php include __DIR__ . '/footer.php'; ?>
+<?php endif; include __DIR__ . '/footer.php'; ?>
 
             </div>
         </div>

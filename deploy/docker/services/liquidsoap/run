@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+set -eu
+cd /opt/faerofm
+exec python3 station.py liquidsoap

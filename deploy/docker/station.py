@@ -1,0 +1,143 @@
+"""Container bootstrap and s6 service entry points."""
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import subprocess
+import sys
+import time
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+RUN = Path('/run/station')
+CONFIG = Path('/opt/faerofm/config')
+SITE = Path('/var/www/fm.faero.top')
+EXTERNAL = os.getenv('FM_EXTERNAL_NGINX') == '1'
+
+
+def urls(env):
+    domain = env.get('FM_DOMAIN', '').strip()
+    if domain and not re.fullmatch(r'[A-Za-z0-9.-]+(:[0-9]+)?', domain):
+        raise ValueError('FM_DOMAIN must be a hostname without scheme or path')
+    local = 'http://127.0.0.1:' + env.get('FM_WEB_PORT', '8080')
+    site = (env.get('FM_SITE_URL') or ('https://' + domain if domain else local)).rstrip('/')
+    stream = env.get('FM_STREAM_URL') or site + '/radio.mp3'
+    for value in (site, stream):
+        if not re.fullmatch(r'https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[A-Za-z0-9._/-]*)?', value):
+            raise ValueError('Invalid public URL')
+        parsed = urlsplit(value)
+        if not parsed.hostname or parsed.port == 0:
+            raise ValueError('Invalid hostname or port')
+    if urlsplit(site).path:
+        raise ValueError('FM_SITE_URL must not include a path')
+    return {'FM_SITE_URL': site, 'FM_STREAM_URL': stream}
+
+
+def password(name):
+    supplied = os.getenv(name)
+    if supplied:
+        return supplied
+    file = CONFIG / (name.lower() + '.txt')
+    if not file.exists():
+        with file.open('x') as output:
+            output.write(secrets.token_hex(24) + '\n')
+    return file.read_text().strip()
+
+
+def prepare():
+    public = urls(os.environ)
+    RUN.mkdir(exist_ok=True)
+    RUN.chmod(0o755)
+    Path('/run/php').mkdir(exist_ok=True)
+    for folder in ('Music', 'Jingles', 'Podcasts', 'Automix'):
+        if not (Path('/srv/radio') / folder).is_dir():
+            raise ValueError('Missing media mount: ' + folder)
+    os.umask(0o077)
+    source = password('ICECAST_SOURCE_PASS')
+    admin = password('ICECAST_ADMIN_PASS')
+    legacy = EXTERNAL and os.getenv('FAEROFM_LEGACY_SOURCE') == '1'
+    if not legacy and (not re.fullmatch('[A-Za-z0-9]{16,}', source) or source == admin or len(admin) < 16):
+        raise ValueError('Invalid or duplicate Icecast credentials')
+    if not EXTERNAL:
+        for directory in (CONFIG, Path('data')):
+            directory.chmod(0o700)
+        for folder in (SITE/'site/cache', SITE/'site/cache/covers', SITE/'site/cache/tracks', SITE/'var'):
+            folder.mkdir(exist_ok=True)
+            os.chown(folder, 33, 33)
+            folder.chmod(0o755)
+        os.chown('/var/log/icecast2', 100, 101)
+        studio = password('FM_STUDIO_PASSWORD')
+        if len(studio) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
+            raise ValueError('Use a Studio password of 12 to 72 bytes')
+        with (RUN/'htpasswd').open('wb') as out:
+            subprocess.run(['htpasswd', '-niB', 'admin'], input=(studio+'\n').encode(), stdout=out, check=True)
+        os.chown(RUN/'htpasswd', 0, 33)
+        (RUN/'htpasswd').chmod(0o640)
+        proxy = os.getenv('FM_TRUSTED_PROXY')
+        directive = f'set_real_ip_from {ipaddress.ip_address(proxy)}; real_ip_header X-Real-IP;' if proxy else ''
+        (RUN/'proxy.conf').write_text(directive)
+        subprocess.run(['nginx', '-t'], check=True)
+    else:
+        # Host nginx owns access control, HTTPS and FastCGI in this mode.
+        Path('/etc/services.d/nginx/down').touch()
+    (RUN/'env.json').write_text(json.dumps(dict(public, ICECAST_SOURCE_PASS=source, ICECAST_ADMIN_PASS=admin)))
+    (RUN/'ready').unlink(missing_ok=True)
+
+
+def check():
+    for port in (7492, 8004):
+        socket.create_connection(('127.0.0.1', port), 2).close()
+    if EXTERNAL:
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.settimeout(2)
+            sock.connect('/run/php/fm.faero.top.sock')
+    else:
+        with urlopen('http://127.0.0.1:8080/', timeout=3) as response:
+            if response.status != 200:
+                raise RuntimeError('Web server unavailable')
+    with urlopen('http://127.0.0.1:8000/status-json.xsl', timeout=2) as response:
+        if not json.load(response)['icestats'].get('source'):
+            raise RuntimeError('Waiting for stream')
+
+
+def launch(role):
+    env = json.loads((RUN/'env.json').read_text())
+    for key in ('ICECAST_SOURCE_PASS', 'ICECAST_ADMIN_PASS', 'FM_STUDIO_PASSWORD'):
+        os.environ.pop(key, None)
+    if role == 'nginx':
+        os.execlp('nginx', 'nginx', '-g', 'daemon off;')
+    if role == 'php':
+        env.pop('ICECAST_SOURCE_PASS')
+        os.environ.update(env)
+        os.execlp('php-fpm8.4', 'php-fpm8.4', '-F')
+    if role == 'engine':
+        os.environ.update(env)
+        os.execl('/venv/bin/python', '/venv/bin/python', 'engine/server.py')
+    if role == 'icecast':
+        if not EXTERNAL:
+            os.environ.update(env)
+        uid, gid = (119, 124) if EXTERNAL else (100, 101)
+        os.setgroups([])
+        os.setgid(gid)
+        os.setuid(uid)
+        os.execlp('python3', 'python3', 'worker.py', 'icecast2')
+    if role == 'liquidsoap':
+        while not (RUN/'ready').is_file():
+            time.sleep(0.5)
+        os.environ.update(MALLOC_CONF='narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:1000,background_thread:true',
+                          OCAMLRUNPARAM='s=2M,o=30')
+        os.execlp('python3', 'python3', 'worker.py', 'faerofm-engine')
+    raise ValueError(role)
+
+
+if __name__ == '__main__':
+    action = sys.argv[1]
+    if action == 'prepare':
+        prepare()
+    elif action == 'check':
+        check()
+    else:
+        launch(action)

@@ -1,93 +1,35 @@
 name: faerofm-local
-x-common: &common
-  restart: unless-stopped
-  security_opt: [no-new-privileges:true]
-  logging:
-    driver: json-file
-    options: {max-size: 20m, max-file: '3'}
-x-process: &process
-  <<: *common
-  network_mode: service:gateway
-x-auth: &auth
-  ICECAST_SOURCE_PASS: ${ICECAST_SOURCE_PASS:?Set ICECAST_SOURCE_PASS in .env}
-  ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS:?Set ICECAST_ADMIN_PASS in .env}
-x-urls: &urls
-  FM_SITE_URL: ${FM_SITE_URL:-http://127.0.0.1:8080}
-  FM_STREAM_URL: ${FM_STREAM_URL:-http://127.0.0.1:8080/radio.mp3}
-x-check: &check
-  interval: 15s
-  timeout: 5s
-  retries: 4
-  start_period: 30s
 services:
-  gateway:
-    <<: *common
-    build: {context: ., target: gateway}
-    mem_limit: 128m
+  station:
+    build: .
+    image: ${FM_IMAGE:-faerofm:local}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${FM_MEMORY:-4g}
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: 20m, max-file: '3'}
     ports:
       - '127.0.0.1:${FM_WEB_PORT:-8080}:8080'
       - '127.0.0.1:${FM_STUDIO_PORT:-7492}:7493'
-    volumes:
-      - ${FM_CACHE:-./storage/cache}:/var/www/fm.faero.top/site/cache:ro
-  web:
-    <<: *process
-    build: {context: ., target: web}
-    mem_limit: 512m
     environment:
-      <<: *urls
-      ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS}
+      FM_DOMAIN: ${FM_DOMAIN:-}
+      FM_WEB_PORT: ${FM_WEB_PORT:-8080}
+      FM_SITE_URL: ${FM_SITE_URL:-}
+      FM_STREAM_URL: ${FM_STREAM_URL:-}
+      FM_TRUSTED_PROXY: ${FM_TRUSTED_PROXY:-}
+      ICECAST_SOURCE_PASS: ${ICECAST_SOURCE_PASS:-}
+      ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS:-}
+      FM_STUDIO_PASSWORD: ${FM_STUDIO_PASSWORD:-}
     volumes:
-      - ${FM_CACHE:-./storage/cache}:/var/www/fm.faero.top/site/cache
-      - ${FM_VAR:-./storage/var}:/var/www/fm.faero.top/var
-    healthcheck:
-      <<: *check
-      test: [CMD, python3, -c, "import socket; socket.create_connection(('127.0.0.1',9000),3).close()"]
-  icecast:
-    <<: *process
-    build: {context: ., target: icecast}
-    environment: *auth
-    mem_limit: 192m
-    volumes:
-      - control:/control:ro
-      - ice-logs:/var/log/icecast2
-    healthcheck:
-      <<: *check
-      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status-json.xsl',timeout=3)"]
-  engine:
-    <<: *process
-    build: {context: ., target: engine}
-    environment:
-      <<: [*auth, *urls]
-      FAEROFM_LEGACY_SOURCE: ${FAEROFM_LEGACY_SOURCE:-0}
-      ICECAST_ADMIN_USER: ${ICECAST_ADMIN_USER:-admin}
-    mem_limit: 3g
-    volumes:
-      - ${FM_MEDIA:-./storage/media}:/srv/radio
-      - ${FM_DATA:-./storage/data}:/opt/faerofm/data
-      - ${FM_CONFIG:-./storage/config}:/opt/faerofm/config
-      - ${FM_CACHE:-./storage/cache}:/var/www/fm.faero.top/site/cache
-      - control:/control
-      - ice-logs:/var/log/icecast2:ro
-      - audio-logs:/var/log/faerofm
-    healthcheck:
-      <<: *check
-      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7492/api/nowplaying/1',timeout=3)"]
-  liquidsoap:
-    <<: *process
-    build: {context: ., target: liquidsoap}
-    depends_on:
-      icecast: {condition: service_healthy}
-      engine: {condition: service_healthy}
-    mem_limit: 1536m
-    volumes:
-      - ${FM_MEDIA:-./storage/media}:/srv/radio:ro
-      - ${FM_CONFIG:-./storage/config}:/opt/faerofm/config:ro
-      - control:/control:ro
-      - audio-logs:/var/log/faerofm
-    healthcheck:
-      <<: *check
-      test: [CMD, python3, -c, "import socket; socket.create_connection(('127.0.0.1',8004),3).close()"]
-volumes:
-  control:
-  ice-logs:
-  audio-logs:
+      - ${FM_MUSIC_DIR:-./storage/media/Music}:/srv/radio/Music
+      - ${FM_JINGLES_DIR:-./storage/media/Jingles}:/srv/radio/Jingles
+      - ${FM_PODCASTS_DIR:-./storage/media/Podcasts}:/srv/radio/Podcasts
+      - ./storage/media/Automix:/srv/radio/Automix
+      - ./storage/config:/opt/faerofm/config
+      - ./storage/data:/opt/faerofm/data
+      - ./storage/cache:/var/www/fm.faero.top/site/cache
+      - ./storage/var:/var/www/fm.faero.top/var
+      - ./storage/logs:/var/log/faerofm
+      - ./storage/icecast-logs:/var/log/icecast2

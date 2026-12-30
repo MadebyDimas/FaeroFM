@@ -1,8 +1,11 @@
 """Read-only smoke checks for a local Compose station with test media."""
+import base64
 import json
+import os
+from pathlib import Path
 import sys
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def check(site, studio):
@@ -10,7 +13,16 @@ def check(site, studio):
         with urlopen(url, timeout=8) as response:
             return response.read()
 
-    services = json.loads(fetch(studio + '/api/services/status'))['services']
+    address = studio + '/api/services/status'
+    try:
+        fetch(address)
+    except HTTPError as error:
+        assert error.code == 401
+    else:
+        raise AssertionError('Unauthenticated Studio')
+    password = os.getenv('FM_STUDIO_PASSWORD') or Path('storage/config/fm_studio_password.txt').read_text().strip()
+    token = base64.b64encode(('admin:' + password).encode()).decode()
+    services = json.loads(fetch(Request(address, headers={'Authorization': 'Basic '+token})))['services']
     assert services and all(services.values()), services
     status = json.loads(fetch(site + '/api/status.php'))
     assert status['status'] == 'online', status['status']

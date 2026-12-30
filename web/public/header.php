@@ -1,13 +1,12 @@
 <?php
 // FaeroFM Global Header (Includes Universal Topbar from faero.top + Logo Header)
 $centralTopbar = dirname(__DIR__).'/app/shared/topbar.php';
-if (file_exists($centralTopbar)) {
+if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
     require_once __DIR__.'/api/lib/account.php';
     [, $fmIdentity] = fmProfile();
     $topbarNick = $fmIdentity['topbar_label'] ?? $fmIdentity['nick'] ?? null;
     $topbarAccountUrl = $fmIdentity ? '//id.faero.top/?from=fm' : '/account/login';
     include $centralTopbar;
-}
 ?>
 <script type="text/javascript">
 (function () {
@@ -51,6 +50,7 @@ if (file_exists($centralTopbar)) {
     else if (window.attachEvent) window.attachEvent('onfocus', refresh);
 }());
 </script>
+<?php } ?>
 <style type="text/css">
 .faero-tb-inner {
     width: 850px !important;

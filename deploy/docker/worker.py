@@ -5,6 +5,7 @@ import secrets
 import socket
 import subprocess
 import sys
+from urllib.parse import urlsplit
 import time
 import xml.etree.ElementTree as ET
 
@@ -14,6 +15,7 @@ def icecast():
     if not path.exists():
         path = Path('/tmp/icecast.xml')
         tree = ET.parse('icecast.xml')
+        tree.find('hostname').text = urlsplit(os.environ['FM_STREAM_URL']).hostname
         auth = tree.find('authentication')
         auth.find('source-password').text = os.environ.pop('ICECAST_SOURCE_PASS')
         auth.find('admin-password').text = os.environ.pop('ICECAST_ADMIN_PASS')
@@ -25,7 +27,7 @@ def icecast():
 
 
 def liquidsoap():
-    path = Path('config/radio.liq')
+    path = Path('/opt/faerofm/config/radio.liq')
     for _ in range(120):
         if path.is_file():
             break
@@ -35,10 +37,12 @@ def liquidsoap():
     return ['liquidsoap', str(path)]
 
 
-def compact():
+def compact(pid):
     try:
-        stats = dict(line.split() for line in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines())
-        if int(stats['anon']) > 384 * 1024**2:
+        # Other services now share the same cgroup. Measure only Liquidsoap.
+        stats = Path(f'/proc/{pid}/status').read_text().splitlines()
+        anon = next((int(row.split()[1]) for row in stats if row.startswith('RssAnon:')), 0)
+        if anon > 384 * 1024:
             with socket.create_connection(('127.0.0.1', 8004), timeout=5) as sock:
                 sock.sendall(b'runtime.gc.compact\nquit\n')
                 if b'Done!' not in sock.recv(4096):
@@ -73,7 +77,7 @@ if __name__ == '__main__':
                 child.kill()
             break
         if role == 'faerofm-engine' and time.monotonic() >= deadline:
-            compact()
+            compact(child.pid)
             deadline = time.monotonic() + 120
         time.sleep(1)
     sys.exit(child.wait())
