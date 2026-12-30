@@ -17,9 +17,9 @@ const starStart = source.indexOf('        function setNowStarVisual(');
 const starEnd = source.indexOf('        function hoverNowStars(', starStart);
 assert(starStart >= 0 && starEnd > starStart);
 vm.runInContext(source.slice(starStart, starEnd), context);
-let src = '/files/img/star_gold.gif';
+let src = '/files/img/star_gold.gif?v=2';
 let writes = 0;
-let srcset = '/files/img/star_gold.svg 1x';
+let srcset = '/files/img/star_gold.svg?v=2 1x';
 let vectorWrites = 0;
 const img = {
     className: 'req-star-img',
@@ -38,13 +38,13 @@ assert.strictEqual(vectorWrites, 0);
 context.setNowStarVisual(star, false);
 assert.strictEqual(writes, 1);
 assert.strictEqual(vectorWrites, 1);
-assert.strictEqual(src, '/files/img/star_grey.gif');
-assert.strictEqual(srcset, '/files/img/star_grey.svg 1x');
+assert.strictEqual(src, '/files/img/star_grey.gif?v=2');
+assert.strictEqual(srcset, '/files/img/star_grey.svg?v=2 1x');
 const requests = fs.readFileSync(path.join(__dirname, '../web/public/requests.php'), 'utf8');
 vm.runInContext(requests.slice(requests.indexOf('function setStarVisual('),
                                requests.indexOf('function hoverWidgetStars(')), context);
 img.className += ' req-star-img-sm';
 context.setStarVisual(star, true);
-assert.strictEqual(src, '/files/img/star_gold_sm.gif');
-assert.strictEqual(srcset, '/files/img/star_gold.svg 1x');
+assert.strictEqual(src, '/files/img/star_gold_sm.gif?v=2');
+assert.strictEqual(srcset, '/files/img/star_gold.svg?v=2 1x');
 console.log('Site history display tests passed');

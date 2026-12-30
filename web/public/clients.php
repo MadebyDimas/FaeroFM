@@ -23,6 +23,7 @@ header("Expires: 0");
     <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
     <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
+    <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>

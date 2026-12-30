@@ -1,0 +1,95 @@
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-Regular.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-Regular.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-Regular.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-Regular.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-Italic.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-Italic.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-Italic.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-Italic.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-Italic.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-Bold.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-Bold.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-Bold.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-Bold.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-Bold.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-BoldItalic.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-BoldItalic.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-BoldItalic.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-BoldItalic.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-BoldItalic.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-Light.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-Light.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-Light.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-Light.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-Light.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: italic;
+    font-weight: 300;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-LightItalic.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-LightItalic.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-LightItalic.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-LightItalic.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-LightItalic.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-Medium.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-Medium.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-Medium.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-Medium.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-Medium.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Fira Sans Condensed';
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fira-sans-condensed/FiraSansCondensed-MediumItalic.eot');
+    src: url('fira-sans-condensed/FiraSansCondensed-MediumItalic.eot?#iefix') format('embedded-opentype'),
+         url('fira-sans-condensed/FiraSansCondensed-MediumItalic.woff2') format('woff2'),
+         url('fira-sans-condensed/FiraSansCondensed-MediumItalic.woff') format('woff'),
+         url('fira-sans-condensed/FiraSansCondensed-MediumItalic.ttf') format('truetype');
+}

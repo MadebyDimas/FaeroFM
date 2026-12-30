@@ -119,9 +119,9 @@ function render_star_rating_widget($reqId, $rating = 0.0, $votes = 0, $hasVoted 
         $clickAttr = $hasVoted ? '' : ' onclick="rateTrackAjax(this, \'' . $reqIdSafe . '\', ' . $s . ')"';
         
         $imgBase = '/files/img/star_' . ($isGold ? 'gold' : 'grey');
-        $imgName = $imgBase . ($isSmall ? '_sm.gif' : '.gif');
+        $imgName = $imgBase . ($isSmall ? '_sm.gif?v=2' : '.gif?v=2');
         $imgSize = $isSmall ? 11 : 14;
-        $starContent = '<img src="' . $imgName . '" srcset="' . $imgBase . '.svg 1x" width="' . $imgSize . '" height="' . $imgSize . '" class="req-star-img' . ($isSmall ? ' req-star-img-sm' : '') . '" alt="" style="vertical-align: middle; border: 0;">';
+        $starContent = '<img src="' . $imgName . '" srcset="' . $imgBase . '.svg?v=2 1x" width="' . $imgSize . '" height="' . $imgSize . '" class="req-star-img' . ($isSmall ? ' req-star-img-sm' : '') . '" alt="" style="vertical-align: middle; border: 0;">';
         $html .= '<span class="req-star' . $goldClass . '" data-val="' . $s . '"' . $hoverAttr . $clickAttr . '>' . $starContent . '</span>';
     }
 
@@ -157,6 +157,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
     <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
     <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
+    <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
@@ -1366,8 +1367,8 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             starSpan.appendChild(img);
         }
         var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
-        var fallback = base + (isSm ? '_sm.gif' : '.gif');
-        if (img.getAttribute('srcset') !== base + '.svg 1x') img.setAttribute('srcset', base + '.svg 1x');
+        var fallback = base + (isSm ? '_sm.gif?v=2' : '.gif?v=2');
+        if (img.getAttribute('srcset') !== base + '.svg?v=2 1x') img.setAttribute('srcset', base + '.svg?v=2 1x');
         if (img.getAttribute('src') !== fallback) img.src = fallback;
     }
 

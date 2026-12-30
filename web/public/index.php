@@ -100,6 +100,7 @@ if (function_exists('get_fm_status')) {
     <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
     <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
+    <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
@@ -276,7 +277,7 @@ if (function_exists('get_fm_status')) {
                                                     $hAttr = $initHasVoted ? '' : ' onmouseover="hoverNowStars(' . $s . ')"';
                                                     $cAttr = $initHasVoted ? '' : ' onclick="rateNowPlaying(this, ' . $s . ')"';
                                             ?>
-                                                <span class="req-star <?php echo $isGold ? 'gold' : 'grey'; ?>" data-val="<?php echo $s; ?>"<?php echo $hAttr . $cAttr; ?>><img src="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.gif" srcset="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.svg 1x" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;"></span>
+                                                <span class="req-star <?php echo $isGold ? 'gold' : 'grey'; ?>" data-val="<?php echo $s; ?>"<?php echo $hAttr . $cAttr; ?>><img src="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.gif?v=2" srcset="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.svg?v=2 1x" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;"></span>
                                             <?php endfor; ?>
                                             <span class="req-star-score" id="fm-now-star-score">
                                                 <?php if ($initVotes > 0): ?>
@@ -754,8 +755,8 @@ if (function_exists('get_fm_status')) {
                 img = starSpan.getElementsByTagName('img')[0];
             }
             var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
-            if (img.getAttribute('srcset') !== base + '.svg 1x') img.setAttribute('srcset', base + '.svg 1x');
-            if (img.getAttribute('src') !== base + '.gif') img.src = base + '.gif';
+            if (img.getAttribute('srcset') !== base + '.svg?v=2 1x') img.setAttribute('srcset', base + '.svg?v=2 1x');
+            if (img.getAttribute('src') !== base + '.gif?v=2') img.src = base + '.gif?v=2';
         }
 
         function hoverNowStars(val) {

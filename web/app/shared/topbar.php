@@ -57,7 +57,7 @@ function renderTopbar(?string $nick = null, ?string $accountUrl = null): void
     background: linear-gradient(to bottom, #1c1c1c, #0d0d0d) !important;
     filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#1c1c1c', endColorstr='#0d0d0d', GradientType=0) !important;
     border-bottom: 1px solid #292929 !important;
-    font: bold 11px/26px Ubuntu, Arial, sans-serif !important;
+    font: bold 11px/26px 'Fira Sans Condensed', Ubuntu, Arial, sans-serif !important;
     position: relative !important; z-index: 2;
     margin: 0 !important;
     padding: 0 !important;
