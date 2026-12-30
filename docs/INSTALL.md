@@ -19,7 +19,7 @@ FM_JINGLES_DIR=/srv/radio/Jingles
 Пример `.env` для независимой станции:
 
 ```dotenv
-FM_NAME=Радио Север
+FM_NAME=Radio Mix
 FM_DESCRIPTION=Музыка для всех
 FM_GENRE=Rock
 FM_CONTACT=mailto:studio@example.org

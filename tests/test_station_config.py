@@ -27,7 +27,7 @@ class StationConfig(unittest.TestCase):
                 station.urls({'FM_DOMAIN': domain})
 
     def test_custom_identity(self):
-        self.assertEqual(station.identity({'FM_NAME': 'Радио Север'})['FM_DESCRIPTION'], 'Радио Север')
+        self.assertEqual(station.identity({'FM_NAME': 'Radio Mix'})['FM_DESCRIPTION'], 'Radio Mix')
         for name in ['bad"name', "bad'name", 'bad\nname', '<script>', 'a#{x}']:
             with self.assertRaises(ValueError):
                 station.identity({'FM_NAME': name})

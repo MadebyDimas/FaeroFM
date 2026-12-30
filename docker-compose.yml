@@ -1,6 +1,7 @@
 name: faerofm-local
 services:
   station:
+    container_name: ${FM_CONTAINER_NAME:-FaeroFM}
     build: .
     image: ${FM_IMAGE:-faerofm:local}
     restart: unless-stopped
