@@ -61,9 +61,9 @@ function get_stream_info() {
     // 3. Tertiary fallback: ICY metadata stream connection
     // Use /radio.mp3 so Icecast delivers icy-metaint header properly
     $streamUrls = [
-        "http://127.0.0.1:8000/radio.mp3",
-        "http://potok.faero.top/radio.mp3"
+        "http://127.0.0.1:8000/radio.mp3"
     ];
+    if (!getenv('FM_STREAM_URL')) $streamUrls[] = "http://potok.faero.top/radio.mp3";
 
     foreach ($streamUrls as $url) {
         $ch = curl_init($url);
@@ -408,7 +408,7 @@ function get_fm_status() {
         'album' => $album,
         'cover' => $coverAsset,
         'bitrate' => '192 kbps MP3',
-        'stream_url' => '//potok.faero.top',
+        'stream_url' => getenv('FM_STREAM_URL') ?: '//potok.faero.top',
         'history' => $history,
         'request_id' => $ratingMeta['request_id'],
         'rating' => $ratingMeta['rating'],

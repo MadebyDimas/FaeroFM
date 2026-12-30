@@ -59,7 +59,7 @@ header("Expires: 0");
                         Мы собрали их в одном эфире — <strong>24/7, без регистрации, рекламы и прочего мусора.</strong>
                     </div>
                     <div class="fm-content-text">
-                        FaeroFM работает не только в браузере. Подключайтесь через <strong>Winamp, AIMP, VLC, Windows Media Player и другие</strong> — просто откройте наш <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" rel="noopener noreferrer">M3U</a> или <a href="/playlist.pls" target="_blank" download="FaeroFM.pls" rel="noopener noreferrer">PLS</a> плейлист или <a href="//potok.faero.top" target="_blank" rel="noopener noreferrer">potok.faero.top</a>.
+                        FaeroFM работает не только в браузере. Подключайтесь через <strong>Winamp, AIMP, VLC, Windows Media Player и другие</strong> — просто откройте наш <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" rel="noopener noreferrer">M3U</a> или <a href="/playlist.pls" target="_blank" download="FaeroFM.pls" rel="noopener noreferrer">PLS</a> плейлист или <a href="<?= htmlspecialchars(getenv('FM_STREAM_URL') ?: '//potok.faero.top', ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">MP3</a>.
                         <div style="height: 5px; font-size: 0; line-height: 0;"></div>
                         Сайт станции вроде бы похож на те самые старые станции — простые, ламповые. Он работает даже на <strong>Internet Explorer 6</strong>, что ж тут говорить.
                     </div>

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
 import os
+import signal
+import sys
+from logging.handlers import RotatingFileHandler
 import math
 from automix import annotations as automix_annotations
 from playlist_sync import PlaylistSync
@@ -220,6 +223,21 @@ except ImportError:
 ICECAST_SOURCE_PASS = os.environ.get("ICECAST_SOURCE_PASS", "")
 ICECAST_ADMIN_USER = os.environ.get("ICECAST_ADMIN_USER", "admin")
 ICECAST_ADMIN_PASS = os.environ.get("ICECAST_ADMIN_PASS", "")
+
+CONTAINER = os.environ.get('FM_CONTAINER') == '1'
+SITE_URL = os.environ.get('FM_SITE_URL', 'https://fm.faero.top').rstrip('/')
+STREAM_URL = os.environ.get('FM_STREAM_URL', 'http://potok.faero.top/')
+PANEL_LOG = Path('/var/log/faerofm/panel.log')
+
+
+def restart_service(service):
+    if not CONTAINER:
+        subprocess.Popen(['systemctl', 'restart', service])
+    elif service == 'faerofm-panel':
+        asyncio.get_running_loop().call_later(0.5, os.kill, os.getpid(), signal.SIGTERM)
+    else:
+        (Path('/control') / service).touch()
+
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
@@ -985,6 +1003,14 @@ class RadioController:
 
     async def start_automix_analysis_if_idle(self):
         """Schedule the existing low-priority analyzer, without waiting for it."""
+        if CONTAINER:
+            task = getattr(self, '_analyzer', None)
+            if task is not None and task.returncode is None:
+                return False
+            self._analyzer = await asyncio.create_subprocess_exec(
+                'nice', '-n', '10', sys.executable, str(BASE_DIR / 'automix.py'),
+                stdout=asyncio.subprocess.DEVNULL)
+            return True
         check = await asyncio.create_subprocess_exec(
             "systemctl", "is-active", "--quiet", "faerofm-automix-analyze.service",
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
@@ -1524,7 +1550,7 @@ output.icecast(
   mount="/radio.mp3",
   name="FaeroFM - old hits. Good memories.",
   description="FaeroFM - радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!",
-  url="http://fm.faero.top",
+  url="{os.environ.get('FM_SITE_URL', 'http://fm.faero.top')}",
   genre="Retro, Dance 2000s",
   radio
 )
@@ -1584,13 +1610,13 @@ output.icecast(
             return False
 
     async def resolve_cover_url(self, artist: str, title: str, cover_hash: str) -> str:
-        default_url = "https://fm.faero.top/files/Cover.png"
+        default_url = f"{SITE_URL}/files/Cover.png"
         if not artist or not title or artist.lower() in ("faerofm", ""):
             return default_url
 
         local_cover = SITE_COVERS_DIR / f"{cover_hash}.jpg"
         if local_cover.exists() and local_cover.stat().st_size > 500:
-            return f"https://fm.faero.top/cache/covers/{cover_hash}.jpg"
+            return f"{SITE_URL}/cache/covers/{cover_hash}.jpg"
 
         query = f"{re.split(r'[,;]', artist, maxsplit=1)[0].strip()} {title}".strip()
         url = f"https://itunes.apple.com/search?term={urllib.parse.quote(query)}&entity=song&limit=1"
@@ -1609,7 +1635,7 @@ output.icecast(
                                             try:
                                                 SITE_COVERS_DIR.mkdir(parents=True, exist_ok=True)
                                                 local_cover.write_bytes(img_bytes)
-                                                cached_url = f"https://fm.faero.top/cache/covers/{cover_hash}.jpg"
+                                                cached_url = f"{SITE_URL}/cache/covers/{cover_hash}.jpg"
 
                                                 return cached_url
                                             except Exception:
@@ -1627,14 +1653,14 @@ output.icecast(
             cover_hash = hashlib.md5(f"{artist} - {title}".lower().encode("utf-8")).hexdigest()
 
             if is_station:
-                cover_url = "https://fm.faero.top/files/Cover.png"
+                cover_url = f"{SITE_URL}/files/Cover.png"
                 song_str = "FaeroFM - old hits. Good memories."
             else:
                 local_cover = SITE_COVERS_DIR / f"{cover_hash}.jpg"
                 if local_cover.exists() and local_cover.stat().st_size > 500:
-                    cover_url = f"https://fm.faero.top/cache/covers/{cover_hash}.jpg"
+                    cover_url = f"{SITE_URL}/cache/covers/{cover_hash}.jpg"
                 else:
-                    cover_url = "https://fm.faero.top/files/Cover.png"
+                    cover_url = f"{SITE_URL}/files/Cover.png"
                     asyncio.create_task(self.resolve_cover_url(artist, title, cover_hash))
 
                 song_str = f"{artist} - {title}".strip(" -")
@@ -1643,7 +1669,7 @@ output.icecast(
             try:
                 auth_header = {"Authorization": "Basic " + base64.b64encode(f"{ICECAST_ADMIN_USER}:{ICECAST_ADMIN_PASS}".encode()).decode("ascii")}
                 q_song = urllib.parse.quote(song_str)
-                q_url = urllib.parse.quote("http://fm.faero.top/files/Cover.png")
+                q_url = urllib.parse.quote(cover_url)
                 ice_api = f"{ICECAST_ADMIN_URL}/metadata?mount=/radio.mp3&mode=upd&song={q_song}&url={q_url}"
                 async with ClientSession(headers=auth_header) as session:
                     async with session.get(ice_api, timeout=2.0):
@@ -1660,18 +1686,18 @@ output.icecast(
                     "#EXTM3U\n"
                     f'#EXTINF:-1,{song_str}\n'
                     '#EXTALB:FaeroFM\n'
-                    '#EXTIMG:http://fm.faero.top/files/Cover.png\n'
-                    "http://potok.faero.top/\n"
+                    f'#EXTIMG:{SITE_URL}/files/Cover.png\n'
+                    f"{STREAM_URL}\n"
                 )
                 m3u_file.write_text(m3u_text, encoding="utf-8")
 
                 pls_text = (
                     "[playlist]\n"
                     "NumberOfEntries=1\n"
-                    "File1=http://potok.faero.top/\n"
+                    f"File1={STREAM_URL}\n"
                     f"Title1={song_str}\n"
                     "Album1=FaeroFM\n"
-                    "Cover1=http://fm.faero.top/files/Cover.png\n"
+                    f"Cover1={SITE_URL}/files/Cover.png\n"
                     "Length1=-1\n"
                     "Version=2\n"
                 )
@@ -1995,7 +2021,7 @@ radio = RadioController()
 # --- WEB PANEL HANDLERS ---
 def get_html_panel() -> str:
     if PANEL_TEMPLATE_PATH.exists():
-        return PANEL_TEMPLATE_PATH.read_text(encoding="utf-8")
+        return PANEL_TEMPLATE_PATH.read_text(encoding="utf-8").replace("https://fm.faero.top", SITE_URL)
     return "<h1>FaeroFM Studio Panel</h1>"
 
 async def handle_index(request):
@@ -2581,7 +2607,7 @@ async def handle_sound_config_post(request):
     radio.sound_config = updated
     radio.save_cache()
     radio.generate_radio_liq()
-    subprocess.Popen(["systemctl", "restart", "faerofm-engine"])
+    restart_service("faerofm-engine")
     return web.json_response({"success": True, "message": "Настройки сохранены. Перезапуск эфира…"})
 
 async def handle_jingles_list(request):
@@ -3044,6 +3070,9 @@ async def handle_logs(request):
     log_type = request.match_info.get("type", "liquidsoap")
     if log_type == "panel":
         try:
+            if CONTAINER:
+                lines = PANEL_LOG.read_text(errors='replace').splitlines()[-80:]
+                return web.json_response({'log': '\n'.join(lines) or 'Лог пуст.'})
             proc = subprocess.run(["journalctl", "-u", "faerofm-panel", "-n", "80", "--no-pager"], capture_output=True, text=True)
             return web.json_response({"log": proc.stdout or "Лог пуст."})
         except Exception as e:
@@ -3067,6 +3096,16 @@ async def handle_logs(request):
 async def handle_services_status(request):
     services = ["faerofm-engine", "icecast2", "faerofm-panel"]
     res = {}
+    if CONTAINER:
+        res['faerofm-panel'] = True
+        for service, port in [('icecast2', 8000), ('faerofm-engine', 8004)]:
+            try:
+                _, writer = await asyncio.wait_for(asyncio.open_connection('127.0.0.1', port), 1)
+                writer.close()
+                res[service] = True
+            except OSError:
+                res[service] = False
+        return web.json_response({'services': res, 'success': True})
     for s in services:
         proc = subprocess.run(["systemctl", "is-active", s], capture_output=True, text=True)
         res[s] = proc.stdout.strip() == "active"
@@ -3076,7 +3115,7 @@ async def handle_restart_service(request):
     data = await request.json()
     svc = data.get("service")
     if svc in ("faerofm-engine", "icecast2", "faerofm-panel"):
-        subprocess.Popen(["systemctl", "restart", svc])
+        restart_service(svc)
         return web.json_response({"success": True})
     return web.json_response({"success": False, "error": "Недопустимая служба"}, status=400)
 
@@ -3299,6 +3338,18 @@ async def cleanup_background_tasks(app):
     await playlist_sync.stop()
 
 def main():
+    if CONTAINER:
+        from generate_config import valid_source
+        legacy = os.environ.get('FAEROFM_LEGACY_SOURCE') == '1'
+        if (not valid_source(ICECAST_SOURCE_PASS) or not ICECAST_ADMIN_PASS
+                or (not legacy and ICECAST_ADMIN_PASS == ICECAST_SOURCE_PASS)):
+            raise SystemExit('Check Icecast credentials and use distinct passwords')
+        for url in (SITE_URL, STREAM_URL):
+            if not re.fullmatch(r'https?://[a-zA-Z0-9.:-]+(?:/[a-zA-Z0-9._/-]*)?', url):
+                raise SystemExit('Invalid station URL')
+        logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler(),
+            RotatingFileHandler(PANEL_LOG, maxBytes=2**20, backupCount=2)])
+        radio.generate_radio_liq()
     app = make_app()
     app.on_startup.append(start_background_tasks)
     app.on_cleanup.append(cleanup_background_tasks)

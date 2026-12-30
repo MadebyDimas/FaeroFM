@@ -9,8 +9,8 @@ $uri = $_SERVER['REQUEST_URI'] ?? '';
 $isPls = ($format === 'pls' || stripos($uri, '.pls') !== false);
 $isIE6 = (bool)preg_match('/MSIE 6\./i', $_SERVER['HTTP_USER_AGENT'] ?? '');
 $disposition = $isIE6 ? 'attachment' : 'inline';
-$streamUrl = 'http://potok.faero.top/';
-$coverUrl = 'http://fm.faero.top/files/Cover.png';
+$streamUrl = getenv('FM_STREAM_URL') ?: 'http://potok.faero.top/';
+$coverUrl = (getenv('FM_SITE_URL') ?: 'http://fm.faero.top') . '/files/Cover.png';
 $statusFile = __DIR__ . '/cache/current_status.json';
 $statusData = [];
 if (file_exists($statusFile) && time() - filemtime($statusFile) < 15) {

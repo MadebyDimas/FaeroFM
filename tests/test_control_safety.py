@@ -34,8 +34,9 @@ class ServiceRestartApiTests(unittest.IsolatedAsyncioTestCase):
         handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                        and node.name == "handle_restart_service")
         calls = []
-        scope = {"web": web, "subprocess": SimpleNamespace(Popen=lambda args: calls.append(args))}
-        exec(compile(ast.Module(body=[handler], type_ignores=[]), "server.py", "exec"), scope)
+        scope = {"web": web, "CONTAINER": False, "subprocess": SimpleNamespace(Popen=lambda args: calls.append(args))}
+        restart = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "restart_service")
+        exec(compile(ast.Module(body=[restart, handler], type_ignores=[]), "server.py", "exec"), scope)
         app = web.Application()
         app.router.add_post("/restart", scope["handle_restart_service"])
         async with TestClient(TestServer(app)) as client:

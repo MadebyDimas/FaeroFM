@@ -45,7 +45,9 @@ if ($reqPath !== '/' && $reqPath !== '/index.php') {
 }
 
 // Detect protocol matching (HTTPS vs HTTP)
-$streamUrl = '//potok.faero.top';
+$streamUrl = getenv('FM_STREAM_URL') ?: '//potok.faero.top/';
+$streamHref = htmlspecialchars($streamUrl, ENT_QUOTES, 'UTF-8');
+$streamLabel = htmlspecialchars(preg_replace('~^(https?:)?//~', '', rtrim($streamUrl, '/')), ENT_QUOTES, 'UTF-8');
 
 // Browser detection for Legacy IE (IE8 and below)
 if (!function_exists('is_legacy_browser')) {
@@ -334,7 +336,7 @@ if (function_exists('get_fm_status')) {
                 <div class="fm-stream-line">
                     <div class="fm-stream-part fm-stream-potok">
                         <span class="fm-stream-lbl">Прямой поток:</span>
-                        <a href="//potok.faero.top" target="_blank" class="fm-stream-url" rel="noopener noreferrer">potok.faero.top</a>
+                        <a href="<?= $streamHref ?>" target="_blank" class="fm-stream-url" rel="noopener noreferrer"><?= $streamLabel ?></a>
                         <br class="mbr"><a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">M3U</a><!--[if lte IE 7]>&nbsp;<![endif]--><a href="/playlist.pls" target="_blank" download="FaeroFM.pls" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">PLS</a>
                     </div>
                     <span class="fm-stream-sep">|</span>
@@ -360,8 +362,8 @@ if (function_exists('get_fm_status')) {
 
     <!-- AUDIO PLAYER HTML ELEMENT FOR BROWSERS -->
     <audio id="fm-audio" preload="none" style="display: none;">
-        <source src="<?php echo (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https:' : 'http:') . '//potok.faero.top/'; ?>" type="audio/mpeg">
-        <source src="<?php echo (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https:' : 'http:') . '//potok.faero.top/'; ?>" type="audio/mp3">
+        <source src="<?= $streamHref ?>" type="audio/mpeg">
+        <source src="<?= $streamHref ?>" type="audio/mp3">
     </audio>
 
     <!-- CLIENT-SIDE ES3 JAVASCRIPT FOR METADATA POLLING & AUDIO CONTROL -->
@@ -401,7 +403,8 @@ if (function_exists('get_fm_status')) {
 
         function getStreamUrl() {
             var proto = (window.location.protocol === 'https:') ? 'https:' : 'http:';
-            return proto + '//potok.faero.top/';
+            var url = <?= json_encode($streamUrl, JSON_HEX_TAG) ?>;
+            return url.indexOf('//') === 0 ? proto + url : url;
         }
 
         function canPlayHtml5() {
@@ -464,7 +467,7 @@ if (function_exists('get_fm_status')) {
                             isPlaying = false;
                             if (playBtn) playBtn.innerHTML = "Воспроизвести";
                             var name = (err && err.name) ? err.name : 'ошибка';
-                            showPlayerError('Не удалось включить эфир (' + name + '). Проверьте громкость, вывод звука и поддержку MP3 в браузере. Прямая ссылка: potok.faero.top');
+                            showPlayerError('Не удалось включить эфир (' + name + '). Проверьте громкость, вывод звука и поддержку MP3 в браузере. Прямая ссылка: ' + getStreamUrl());
                         });
                     }
 
@@ -492,7 +495,7 @@ if (function_exists('get_fm_status')) {
                 audioEl.onerror = function() {
                     isPlaying = false;
                     if (playBtn) playBtn.innerHTML = "Воспроизвести";
-                    showPlayerError('Поток не открылся. Проверьте интернет и поддержку MP3 в браузере. Прямая ссылка: potok.faero.top');
+                    showPlayerError('Поток не открылся. Проверьте интернет и поддержку MP3 в браузере. Прямая ссылка: ' + getStreamUrl());
                 };
                 audioEl.onplay = function() { isPlaying = true; if (playBtn) playBtn.innerHTML = "Пауза"; clearPlayerError(); };
                 audioEl.onpause = function() { isPlaying = false; if (playBtn) playBtn.innerHTML = "Воспроизвести"; };
