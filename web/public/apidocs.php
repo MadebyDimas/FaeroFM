@@ -46,7 +46,7 @@ header("Expires: 0");
             _width: 808px;
         }
         .api-category-title {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: bold;
             color: #fcc42e;
             margin-bottom: 10px;
@@ -55,7 +55,7 @@ header("Expires: 0");
             *zoom: 1;
         }
         .api-category-desc {
-            font-size: 13px;
+            font-size: 14px;
             color: #dedbd2;
             line-height: 1.6;
             margin-bottom: 12px;
@@ -64,7 +64,7 @@ header("Expires: 0");
             margin: 0 0 12px 0;
             padding: 0 0 0 20px;
             color: #dedbd2;
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.6;
         }
         .api-general-list li {
@@ -83,7 +83,7 @@ header("Expires: 0");
             border: 1px solid #d49f05;
             padding: 8px 12px;
             font-family: 'Consolas', 'Courier New', monospace !important;
-            font-size: 13px;
+            font-size: 14px;
             color: #fcc42e;
             word-break: break-all;
             margin: 8px 0 12px 0;
@@ -99,7 +99,7 @@ header("Expires: 0");
             background: #1b5e20;
             color: #a5d6a7;
             border: 1px solid #2e7d32;
-            font-size: 11px;
+            font-size: 12px;
             padding: 1px 7px;
             font-weight: bold;
             font-family: 'Consolas', 'Courier New', monospace !important;
@@ -113,7 +113,7 @@ header("Expires: 0");
             background: #b26a00;
             color: #fff3e0;
             border: 1px solid #e65100;
-            font-size: 11px;
+            font-size: 12px;
             padding: 1px 7px;
             font-weight: bold;
             font-family: 'Consolas', 'Courier New', monospace !important;
@@ -127,7 +127,7 @@ header("Expires: 0");
             background: #01579b;
             color: #b3e5fc;
             border: 1px solid #0288d1;
-            font-size: 11px;
+            font-size: 12px;
             padding: 1px 7px;
             font-weight: bold;
             font-family: 'Consolas', 'Courier New', monospace !important;
@@ -141,7 +141,7 @@ header("Expires: 0");
             background: #4a148c;
             color: #e1bee7;
             border: 1px solid #7b1fa2;
-            font-size: 11px;
+            font-size: 12px;
             padding: 1px 7px;
             font-weight: bold;
             font-family: 'Consolas', 'Courier New', monospace !important;
@@ -155,7 +155,7 @@ header("Expires: 0");
             background: #222222;
             border: 1px solid #444444;
             color: #fcc42e;
-            font-size: 11px;
+            font-size: 12px;
             padding: 2px 8px;
             margin-left: 8px;
             vertical-align: middle;
@@ -168,7 +168,7 @@ header("Expires: 0");
             border: 1px solid #292929;
             padding: 10px 14px;
             font-family: 'Consolas', 'Courier New', monospace !important;
-            font-size: 12px;
+            font-size: 13px;
             line-height: 1.5;
             color: #e0e0e0;
             overflow-x: auto;
@@ -184,12 +184,12 @@ header("Expires: 0");
         code {
             font-family: 'Consolas', 'Courier New', monospace !important;
             color: #fcc42e;
-            font-size: 12px;
+            font-size: 13px;
         }
         .param-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 14px;
             margin: 10px 0 14px 0;
             background: #090909;
         }
@@ -199,7 +199,7 @@ header("Expires: 0");
             padding: 6px 10px;
             text-align: left;
             border: 1px solid #292929;
-            font-size: 12px;
+            font-size: 13px;
         }
         .param-table td {
             padding: 6px 10px;
@@ -216,14 +216,14 @@ header("Expires: 0");
         .param-type {
             font-family: 'Consolas', 'Courier New', monospace !important;
             color: #88c0d0;
-            font-size: 11px;
+            font-size: 12px;
         }
         .quick-toc {
             background: #0a0a0a;
             border: 1px dashed #d49f05;
             padding: 14px 18px;
             margin-bottom: 24px;
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.7;
         }
         .quick-toc a {
@@ -245,7 +245,7 @@ header("Expires: 0");
 
     <div class="fm-content-card">
         <div style="margin-bottom: 18px;">
-            <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
+            <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 5px 16px !important; text-decoration: none;">
                 Вернуться к плееру
             </a>
         </div>
@@ -254,7 +254,7 @@ header("Expires: 0");
 
         <!-- ОГЛАВЛЕНИЕ -->
         <div class="quick-toc">
-            <strong style="color: #ffffff; font-size: 14px;">Быстрая навигация по разделам:</strong><br>
+            <strong style="color: #ffffff; font-size: 15px;">Быстрая навигация по разделам:</strong><br>
             • <a href="#general">1. Общие принципы, CORS и базовые адреса</a><br>
             • <a href="#audio-streams">2. Аудиопотоки и плейлисты</a><br>
             • <a href="#api-status">3. Текущее состояние эфира и трек</a><br>

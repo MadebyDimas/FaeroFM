@@ -43,7 +43,7 @@ header("Expires: 0");
                 <!-- CONTENT CARD -->
                 <div class="fm-content-card">
                     <div style="margin-bottom: 18px;">
-                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
+                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 5px 16px !important; text-decoration: none;">
                             Вернуться к плееру
                         </a>
                     </div>

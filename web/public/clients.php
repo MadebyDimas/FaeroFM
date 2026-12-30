@@ -41,9 +41,9 @@ header("Expires: 0");
         .client-actions { width: 180px; text-align: center; }
         .client-actions .cta-btn {
             display: block; box-sizing: border-box; width: 100%;
-            font-size: 13px; padding: 5px 16px !important; text-decoration: none;
+            font-size: 14px; padding: 5px 16px !important; text-decoration: none;
         }
-        .client-actions .client-proxy { display: inline-block; margin-top: 5px; font-size: 12px; color: #dedbd2 !important; }
+        .client-actions .client-proxy { display: inline-block; margin-top: 5px; font-size: 13px; color: #dedbd2 !important; }
         .client-actions .client-proxy:hover { color: #fcc42e !important; }
         @media (max-width: 640px) {
             .client-row { display: block; }
@@ -58,7 +58,7 @@ header("Expires: 0");
                 <!-- CONTENT CARD -->
                 <div class="fm-content-card">
                     <div style="margin-bottom: 18px;">
-                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
+                        <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 5px 16px !important; text-decoration: none;">
                             Вернуться к плееру
                         </a>
                     </div>

@@ -170,7 +170,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             background: #111111;
             border: 1px solid #333333;
             line-height: 1.45;
-            font-size: 13px;
+            font-size: 14px;
             color: #dedbd2;
         }
         .req-info-how {
@@ -236,10 +236,10 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             color: #fcc42e !important;
             padding: 0 !important;
             margin: 0 !important;
-            font-size: 13px !important;
+            font-size: 14px !important;
             outline: none;
             display: block;
-            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-search-input:focus {
             color: #ffde40 !important;
@@ -253,7 +253,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             height: 29px;
             line-height: 27px !important;
             padding: 0 14px !important;
-            font-size: 12px !important;
+            font-size: 13px !important;
             font-weight: bold;
             box-sizing: border-box;
             vertical-align: middle;
@@ -269,7 +269,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             height: 30px;
             line-height: 28px !important;
             padding: 0 12px !important;
-            font-size: 12px !important;
+            font-size: 13px !important;
             margin-left: 6px;
             -webkit-box-sizing: border-box;
             box-sizing: border-box;
@@ -288,7 +288,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
         .req-status-msg {
             padding: 12px 16px;
             margin-bottom: 16px;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: bold;
             box-sizing: border-box;
         }
@@ -313,7 +313,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             background: #181818;
             border-bottom: 1px solid #333333;
             color: #fcc42e;
-            font-size: 13px;
+            font-size: 14px;
         }
         .req-row {
             border-bottom: 1px dashed #292929;
@@ -336,19 +336,19 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             vertical-align: middle;
         }
         .req-track-title {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: bold;
             color: #fcc42e;
             margin-bottom: 2px;
             line-height: 1.3;
         }
         .req-track-artist {
-            font-size: 13px;
+            font-size: 14px;
             color: #dedbd2;
             line-height: 1.2;
         }
         .req-track-album {
-            font-size: 11px;
+            font-size: 12px;
             color: #888888;
             margin-top: 1px;
         }
@@ -378,7 +378,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
         .req-pagination {
             text-align: center;
             margin: 18px 0;
-            font-size: 13px;
+            font-size: 14px;
             color: #dedbd2;
         }
         .req-page-btn {
@@ -391,7 +391,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             border: 1px solid #444444;
             color: #dedbd2 !important;
             text-decoration: none !important;
-            font-size: 12px;
+            font-size: 13px;
             line-height: 1.4;
             vertical-align: middle;
         }
@@ -409,7 +409,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             text-align: center;
             padding: 30px 0;
             color: #888888;
-            font-size: 14px;
+            font-size: 15px;
         }
 
         /* Star rating */
@@ -429,14 +429,14 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             white-space: nowrap;
         }
         .req-star {
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1;
             cursor: pointer;
             display: inline-block;
             *display: inline;
             *zoom: 1;
             padding: 0 1px;
-            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-star.grey {
             color: #555555 !important;
@@ -458,22 +458,22 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
         }
         .req-star-score {
             margin-left: 4px;
-            font-size: 11px;
+            font-size: 12px;
             vertical-align: middle;
             white-space: nowrap;
         }
         .score-val {
             color: #fcc42e;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 13px;
         }
         .score-count {
             color: #888888;
-            font-size: 11px;
+            font-size: 12px;
         }
         .score-none {
             color: #666666;
-            font-size: 11px;
+            font-size: 12px;
         }
 
         /* TOP-10 WEEKLY REQUESTS */
@@ -538,7 +538,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             line-height: 18px;
             text-align: center;
             font-weight: bold;
-            font-size: 11px;
+            font-size: 12px;
             display: inline-block;
             *display: inline;
             *zoom: 1;
@@ -572,7 +572,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             object-fit: cover;
         }
         .req-top-track-title {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
             color: #fcc42e;
             overflow: hidden;
@@ -584,7 +584,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             line-height: 1.25;
         }
         .req-top-track-artist {
-            font-size: 11px;
+            font-size: 12px;
             color: #dedbd2;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -596,7 +596,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             margin-top: 1px;
         }
         .req-top-orders {
-            font-size: 10px;
+            font-size: 11px;
             color: #fcc42e;
             background: #241a05;
             border: 1px solid #6b4d02;
@@ -610,29 +610,29 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             margin-top: 2px;
         }
         .req-top-tbl .req-star {
-            font-size: 11px !important;
+            font-size: 12px !important;
             padding: 0 !important;
-            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-top-tbl .req-star-score {
             margin-left: 2px !important;
-            font-size: 10px !important;
+            font-size: 11px !important;
         }
         .req-top-tbl .score-val {
-            font-size: 10px !important;
+            font-size: 11px !important;
         }
         .req-top-tbl .score-count {
-            font-size: 9px !important;
+            font-size: 10px !important;
         }
         .req-top-tbl .score-none {
-            font-size: 9px !important;
+            font-size: 10px !important;
             color: #666666 !important;
         }
         .req-top-order-btn {
             height: 24px !important;
             line-height: 22px !important;
             padding: 0 10px !important;
-            font-size: 11px !important;
+            font-size: 12px !important;
             min-width: 68px !important;
             margin: 0 !important;
             border-radius: 0 !important;
@@ -767,7 +767,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             text-align: left;
         }
         .req-cat-title {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: bold;
             color: #fcc42e;
             margin-bottom: 2px;
@@ -777,7 +777,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             text-overflow: ellipsis;
         }
         .req-cat-artist {
-            font-size: 13px;
+            font-size: 14px;
             color: #dedbd2;
             line-height: 1.2;
             white-space: nowrap;
@@ -874,17 +874,17 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                     <table cellpadding="0" cellspacing="0" border="0" class="req-top-nav-table" style="margin-bottom: 18px; border-collapse: collapse;">
                         <tr>
                             <td style="vertical-align: middle; padding-right: 10px; white-space: nowrap;">
-                                <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; text-decoration: none;">
+                                <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 14px; text-decoration: none;">
                                     Вернуться к плееру
                                 </a>
                             </td>
                             <td style="vertical-align: middle; white-space: nowrap;">
                                 <?php if (!empty($query) || $page > 1): ?>
-                                    <a href="/requests" target="_self" class="cta-btn" id="btn-toggle-top10" style="font-size: 13px; color: #ffffff !important; text-decoration: none;">
+                                    <a href="/requests" target="_self" class="cta-btn" id="btn-toggle-top10" style="font-size: 14px; color: #ffffff !important; text-decoration: none;">
                                         Показать Топ-10 треков
                                     </a>
                                 <?php else: ?>
-                                    <a href="javascript:void(0)" onclick="toggleTop10()" id="btn-toggle-top10" class="cta-btn" style="font-size: 13px; color: #ffffff !important; text-decoration: none;">
+                                    <a href="javascript:void(0)" onclick="toggleTop10()" id="btn-toggle-top10" class="cta-btn" style="font-size: 14px; color: #ffffff !important; text-decoration: none;">
                                         Скрыть Топ-10 треков
                                     </a>
                                 <?php endif; ?>
@@ -900,10 +900,10 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                             <!-- LEFT: КАК РАБОТАЕТ ЗАКАЗ -->
                             <td valign="top" style="width: 50%; padding-right: 8px;">
                                 <div class="req-info-box req-info-how" style="margin-bottom: 0; padding: 10px 14px; overflow: hidden;">
-                                    <div style="font-weight: bold; color: #fcc42e; margin-bottom: 4px; font-size: 13px;">
+                                    <div style="font-weight: bold; color: #fcc42e; margin-bottom: 4px; font-size: 14px;">
                                         Как работает заказ:
                                     </div>
-                                    <div style="font-size: 12px; line-height: 1.4; color: #dedbd2;">
+                                    <div style="font-size: 13px; line-height: 1.4; color: #dedbd2;">
                                         • Выберите любую композицию из нашей фонотеки.<br>
                                         • Нажмите кнопку <strong>«Заказать»</strong> — трек встанет в очередь вещания и заиграет в прямом эфире сразу после завершения текущей песни.<br>
                                         • Для каждого слушателя между заказами действует пауза в <strong>20 минут</strong>.
@@ -914,7 +914,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                             <!-- RIGHT: ОЧЕРЕДЬ СЛЕДУЮЩИХ ПЕСЕН -->
                             <td valign="top" style="width: 50%; padding-left: 8px;">
                                 <div class="req-info-box req-queue-box" style="margin-bottom: 0; padding: 0; overflow: hidden;">
-                                    <div style="font-weight: bold; color: #fcc42e; font-size: 13px; padding: 5px 10px; background: #181818; border-bottom: 1px solid #333333; height: 18px; line-height: 18px;">
+                                    <div style="font-weight: bold; color: #fcc42e; font-size: 14px; padding: 5px 10px; background: #181818; border-bottom: 1px solid #333333; height: 18px; line-height: 18px;">
                                         Очередь заказов:
                                     </div>
                                     <div class="req-queue-scroll" style="height: 94px; overflow-y: auto; padding: 4px 10px;">
@@ -926,14 +926,14 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                             <img src="<?php echo htmlspecialchars($uq['art'], ENT_QUOTES, 'UTF-8'); ?>" alt="" style="width: 24px; height: 24px; border: 1px solid #d49f05; display: block; object-fit: cover;" onerror="this.src='/files/Cover.png';">
                                                         </td>
                                                         <td style="vertical-align: middle; line-height: 1.25; overflow: hidden;">
-                                                            <div class="req-queue-title" style="color: #fcc42e; font-size: 12px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
+                                                            <div class="req-queue-title" style="color: #fcc42e; font-size: 13px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
                                                                 <?php echo htmlspecialchars($uq['title'], ENT_QUOTES, 'UTF-8'); ?>
                                                             </div>
-                                                            <div class="req-queue-artist" style="color: #dedbd2; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
+                                                            <div class="req-queue-artist" style="color: #dedbd2; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
                                                                 <?php echo htmlspecialchars(primary_artist($uq['artist']), ENT_QUOTES, 'UTF-8'); ?>
                                                             </div>
                                                         </td>
-                                                        <td class="req-queue-status" style="width: 90px; text-align: right; vertical-align: middle; font-size: 11px; white-space: nowrap; padding-left: 4px;">
+                                                        <td class="req-queue-status" style="width: 90px; text-align: right; vertical-align: middle; font-size: 12px; white-space: nowrap; padding-left: 4px;">
                                                             <?php 
                                                                 if (!empty($uq['is_playing_now'])) {
                                                                     echo '<span style="color: #4caf50; font-weight: bold;">Играет сейчас</span>';
@@ -948,7 +948,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                 </table>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <div style="color: #888888; font-size: 12px; text-align: center; padding-top: 25px;">
+                                            <div style="color: #888888; font-size: 13px; text-align: center; padding-top: 25px;">
                                                 Очередь заказов пуста. Закажите трек, и он заиграет следующим!
                                             </div>
                                         <?php endif; ?>
@@ -973,7 +973,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                         $rightTracks = array_slice($weeklyTop, $leftCount);
                     ?>
                         <div class="req-top-box" id="req-top-box">
-                            <div class="req-top-header" style="padding: 8px 12px; font-size: 13px; font-weight: bold; color: #fcc42e; text-align: left;">
+                            <div class="req-top-header" style="padding: 8px 12px; font-size: 14px; font-weight: bold; color: #fcc42e; text-align: left;">
                                 Топ-10 самых заказываемых песен недели
                             </div>
                             <div style="padding: 8px 10px 10px 10px;" class="req-top-box-inner">
@@ -1192,7 +1192,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                     </div>
 
                     <!-- SEARCH SUMMARY -->
-                    <div class="req-summary" style="margin-bottom: 12px; font-size: 13px; color: #aaaaaa;">
+                    <div class="req-summary" style="margin-bottom: 12px; font-size: 14px; color: #aaaaaa;">
                         <?php if (!empty($query)): ?>
                             По запросу «<strong style="color: #fcc42e;"><?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?></strong>» найдено песен: <strong style="color: #ffffff;"><?php echo $totalTracks; ?></strong>
                         <?php else: ?>

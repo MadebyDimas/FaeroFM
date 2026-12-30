@@ -1,33 +1,33 @@
 @font-face {
-    font-family: 'Open Sans Condensed';
+    font-family: 'Open Sans SemiCondensed';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('/fonts/open-sans-condensed/OpenSansCondensed-400-normal.ttf') format('truetype');
+    src: url('/fonts/open-sans-semicondensed/OpenSansSemiCondensed-400-normal.ttf') format('truetype');
 }
 
 @font-face {
-    font-family: 'Open Sans Condensed';
+    font-family: 'Open Sans SemiCondensed';
     font-style: italic;
     font-weight: 400;
     font-display: swap;
-    src: url('/fonts/open-sans-condensed/OpenSansCondensed-400-italic.ttf') format('truetype');
+    src: url('/fonts/open-sans-semicondensed/OpenSansSemiCondensed-400-italic.ttf') format('truetype');
 }
 
 @font-face {
-    font-family: 'Open Sans Condensed';
+    font-family: 'Open Sans SemiCondensed';
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url('/fonts/open-sans-condensed/OpenSansCondensed-700-normal.ttf') format('truetype');
+    src: url('/fonts/open-sans-semicondensed/OpenSansSemiCondensed-700-normal.ttf') format('truetype');
 }
 
 @font-face {
-    font-family: 'Open Sans Condensed';
+    font-family: 'Open Sans SemiCondensed';
     font-style: italic;
     font-weight: 700;
     font-display: swap;
-    src: url('/fonts/open-sans-condensed/OpenSansCondensed-700-italic.ttf') format('truetype');
+    src: url('/fonts/open-sans-semicondensed/OpenSansSemiCondensed-700-italic.ttf') format('truetype');
 }
 
 html,
@@ -82,7 +82,7 @@ body {
     background-image: url(/files/img/background-desktop.jpg) !important;
     background-repeat: no-repeat !important;
     background-position: center top !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     color: #dedbd2 !important;
     scrollbar-face-color: #333333;
     scrollbar-track-color: #000000;
@@ -151,7 +151,7 @@ body {
     display: inline-block;
     white-space: nowrap;
     line-height: 1.4 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     vertical-align: middle;
     margin: 0;
     box-sizing: border-box;
@@ -183,7 +183,7 @@ button.cta-btn {
     cursor: pointer;
     white-space: nowrap;
     line-height: 1.4 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     vertical-align: middle;
     margin: 0;
 }
@@ -202,7 +202,7 @@ button.cta-btn {
     -moz-border-radius: 0 !important;
     color: #000 !important;
     font-weight: bold;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     vertical-align: middle;
 }
 
@@ -234,8 +234,8 @@ button.cta-btn,
 }
 
 .intro-text {
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
-    font-size: 15px;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
+    font-size: 16px;
     color: #dedbd2;
     line-height: 1.45;
     text-align: center;
@@ -274,10 +274,10 @@ button.cta-btn,
 }
 
 .fm-track-title {
-    font-size: 22px;
+    font-size: 23px;
     font-weight: bold;
     color: #dedbd2 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     line-height: 1.2;
     margin-top: 0;
     margin-bottom: 4px;
@@ -285,10 +285,10 @@ button.cta-btn,
 }
 
 .fm-track-artist {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: bold;
     color: #dedbd2 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     line-height: 1.2;
     margin-top: 0;
     margin-bottom: 4px;
@@ -296,9 +296,9 @@ button.cta-btn,
 }
 
 .fm-track-album {
-    font-size: 13px;
+    font-size: 14px;
     color: #aaaaaa !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     margin-top: 0;
     margin-bottom: 8px;
 }
@@ -309,7 +309,7 @@ button.cta-btn,
 }
 
 .fm-vol-lbl {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     color: #dedbd2;
     white-space: nowrap;
@@ -324,7 +324,7 @@ button.cta-btn,
 }
 
 .fm-vol-val {
-    font-size: 12px;
+    font-size: 13px;
     color: #dedbd2;
     width: 38px;
     text-align: left;
@@ -356,12 +356,12 @@ input[type=range]#fm-vol-slider {
 }
 
 .fm-footer-hdr {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
     color: #dedbd2;
     text-transform: uppercase;
     margin-bottom: 8px;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     letter-spacing: 0.5px;
 }
 
@@ -369,7 +369,7 @@ input[type=range]#fm-vol-slider {
 .fm-footer-hdr a:visited {
     color: #dedbd2 !important;
     text-decoration: none !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
 }
 
 .fm-footer-hdr a:hover {
@@ -381,7 +381,7 @@ input[type=range]#fm-vol-slider {
 .fm-footer-list a:visited {
     color: #dedbd2;
     text-decoration: none;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
 }
 
 .fm-footer-list a:hover {
@@ -404,29 +404,29 @@ input[type=range]#fm-vol-slider {
 }
 
 .fm-page-title {
-    font-size: 24px;
+    font-size: 25px;
     font-weight: bold;
     color: #fcc42e !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     margin-top: 0;
     margin-bottom: 16px;
     line-height: 1.25;
 }
 
 .fm-section-title {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: bold;
     color: #dedbd2 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     margin-top: 20px;
     margin-bottom: 8px;
     line-height: 1.3;
 }
 
 .fm-content-text {
-    font-size: 14px;
+    font-size: 15px;
     color: #dedbd2 !important;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
     line-height: 1.6;
     margin-bottom: 14px;
 }
@@ -444,10 +444,10 @@ input[type=range]#fm-vol-slider {
 .fm-content-list {
     margin: 0 0 16px 0;
     padding: 0 0 0 20px;
-    font-size: 14px;
+    font-size: 15px;
     color: #dedbd2 !important;
     line-height: 1.6;
-    font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif;
 }
 
 .fm-content-list li {
@@ -469,7 +469,7 @@ input[type=range]#fm-vol-slider {
 }
 
 .fm-stream-lbl {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
     color: #dedbd2;
     margin-right: 6px;
@@ -480,7 +480,7 @@ input[type=range]#fm-vol-slider {
     color: #dedbd2 !important;
     text-decoration: underline !important;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     margin-right: 10px;
     vertical-align: middle;
 }
@@ -491,7 +491,7 @@ input[type=range]#fm-vol-slider {
 
 .fm-stream-btn,
 .fm-stream-btn:visited {
-    font-size: 12px !important;
+    font-size: 13px !important;
     padding: 4px 14px !important;
     text-decoration: none !important;
     display: inline-block;
@@ -512,7 +512,7 @@ input[type=range]#fm-vol-slider {
     *zoom: 1;
     margin: 0 16px;
     color: #666666;
-    font-size: 14px;
+    font-size: 15px;
     vertical-align: middle;
 }
 

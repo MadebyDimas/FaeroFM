@@ -116,14 +116,14 @@ if (function_exists('get_fm_status')) {
             white-space: nowrap;
         }
         .req-star {
-            font-size: 16px;
+            font-size: 17px;
             line-height: 1;
             cursor: pointer;
             display: inline-block;
             *display: inline;
             *zoom: 1;
             padding: 0 1px;
-            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans SemiCondensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-star.grey {
             color: #555555 !important;
@@ -143,22 +143,22 @@ if (function_exists('get_fm_status')) {
         }
         .req-star-score {
             margin-left: 6px;
-            font-size: 11px;
+            font-size: 12px;
             vertical-align: middle;
             white-space: nowrap;
         }
         .score-val {
             color: #fcc42e;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 13px;
         }
         .score-count {
             color: #888888;
-            font-size: 11px;
+            font-size: 12px;
         }
         .score-none {
             color: #666666;
-            font-size: 11px;
+            font-size: 12px;
         }
 
         /* Square buttons */
@@ -237,11 +237,11 @@ if (function_exists('get_fm_status')) {
                                         <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 4px 0;">
                                             <tr>
                                                 <td valign="middle" style="vertical-align: middle;">
-                                                    <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 6px 20px !important; display: inline-block; vertical-align: middle;" rel="noopener noreferrer">
+                                                    <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" class="cta-btn y-btn-grad2" style="font-size: 15px; padding: 6px 20px !important; display: inline-block; vertical-align: middle;" rel="noopener noreferrer">
                                                         Открыть эфир в плеере
                                                     </a>
                                                 </td>
-                                                <td valign="middle" style="vertical-align: middle; padding-left: 8px; font-size: 12px; color: #888; white-space: nowrap;">
+                                                <td valign="middle" style="vertical-align: middle; padding-left: 8px; font-size: 13px; color: #888; white-space: nowrap;">
                                                     (AIMP, WMP, VLC, etc.)
                                                 </td>
                                             </tr>
@@ -255,9 +255,9 @@ if (function_exists('get_fm_status')) {
                                                     </button>
                                                 </td>
                                                 <td valign="middle" class="fm-volume-cell" style="padding-left: 16px;">
-                                                    <span class="fm-vol-lbl" style="font-size: 12px; font-weight: bold; color: #dedbd2;">Громкость:</span>
+                                                    <span class="fm-vol-lbl" style="font-size: 13px; font-weight: bold; color: #dedbd2;">Громкость:</span>
                                                     <input id="fm-vol-slider" class="fm-vol-slider" type="range" min="0" max="100" value="100" oninput="setVolume(this.value);" onchange="setVolume(this.value);" style="width: 110px; height: 16px; vertical-align: middle; margin: 0 4px; accent-color: #fcc42e;">
-                                                    <span id="fm-vol-val" class="fm-vol-val" style="font-size: 12px; color: #dedbd2; width: 38px; text-align: left; display: inline-block;">100%</span>
+                                                    <span id="fm-vol-val" class="fm-vol-val" style="font-size: 13px; color: #dedbd2; width: 38px; text-align: left; display: inline-block;">100%</span>
                                                 </td>
                                             </tr>
                                         </table>
@@ -268,7 +268,7 @@ if (function_exists('get_fm_status')) {
                                 <div id="fm-track-rating-box" class="fm-track-rating-box" style="margin: 8px 0 10px 0; min-height: 22px; <?php echo (empty($initReqId) || $initArtist === 'FaeroFM') ? 'display: none;' : ''; ?>">
                                     <div class="req-star-widget<?php echo $initHasVoted ? ' req-voted' : ''; ?>" id="fm-now-star-widget" data-request-id="<?php echo htmlspecialchars($initReqId, ENT_QUOTES, 'UTF-8'); ?>" data-rating="<?php echo $initRating; ?>" data-votes="<?php echo $initVotes; ?>" data-voted="<?php echo $initHasVoted ? '1' : '0'; ?>" title="<?php echo $initVotes > 0 ? ('Оценка: ' . number_format($initRating, 1) . ' из 5 (голосов: ' . $initVotes . ')') : 'Нет оценок. Нажмите на звезду, чтобы оценить.'; ?>">
                                         <div class="req-stars-row" onmouseleave="resetNowStars()">
-                                            <span class="fm-rating-lbl" style="font-size: 11px; color: #888888; margin-right: 6px; vertical-align: middle;">Оценка трека:</span>
+                                            <span class="fm-rating-lbl" style="font-size: 12px; color: #888888; margin-right: 6px; vertical-align: middle;">Оценка трека:</span>
                                             <?php 
                                                 $activeStars = ($initVotes > 0) ? (int)round($initRating) : 0;
                                                 for ($s = 1; $s <= 5; $s++): 
@@ -292,10 +292,10 @@ if (function_exists('get_fm_status')) {
 
                                 <!-- RECENT TRACKS HISTORY -->
                                 <div id="fm-history-box" style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #333333; <?php echo empty($initHistory) ? 'display: none;': ''; ?>">
-                                    <div style="font-size: 13px; font-weight: bold; color: #dedbd2; margin-bottom: 6px;" class="fm-history-title">
+                                    <div style="font-size: 14px; font-weight: bold; color: #dedbd2; margin-bottom: 6px;" class="fm-history-title">
                                         Недавно играли в эфире:
                                     </div>
-                                    <ul id="fm-history-list" style="margin: 0; padding: 0; list-style: none; font-size: 13px; color: #dedbd2; line-height: 1.4;" class="fm-history-ul">
+                                    <ul id="fm-history-list" style="margin: 0; padding: 0; list-style: none; font-size: 14px; color: #dedbd2; line-height: 1.4;" class="fm-history-ul">
                                         <?php if (!empty($initHistory)): ?>
                                             <?php 
                                              $initSlice = array_slice($initHistory, 0, 3);
@@ -417,7 +417,7 @@ if (function_exists('get_fm_status')) {
                 if (!box) {
                     box = document.createElement('div');
                     box.id = 'fm-player-error';
-                    box.style.cssText = 'margin:10px 0 0 0;font-size:12.5px;line-height:1.45;color:#ff8a80;text-align:center;';
+                    box.style.cssText = 'margin:10px 0 0 0;font-size:13.5px;line-height:1.45;color:#ff8a80;text-align:center;';
                     var holder = document.getElementById('fm-controls-box');
                     var anchor = holder || document.getElementById('fm-title');
                     if (anchor && anchor.parentNode) {
