@@ -239,7 +239,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             font-size: 13px !important;
             outline: none;
             display: block;
-            font-family: 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-search-input:focus {
             color: #ffde40 !important;
@@ -436,7 +436,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             *display: inline;
             *zoom: 1;
             padding: 0 1px;
-            font-family: 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-star.grey {
             color: #555555 !important;
@@ -612,7 +612,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
         .req-top-tbl .req-star {
             font-size: 11px !important;
             padding: 0 !important;
-            font-family: 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Open Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-top-tbl .req-star-score {
             margin-left: 2px !important;
