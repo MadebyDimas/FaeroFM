@@ -103,7 +103,17 @@ if (function_exists('get_fm_status')) {
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
+    <script type="text/javascript">
+        // iPadOS can report a desktop Mac user agent.
+        var fmSystemVolumeOnly = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (fmSystemVolumeOnly) document.documentElement.className += ' fm-system-volume';
+    </script>
     <style>
+        .fm-system-volume #fm-controls-box td.fm-volume-cell {
+            display: none !important;
+        }
+
         /* Star rating */
         .req-star-widget {
             display: inline-block;
@@ -505,6 +515,7 @@ if (function_exists('get_fm_status')) {
         }
 
         function initVolume() {
+            if (fmSystemVolumeOnly) return;
             try {
                 if (window.localStorage) {
                     var savedVol = localStorage.getItem('fm_vol');
