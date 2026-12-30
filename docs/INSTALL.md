@@ -2,21 +2,27 @@
 
 Для первого запуска хватит компьютера с Linux и нескольких треков. Домен можно подключить позже. Сайт, Studio и эфир работают в одном контейнере.
 
-## 1. Скачайте проект
+## 1. Скачайте два файла
 
-Понадобятся Git, [Docker Engine](https://docs.docker.com/engine/install/) версии 25 или новее и [Docker Compose](https://docs.docker.com/compose/install/linux/). Инструкция проверена на Linux x86-64. Если Docker требует прав администратора, добавляйте `sudo` перед `docker compose`.
+На Linux понадобятся `curl`, [Docker Engine](https://docs.docker.com/engine/install/) версии 25 или новее и [Docker Compose](https://docs.docker.com/compose/install/linux/). Если Docker требует прав администратора, добавляйте `sudo` перед `docker compose`.
+
+Для новой станции выполните:
 
 ```sh
-git clone https://github.com/MadebyDimas/FaeroFM.git
-cd FaeroFM
-./deploy/docker/init.sh
+mkdir FaeroFM && cd FaeroFM
+base=https://raw.githubusercontent.com/MadebyDimas/FaeroFM/main
+curl -fLO "$base/docker-compose.yml"
+curl -fsS "$base/.env.example" -o .env
+printf '\nFM_BUILD_CONTEXT=https://github.com/MadebyDimas/FaeroFM.git#main\n' >> .env
+chmod 600 .env
+mkdir Music Jingles Podcasts
 ```
 
-Скрипт создаст файл `.env` с настройками и папки для музыки и оформления. Все дальнейшие команды выполняйте из каталога `FaeroFM`.
+Все дальнейшие команды выполняйте из `FaeroFM`. В `.env` находятся настройки, а `docker-compose.yml` описывает запуск станции. Docker сам загрузит исходники с GitHub при сборке. Для работы с локальным кодом см. [инструкцию для разработчиков](TESTING.md).
 
 ## 2. Добавьте музыку
 
-Скопируйте несколько треков в `storage/media/Music/`. Подойдут MP3, FLAC, M4A, OGG и WAV. Джинглы можно положить в `storage/media/Jingles/` или добавить позже.
+Скопируйте несколько треков в `Music/`. Подойдут MP3, FLAC, M4A, OGG и WAV. В `Jingles/` можно добавить джинглы, в `Podcasts/` — подкасты. Эти две папки можно оставить пустыми.
 
 Если музыка уже хранится на сервере, укажите пути к папкам в `.env` и оставьте файлы на месте. Например:
 
@@ -30,10 +36,26 @@ FM_JINGLES_DIR=/srv/radio/Jingles
 ## 3. Запустите станцию
 
 ```sh
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
-При первом запуске Docker скачает зависимости и соберёт образ. Когда команда завершится, откройте сайт и нажмите кнопку воспроизведения.
+При первом запуске Docker скачает зависимости и соберёт образ. После запуска откройте сайт и нажмите кнопку воспроизведения. В каталоге станции появится папка `Data/`:
+
+```text
+FaeroFM/
+├── docker-compose.yml
+├── .env
+├── Music/
+├── Jingles/
+├── Podcasts/
+└── Data/
+    ├── Branding/   — логотип, обложка и стили
+    ├── Automix/    — результаты анализа треков
+    ├── Config/     — пароли и настройки звука
+    ├── Cache/      — обложки, оценки и журнал заказов
+    ├── Logs/       — журналы станции и Icecast
+    └── Database/   — очередь, история и статистика
+```
 
 | Что открыть | Адрес на компьютере со станцией |
 | --- | --- |
@@ -44,7 +66,7 @@ docker compose up -d --build --wait
 **Вход в Studio:** логин `admin`. Чтобы посмотреть пароль, выполните на сервере:
 
 ```sh
-sudo cat storage/config/fm_studio_password.txt
+sudo cat Data/Config/fm_studio_password.txt
 ```
 
 Пароль создаётся один раз. Если вы задали `FM_STUDIO_PASSWORD` в `.env`, используйте его.
@@ -90,7 +112,7 @@ FM_LINKS='{"Новости":"https://example.org/news","Расписание":"h
 
 `FM_NAME` используется на сайте, в Studio и в плеерах. Допустимы до 64 символов: буквы, цифры, пробелы, точки, скобки, дефис, плюс и подчёркивание. Начните с буквы или цифры. Для отдельного названия в плеерах есть `FM_ICY_NAME`.
 
-Собственные файлы оформления положите в `storage/branding/`:
+Собственные файлы оформления положите в `Data/Branding/`:
 
 | Файл | Назначение |
 | --- | --- |
@@ -112,10 +134,24 @@ docker compose up -d --force-recreate --wait
 
 ## Обновление
 
-Сохраните `.env`, каталог `storage/` и медиатеку, если она лежит отдельно. В `storage/config/` находятся пароли и настройки, в `storage/data/` — очередь, история и статистика. При обновлении с прежней версии из нескольких контейнеров сначала выполните `docker compose down` со старым файлом Compose.
+Сохраните `.env`, `Data/` и папки с медиа. Если вы переходите с версии, где был каталог `storage/`, сначала выполните `docker compose down` со старым файлом Compose. Перенесите данные в пустые каталоги по таблице ниже. В `.env` измените старые пути `./storage/media/...` на `./Music`, `./Jingles` и `./Podcasts`. Абсолютные пути к внешней медиатеке оставьте как есть.
+
+| Старый каталог | Новый каталог |
+| --- | --- |
+| `storage/media/Music`, `Jingles`, `Podcasts` | `Music`, `Jingles`, `Podcasts` в корне станции |
+| `storage/media/Automix` | `Data/Automix` |
+| `storage/branding` | `Data/Branding` |
+| `storage/config` | `Data/Config` |
+| `storage/data` | `Data/Database` |
+| `storage/var` | `Data/Database/Web` |
+| `storage/cache` | `Data/Cache` |
+| `storage/logs`, `storage/icecast-logs` | `Data/Logs/Radio`, `Data/Logs/Icecast` |
+
+Для установки из двух файлов обновите Compose и пересоберите станцию. Оставьте свой `.env` с `FM_BUILD_CONTEXT`.
 
 ```sh
-git pull --ff-only
+curl -fsS https://raw.githubusercontent.com/MadebyDimas/FaeroFM/main/docker-compose.yml -o compose.new.yml
+docker compose -f compose.new.yml config -q && mv compose.new.yml docker-compose.yml
 docker compose build
 docker compose up -d --wait
 ```

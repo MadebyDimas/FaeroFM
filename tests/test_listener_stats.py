@@ -18,7 +18,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 
-source = (Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8")
+source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8")
 module = ast.parse(source)
 function = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "_read_ip_stats_sync")
 namespace = {

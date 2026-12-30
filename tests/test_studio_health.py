@@ -8,7 +8,7 @@ from aiohttp import web
 
 class StudioHealthTests(unittest.IsolatedAsyncioTestCase):
     async def test_source_and_playlist_warnings(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
         handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                        and node.name == "handle_studio_health")
         payload = {"icestats": {"source": {"listenurl": "http://localhost/radio.mp3"}}}

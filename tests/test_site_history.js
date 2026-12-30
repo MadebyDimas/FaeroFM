@@ -3,7 +3,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../web/public/index.php'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../src/web/public/index.php'), 'utf8');
 const start = source.indexOf('        function displayHistoryTrack(value)');
 const end = source.indexOf('        function renderHistory(', start);
 assert(start >= 0 && end > start);
@@ -40,7 +40,7 @@ assert.strictEqual(writes, 1);
 assert.strictEqual(vectorWrites, 1);
 assert.strictEqual(src, '/files/img/star_grey.gif?v=2');
 assert.strictEqual(srcset, '/files/img/star_grey.svg?v=2 1x');
-const requests = fs.readFileSync(path.join(__dirname, '../web/public/requests.php'), 'utf8');
+const requests = fs.readFileSync(path.join(__dirname, '../src/web/public/requests.php'), 'utf8');
 vm.runInContext(requests.slice(requests.indexOf('function setStarVisual('),
                                requests.indexOf('function hoverWidgetStars(')), context);
 img.className += ' req-star-img-sm';

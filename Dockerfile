@@ -30,15 +30,15 @@ RUN set -eu; case "$(dpkg --print-architecture)" in \
 
 FROM station-deps AS station
 ENV FM_CONTAINER=1 OPENBLAS_NUM_THREADS=2 NUMBA_NUM_THREADS=2 S6_BEHAVIOUR_IF_STAGE2_FAILS=2
-COPY web/public/ /var/www/fm.faero.top/site/
-COPY web/app/ /var/www/fm.faero.top/app/
-COPY engine/ engine/
-COPY deploy/docker/icecast-credentials.php /etc/fm.faero.top/secrets.php
-COPY deploy/docker/fpm.conf /etc/php/8.4/fpm/pool.d/www.conf
-COPY deploy/docker/nginx.conf /etc/nginx/sites-enabled/default
-COPY deploy/docker/worker.py deploy/docker/icecast.xml deploy/docker/station.py ./
-COPY deploy/docker/services/ /etc/services.d/
-COPY deploy/docker/prepare /etc/cont-init.d/10-station
+COPY src/web/public/ /var/www/fm.faero.top/site/
+COPY src/web/app/ /var/www/fm.faero.top/app/
+COPY src/engine/ engine/
+COPY docker/icecast-credentials.php /etc/fm.faero.top/secrets.php
+COPY docker/fpm.conf /etc/php/8.4/fpm/pool.d/www.conf
+COPY docker/nginx.conf /etc/nginx/sites-enabled/default
+COPY docker/worker.py docker/icecast.xml docker/station.py ./
+COPY docker/services/ /etc/services.d/
+COPY docker/prepare /etc/cont-init.d/10-station
 RUN mkdir -p /var/log/php-sites /var/www/fm.faero.top/var /control && \
     chown www-data /var/log/php-sites && chmod +x /etc/services.d/*/run /etc/cont-init.d/10-station
 EXPOSE 8080 7493

@@ -39,11 +39,11 @@ class CacheTests(unittest.TestCase):
                 f'annotate:automix_ok="1",automix_bpm="{bpm}",liq_cross_duration="2":{root}/{i}.wav'
                 for i, bpm in enumerate((120, 124, 160))))
             # A secret-free snapshot: generated production radio.liq contains credentials.
-            transitions = (Path(__file__).resolve().parents[1] / "engine").joinpath('test_transitions.liq').read_text()
+            transitions = (Path(__file__).resolve().parents[1] / "src/engine").joinpath('test_transitions.liq').read_text()
             script = root / 'test.liq'
             script.write_text(
                 'settings.init.allow_root.set(true)\nsettings.log.level.set(3)\n' + transitions +
-                f'\n%include "{(Path(__file__).resolve().parents[1] / "engine").joinpath("automix.liq")}"\n'
+                f'\n%include "{(Path(__file__).resolve().parents[1] / "src/engine").joinpath("automix.liq")}"\n'
                 f's=playlist(loop=false,mode="normal",reload_mode="never","{playlist}")\n'
                 's=cross(duration=4.5,automix_transition,s)\n'
                 f'output.file(fallible=true,on_stop=shutdown,%wav,"{root}/mix.wav",s)\n')

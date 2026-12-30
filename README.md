@@ -1,6 +1,6 @@
 
 <p align="center">
-  <a href="https://fm.faero.top"><img src="web/public/files/img/logo-readme.png" alt="FaeroFM" width="470"></a>
+  <a href="https://fm.faero.top"><img src="src/web/public/files/img/logo-readme.png" alt="FaeroFM" width="470"></a>
 </p>
 
 <p align="center">

@@ -3,7 +3,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../engine/templates/panel.html'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../src/engine/templates/panel.html'), 'utf8');
 
 function extract(start, end) {
   const from = source.indexOf(start);

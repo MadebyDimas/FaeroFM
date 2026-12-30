@@ -11,7 +11,7 @@ import uuid
 
 class RotationVarietyTests(unittest.TestCase):
     def test_removed_track_is_not_immediately_reselected(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text())
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text())
         controller = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "RadioController")
         names = {"populate_queue", "remove_from_queue", "rotation_mark_played"}
         methods = [n for n in controller.body if isinstance(n, ast.FunctionDef) and n.name in names]
@@ -39,7 +39,7 @@ class RotationVarietyTests(unittest.TestCase):
             self.assertEqual(len(radio.library), 20)
 
     def test_artist_spacing_and_small_library_fallback(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text())
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text())
         controller = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "RadioController")
         method = next(n for n in controller.body if isinstance(n, ast.FunctionDef) and n.name == "populate_queue")
         scope = {"STATION": "FaeroFM", "Path": Path, "Dict": dict, "Any": object, "urllib": urllib,

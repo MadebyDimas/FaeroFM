@@ -421,7 +421,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
             radio = SimpleNamespace(library=[{"path": str(old)}, {"path": str(new)}],
                                     queue=[], track_delete_guard=lambda path: False,
                                     scan_library=lambda: None, reload_library_in_engine=lambda: None)
-            tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+            tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             handlers = [n for n in tree.body if isinstance(n, ast.AsyncFunctionDef)
                         and n.name == "handle_playlist_duplicate_resolve"]
             namespace = {"web": web, "playlist_sync": sync, "radio": radio, "Path": Path,
@@ -456,7 +456,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
                 started.set()
 
             sync.run = run_stub
-            source = (Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8")
+            source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8")
             tree = ast.parse(source)
             names = {"handle_playlist_sync_status", "handle_playlist_sync_config", "handle_playlist_sync_run"}
             handlers = [node for node in tree.body if isinstance(node, ast.AsyncFunctionDef) and node.name in names]

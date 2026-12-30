@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const source = fs.readFileSync(path.join(__dirname, '../web/public/index.php'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../src/web/public/index.php'), 'utf8');
 const start = source.indexOf('        var lastMediaSessionMetadata = null;');
 const end = source.indexOf('        function initMediaSessionHandlers()', start);
 assert(start >= 0 && end > start);

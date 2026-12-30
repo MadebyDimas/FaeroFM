@@ -2,7 +2,7 @@ name: faerofm-local
 services:
   station:
     container_name: ${FM_CONTAINER_NAME:-FaeroFM}
-    build: .
+    build: ${FM_BUILD_CONTEXT:-.}
     image: ${FM_IMAGE:-faerofm:local}
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
@@ -34,14 +34,14 @@ services:
       ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS:-}
       FM_STUDIO_PASSWORD: ${FM_STUDIO_PASSWORD:-}
     volumes:
-      - ./storage/branding:/branding:ro
-      - ${FM_MUSIC_DIR:-./storage/media/Music}:/srv/radio/Music
-      - ${FM_JINGLES_DIR:-./storage/media/Jingles}:/srv/radio/Jingles
-      - ${FM_PODCASTS_DIR:-./storage/media/Podcasts}:/srv/radio/Podcasts
-      - ./storage/media/Automix:/srv/radio/Automix
-      - ./storage/config:/opt/faerofm/config
-      - ./storage/data:/opt/faerofm/data
-      - ./storage/cache:/var/www/fm.faero.top/site/cache
-      - ./storage/var:/var/www/fm.faero.top/var
-      - ./storage/logs:/var/log/faerofm
-      - ./storage/icecast-logs:/var/log/icecast2
+      - ./Data/Branding:/branding:ro
+      - ${FM_MUSIC_DIR:-./Music}:/srv/radio/Music
+      - ${FM_JINGLES_DIR:-./Jingles}:/srv/radio/Jingles
+      - ${FM_PODCASTS_DIR:-./Podcasts}:/srv/radio/Podcasts
+      - ./Data/Automix:/srv/radio/Automix
+      - ./Data/Config:/opt/faerofm/config
+      - ./Data/Database:/opt/faerofm/data
+      - ./Data/Cache:/var/www/fm.faero.top/site/cache
+      - ./Data/Database/Web:/var/www/fm.faero.top/var
+      - ./Data/Logs/Radio:/var/log/faerofm
+      - ./Data/Logs/Icecast:/var/log/icecast2

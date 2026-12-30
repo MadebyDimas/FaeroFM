@@ -11,7 +11,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 class JingleSafetyTests(unittest.TestCase):
     def test_manual_jingle_rejects_pending_or_playing_jingles(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
         controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                           and node.name == "RadioController")
         method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
@@ -41,7 +41,7 @@ class JingleSafetyTests(unittest.TestCase):
             self.assertGreater(radio.last_jingle_timestamp, 0)
 
     def test_arbitrary_file_is_not_played_as_jingle(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
         controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                           and node.name == "RadioController")
         method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
@@ -57,7 +57,7 @@ class JingleSafetyTests(unittest.TestCase):
 
 class JingleDeleteApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_playing_jingle_is_not_deleted(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
         handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                        and node.name == "handle_jingle_delete")
         removed = []

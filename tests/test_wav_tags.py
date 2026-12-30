@@ -12,7 +12,7 @@ from mutagen.id3 import TIT2, TPE1, TALB, TDRC
 
 class WavTagsTests(unittest.TestCase):
     def test_edit_wav_tags_survive_reopening(self):
-        source = (Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8")
         tree = ast.parse(source)
         controller = next(node for node in tree.body
                           if isinstance(node, ast.ClassDef) and node.name == "RadioController")

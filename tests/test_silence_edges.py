@@ -46,8 +46,8 @@ class SilenceEdgeTests(unittest.TestCase):
             ], check=True)
             edges = detect_silence_edges(first, 16)
             self.assertIsNotNone(edges)
-            transitions = (Path(__file__).resolve().parents[1] / "engine").joinpath("test_transitions.liq").read_text()
-            automix_liq = (Path(__file__).resolve().parents[1] / "engine").joinpath("automix.liq").resolve()
+            transitions = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("test_transitions.liq").read_text()
+            automix_liq = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("automix.liq").resolve()
             results = {}
             for name, cue in (("before", False), ("after", True)):
                 entry = f'annotate:liq_cue_out="{edges[1]:.3f}":{first}' if cue else str(first)

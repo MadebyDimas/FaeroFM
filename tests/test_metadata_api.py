@@ -10,7 +10,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 class MetadataApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_validation_and_live_track_guard(self):
-        tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
         handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                        and node.name == "handle_media_edit")
         calls = []

@@ -24,7 +24,7 @@ class MediaTrimTests(unittest.IsolatedAsyncioTestCase):
                             "sine=frequency=440:duration=3", str(source)], check=True)
             before = hashlib.sha256(source.read_bytes()).digest()
             radio = SimpleNamespace(library_by_id={"id": {"path": str(source), "duration": 3}})
-            tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+            tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                            and node.name == "handle_media_waveform")
             import logging
@@ -56,7 +56,7 @@ class MediaTrimTests(unittest.IsolatedAsyncioTestCase):
                                     track_delete_guard=lambda path: True, queue=[],
                                     scan_library=lambda: None, save_cache=lambda: None,
                                     reload_library_in_engine=lambda: None)
-            tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+            tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
                            and node.name == "handle_media_trim")
             namespace = {"web": web, "radio": radio, "MUSIC_DIR": root, "Path": Path,

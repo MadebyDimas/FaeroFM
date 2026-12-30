@@ -23,7 +23,7 @@ class GeneratedConfigTests(unittest.TestCase):
         radio.generate_radio_liq.assert_called_once_with()
 
     def test_generated_config_is_private_even_when_replacing_existing_file(self):
-        source = (Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8")
         tree = ast.parse(source)
         controller = next(node for node in tree.body
                           if isinstance(node, ast.ClassDef) and node.name == "RadioController")

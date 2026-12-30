@@ -2023,7 +2023,7 @@ radio = RadioController()
 # --- WEB PANEL HANDLERS ---
 def get_html_panel() -> str:
     if PANEL_TEMPLATE_PATH.exists():
-        logout = '<form action="/logout" method="post"><button class="btn btn-flat btn-sm">Выйти</button></form>' if CONTAINER and os.getenv('FM_EXTERNAL_NGINX') != '1' else ''
+        logout = '<form action="/logout" method="post"><button class="btn btn-flat btn-sm">Выйти</button></form>' if CONTAINER else ''
         panel = PANEL_TEMPLATE_PATH.read_text(encoding="utf-8")
         if STATION != 'FaeroFM' and not (SITE_DIR/'files/station.png').exists():
             panel = re.sub(r'<img class="studio-logo" [^>]+>', STATION, panel)
@@ -3258,7 +3258,7 @@ async def api_input_errors(request, handler):
 def make_app():
     app = web.Application(client_max_size=2 * 1024**3, middlewares=[api_input_errors])  # до 2 ГБ: FLAC/WAV через панель
 
-    if CONTAINER and os.getenv('FM_EXTERNAL_NGINX') != '1':
+    if CONTAINER:
         import studio_auth
         studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'))
     # Web & Assets

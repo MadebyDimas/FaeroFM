@@ -81,7 +81,7 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=64x64",
                             "-frames:v", "1", "-threads", "1", str(image)], check=True)
             podcasts = Podcasts(root / "state.json", root / "media", PodcastTests.write)
-            tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text(encoding="utf-8"))
+            tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             names = {"receive_audio_upload", "handle_podcast_upload", "handle_podcast_cover",
                      "handle_podcast_schedule", "handle_podcast_metadata"}
             nodes = [node for node in tree.body if isinstance(node, ast.AsyncFunctionDef) and node.name in names]

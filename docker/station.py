@@ -96,6 +96,10 @@ def prepare():
     legacy = EXTERNAL and os.getenv('FAEROFM_LEGACY_SOURCE') == '1'
     if not legacy and (not re.fullmatch('[A-Za-z0-9]{16,}', source) or source == admin or len(admin) < 16):
         raise ValueError('Invalid or duplicate Icecast credentials')
+    studio = password('FM_STUDIO_PASSWORD')
+    if len(studio.encode()) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
+        raise ValueError('Use a Studio password of 12 to 72 bytes')
+    public['FM_STUDIO_PASSWORD'] = studio
     if not EXTERNAL:
         for directory in (CONFIG, Path('data')):
             directory.chmod(0o700)
@@ -104,16 +108,12 @@ def prepare():
             os.chown(folder, 33, 33)
             folder.chmod(0o755)
         os.chown('/var/log/icecast2', 100, 101)
-        studio = password('FM_STUDIO_PASSWORD')
-        if len(studio.encode()) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
-            raise ValueError('Use a Studio password of 12 to 72 bytes')
-        public['FM_STUDIO_PASSWORD'] = studio
         proxy = os.getenv('FM_TRUSTED_PROXY')
         directive = f'set_real_ip_from {ipaddress.ip_address(proxy)}; real_ip_header X-Real-IP;' if proxy else ''
         (RUN/'proxy.conf').write_text(directive)
         subprocess.run(['nginx', '-t'], check=True)
     else:
-        # Host nginx owns access control, HTTPS and FastCGI in this mode.
+        # Host nginx enforces Studio sessions and handles HTTPS and FastCGI in this mode.
         Path('/etc/services.d/nginx/down').touch()
     (RUN/'env.json').write_text(json.dumps(dict(public, ICECAST_SOURCE_PASS=source, ICECAST_ADMIN_PASS=admin)))
     (RUN/'ready').unlink(missing_ok=True)
