@@ -256,9 +256,6 @@ if (function_exists('get_fm_status')) {
                                                         Открыть эфир в плеере
                                                     </a>
                                                 </td>
-                                                <td valign="middle" style="vertical-align: middle; padding-left: 8px; font-size: 12px; color: #888; white-space: nowrap;">
-                                                    (AIMP, WMP, VLC, etc.)
-                                                </td>
                                             </tr>
                                         </table>
                                     <?php else: ?>
