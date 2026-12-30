@@ -19,10 +19,32 @@ assert(starStart >= 0 && starEnd > starStart);
 vm.runInContext(source.slice(starStart, starEnd), context);
 let src = '/files/img/star_gold.gif';
 let writes = 0;
-const img = { getAttribute: () => src, set src(value) { src = value; writes++; } };
+let srcset = '/files/img/star_gold.svg 1x';
+let vectorWrites = 0;
+const img = {
+    className: 'req-star-img',
+    getAttribute: name => name === 'srcset' ? srcset : src,
+    setAttribute(name, value) {
+        assert.strictEqual(name, 'srcset');
+        srcset = value;
+        vectorWrites++;
+    },
+    set src(value) { src = value; writes++; }
+};
 const star = { getElementsByTagName: () => [img], className: '' };
 context.setNowStarVisual(star, true);
 assert.strictEqual(writes, 0);
+assert.strictEqual(vectorWrites, 0);
 context.setNowStarVisual(star, false);
 assert.strictEqual(writes, 1);
+assert.strictEqual(vectorWrites, 1);
+assert.strictEqual(src, '/files/img/star_grey.gif');
+assert.strictEqual(srcset, '/files/img/star_grey.svg 1x');
+const requests = fs.readFileSync(path.join(__dirname, '../web/public/requests.php'), 'utf8');
+vm.runInContext(requests.slice(requests.indexOf('function setStarVisual('),
+                               requests.indexOf('function hoverWidgetStars(')), context);
+img.className += ' req-star-img-sm';
+context.setStarVisual(star, true);
+assert.strictEqual(src, '/files/img/star_gold_sm.gif');
+assert.strictEqual(srcset, '/files/img/star_gold.svg 1x');
 console.log('Site history display tests passed');

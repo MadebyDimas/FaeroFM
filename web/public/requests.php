@@ -118,11 +118,10 @@ function render_star_rating_widget($reqId, $rating = 0.0, $votes = 0, $hasVoted 
         $hoverAttr = $hasVoted ? '' : ' onmouseover="hoverWidgetStars(this, ' . $s . ')"';
         $clickAttr = $hasVoted ? '' : ' onclick="rateTrackAjax(this, \'' . $reqIdSafe . '\', ' . $s . ')"';
         
-        $imgName = $isSmall 
-            ? ($isGold ? 'star_gold_sm.gif' : 'star_grey_sm.gif')
-            : ($isGold ? 'star_gold.gif' : 'star_grey.gif');
+        $imgBase = '/files/img/star_' . ($isGold ? 'gold' : 'grey');
+        $imgName = $imgBase . ($isSmall ? '_sm.gif' : '.gif');
         $imgSize = $isSmall ? 11 : 14;
-        $starContent = '<img src="/files/img/' . $imgName . '" width="' . $imgSize . '" height="' . $imgSize . '" class="req-star-img' . ($isSmall ? ' req-star-img-sm' : '') . '" alt="" style="vertical-align: middle; border: 0;">';
+        $starContent = '<img src="' . $imgName . '" srcset="' . $imgBase . '.svg 1x" width="' . $imgSize . '" height="' . $imgSize . '" class="req-star-img' . ($isSmall ? ' req-star-img-sm' : '') . '" alt="" style="vertical-align: middle; border: 0;">';
         $html .= '<span class="req-star' . $goldClass . '" data-val="' . $s . '"' . $hoverAttr . $clickAttr . '>' . $starContent . '</span>';
     }
 
@@ -1352,13 +1351,10 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
     }
 
     function setStarVisual(starSpan, isGold) {
-        starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
         var img = starSpan.getElementsByTagName('img')[0];
-        if (img) {
-            var isSm = (img.className && img.className.indexOf('req-star-img-sm') !== -1);
-            img.src = isGold ? (isSm ? '/files/img/star_gold_sm.gif' : '/files/img/star_gold.gif') : (isSm ? '/files/img/star_grey_sm.gif' : '/files/img/star_grey.gif');
-        } else {
-            var isSm = (starSpan.className && starSpan.className.indexOf('req-star-sm') !== -1);
+        var isSm = img ? img.className.indexOf('req-star-img-sm') !== -1 : starSpan.className.indexOf('req-star-sm') !== -1;
+        starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
+        if (!img) {
             img = document.createElement('img');
             img.className = 'req-star-img' + (isSm ? ' req-star-img-sm' : '');
             img.width = isSm ? 11 : 14;
@@ -1366,10 +1362,13 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
             img.alt = '';
             img.style.verticalAlign = 'middle';
             img.style.border = '0';
-            img.src = isGold ? (isSm ? '/files/img/star_gold_sm.gif' : '/files/img/star_gold.gif') : (isSm ? '/files/img/star_grey_sm.gif' : '/files/img/star_grey.gif');
             starSpan.innerHTML = '';
             starSpan.appendChild(img);
         }
+        var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
+        var fallback = base + (isSm ? '_sm.gif' : '.gif');
+        if (img.getAttribute('srcset') !== base + '.svg 1x') img.setAttribute('srcset', base + '.svg 1x');
+        if (img.getAttribute('src') !== fallback) img.src = fallback;
     }
 
     function hoverWidgetStars(starEl, val) {

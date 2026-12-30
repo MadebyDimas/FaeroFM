@@ -276,7 +276,7 @@ if (function_exists('get_fm_status')) {
                                                     $hAttr = $initHasVoted ? '' : ' onmouseover="hoverNowStars(' . $s . ')"';
                                                     $cAttr = $initHasVoted ? '' : ' onclick="rateNowPlaying(this, ' . $s . ')"';
                                             ?>
-                                                <span class="req-star <?php echo $isGold ? 'gold' : 'grey'; ?>" data-val="<?php echo $s; ?>"<?php echo $hAttr . $cAttr; ?>><img src="/files/img/<?php echo ($isGold ? 'star_gold.gif' : 'star_grey.gif'); ?>" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;"></span>
+                                                <span class="req-star <?php echo $isGold ? 'gold' : 'grey'; ?>" data-val="<?php echo $s; ?>"<?php echo $hAttr . $cAttr; ?>><img src="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.gif" srcset="/files/img/star_<?php echo $isGold ? 'gold' : 'grey'; ?>.svg 1x" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;"></span>
                                             <?php endfor; ?>
                                             <span class="req-star-score" id="fm-now-star-score">
                                                 <?php if ($initVotes > 0): ?>
@@ -749,12 +749,13 @@ if (function_exists('get_fm_status')) {
         function setNowStarVisual(starSpan, isGold) {
             starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
             var img = starSpan.getElementsByTagName('img')[0];
-            if (img) {
-                var starSrc = isGold ? '/files/img/star_gold.gif' : '/files/img/star_grey.gif';
-                if (img.getAttribute('src') !== starSrc) img.src = starSrc;
-            } else {
-                starSpan.innerHTML = '<img src="' + (isGold ? '/files/img/star_gold.gif' : '/files/img/star_grey.gif') + '" width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;">';
+            if (!img) {
+                starSpan.innerHTML = '<img width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;">';
+                img = starSpan.getElementsByTagName('img')[0];
             }
+            var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
+            if (img.getAttribute('srcset') !== base + '.svg 1x') img.setAttribute('srcset', base + '.svg 1x');
+            if (img.getAttribute('src') !== base + '.gif') img.src = base + '.gif';
         }
 
         function hoverNowStars(val) {
