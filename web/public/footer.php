@@ -1,3 +1,4 @@
+<?php require_once __DIR__."/api/lib/station.php"; ?>
 <!-- DASHED LINE DIVIDER -->
 <div class="dashed-cutter"></div>
 
@@ -16,7 +17,7 @@
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
             <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
-                <a href="/about" target="_blank">О FaeroFM</a>
+                <a href="/about" target="_blank">О <?= FM_NAME ?></a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
@@ -44,13 +45,14 @@ function openSongSuggestion(link) {
 <!-- ССЫЛКИ ДЛЯ ТЕЛЕФОНОВ (в потоке; на десктопе скрыто, см. mobile.css) -->
 <div class="fm-footlinks">
     <span class="fm-fl-row"><?php if (getenv('FM_STANDALONE')): ?><a href="/requests">Заказать песню</a><?php else: ?><a href="/suggest" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a><?php endif; ?><span class="fm-mnav-dot">·</span><a href="/clients">Клиенты</a></span>
-    <span class="fm-fl-row"><a href="/about">О FaeroFM</a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
+    <span class="fm-fl-row"><a href="/about">О <?= FM_NAME ?></a><span class="fm-mnav-dot">·</span><a href="/apidocs">Документация API</a></span>
     <span class="fm-fl-row"><a href="/copyright">Правообладателям</a></span>
 </div>
 
 <div style="text-align: center; color: #888888; font-size: 12px; line-height: 1.5; padding: 0 8px 20px;">
-    За предоставление прокси-сервера — спасибо
-    <a href="//senko.digital/" target="_blank" rel="noopener noreferrer" style="color: #bbbbbb; text-decoration: none;">Senko://Digital</a>
+    <?php fmLinks(); if (!getenv('FM_STANDALONE')):
+    if (is_file(dirname(__DIR__).'/app/faero/credit.php')) include dirname(__DIR__).'/app/faero/credit.php';
+endif; ?>
 </div>
 
 <script type="text/javascript">

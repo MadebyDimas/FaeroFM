@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -13,6 +14,7 @@ header("Vary: User-Agent, Accept-Encoding");
 $reqPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
 if (in_array($reqPath, ['/account/login','/account/callback','/account/status','/account/auto'], true)) {
     require_once __DIR__.'/api/lib/account.php';
+    if (!FM_ID) { http_response_code(404); exit; }
     fmAccountRoute($reqPath);
 }
 if ($reqPath === '/about' || $reqPath === '/about/') {
@@ -45,7 +47,7 @@ if ($reqPath !== '/' && $reqPath !== '/index.php') {
 }
 
 // Detect protocol matching (HTTPS vs HTTP)
-$streamUrl = getenv('FM_STREAM_URL') ?: '//potok.faero.top/';
+$streamUrl = fmPublicStream();
 $streamHref = htmlspecialchars($streamUrl, ENT_QUOTES, 'UTF-8');
 $streamLabel = htmlspecialchars(preg_replace('~^(https?:)?//~', '', rtrim($streamUrl, '/')), ENT_QUOTES, 'UTF-8');
 
@@ -64,7 +66,7 @@ $isLegacyIE = is_legacy_browser();
 
 // Initial metadata fetch for server-side rendering
 require_once __DIR__ . '/api/status.php';
-$initArtist = "FaeroFM";
+$initArtist = FM_NAME;
 $initTitle = "Загрузка эфира...";
 $initAlbum = "";
 $initCover = "/files/Cover.png";
@@ -95,12 +97,12 @@ if (function_exists('get_fm_status')) {
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FaeroFM</title>
+    <title><?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
-    <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
@@ -250,7 +252,7 @@ if (function_exists('get_fm_status')) {
                                         <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 4px 0;">
                                             <tr>
                                                 <td valign="middle" style="vertical-align: middle;">
-                                                    <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 6px 20px !important; display: inline-block; vertical-align: middle;" rel="noopener noreferrer">
+                                                    <a href="/playlist.m3u" target="_blank" download="<?= FM_NAME ?>.m3u" class="cta-btn y-btn-grad2" style="font-size: 14px; padding: 6px 20px !important; display: inline-block; vertical-align: middle;" rel="noopener noreferrer">
                                                         Открыть эфир в плеере
                                                     </a>
                                                 </td>
@@ -278,7 +280,7 @@ if (function_exists('get_fm_status')) {
                                 </div>
 
                                 <!-- STAR RATING FOR CURRENT TRACK -->
-                                <div id="fm-track-rating-box" class="fm-track-rating-box" style="margin: 8px 0 10px 0; min-height: 22px; <?php echo (empty($initReqId) || $initArtist === 'FaeroFM') ? 'display: none;' : ''; ?>">
+                                <div id="fm-track-rating-box" class="fm-track-rating-box" style="margin: 8px 0 10px 0; min-height: 22px; <?php echo (empty($initReqId) || $initArtist === FM_NAME) ? 'display: none;' : ''; ?>">
                                     <div class="req-star-widget<?php echo $initHasVoted ? ' req-voted' : ''; ?>" id="fm-now-star-widget" data-request-id="<?php echo htmlspecialchars($initReqId, ENT_QUOTES, 'UTF-8'); ?>" data-rating="<?php echo $initRating; ?>" data-votes="<?php echo $initVotes; ?>" data-voted="<?php echo $initHasVoted ? '1' : '0'; ?>" title="<?php echo $initVotes > 0 ? ('Оценка: ' . number_format($initRating, 1) . ' из 5 (голосов: ' . $initVotes . ')') : 'Нет оценок. Нажмите на звезду, чтобы оценить.'; ?>">
                                         <div class="req-stars-row" onmouseleave="resetNowStars()">
                                             <span class="fm-rating-lbl" style="font-size: 11px; color: #888888; margin-right: 6px; vertical-align: middle;">Оценка трека:</span>
@@ -337,7 +339,7 @@ if (function_exists('get_fm_status')) {
                     <div class="fm-stream-part fm-stream-potok">
                         <span class="fm-stream-lbl">Прямой поток:</span>
                         <a href="<?= $streamHref ?>" target="_blank" class="fm-stream-url" rel="noopener noreferrer"><?= $streamLabel ?></a>
-                        <br class="mbr"><a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">M3U</a><!--[if lte IE 7]>&nbsp;<![endif]--><a href="/playlist.pls" target="_blank" download="FaeroFM.pls" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">PLS</a>
+                        <br class="mbr"><a href="/playlist.m3u" target="_blank" download="<?= FM_NAME ?>.m3u" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">M3U</a><!--[if lte IE 7]>&nbsp;<![endif]--><a href="/playlist.pls" target="_blank" download="<?= FM_NAME ?>.pls" class="cta-btn y-btn-grad2 fm-stream-btn" rel="noopener noreferrer">PLS</a>
                     </div>
                     <span class="fm-stream-sep">|</span>
                     <div class="fm-stream-part fm-stream-request">
@@ -350,8 +352,7 @@ if (function_exists('get_fm_status')) {
 
                 <!-- DESCRIPTION TEXT -->
                 <div class="intro-text" style="text-align: center; margin-top: 15px; margin-bottom: 15px;">
-                   FaeroFM - радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!<br>
-                   Никакой регистрации, рекламы и прочего мусора.
+                   <?= fmEsc(FM_DESCRIPTION) ?>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>
@@ -535,8 +536,8 @@ if (function_exists('get_fm_status')) {
         function updateMediaSession(data) {
             try {
                 if (window.navigator && window.navigator.mediaSession && window.MediaMetadata && data && data.title) {
-                    var artist = data.artist || 'FaeroFM';
-                    var album = (data.album && data.album !== 'Прямой Эфир') ? data.album : 'FaeroFM — Прямой эфир';
+                    var artist = data.artist || '<?= FM_NAME ?>';
+                    var album = (data.album && data.album !== 'Прямой Эфир') ? data.album : '<?= FM_NAME ?> — Прямой эфир';
                     var artwork = (data.cover && data.cover.indexOf('http') === 0) ? data.cover : window.location.protocol + '//' + window.location.host + (data.cover || '/icons/radio.gif');
                     if (lastMediaSessionMetadata && navigator.mediaSession.metadata &&
                         lastMediaSessionMetadata.title === data.title &&
@@ -609,7 +610,7 @@ if (function_exists('get_fm_status')) {
             if (!box || !list) return;
 
             var nowTrack = "";
-            if (currentArtist && currentTitle && currentArtist !== 'FaeroFM' && currentTitle.indexOf('Загрузка') === -1 && currentTitle.indexOf('Прямой Эфир') === -1) {
+            if (currentArtist && currentTitle && currentArtist !== '<?= FM_NAME ?>' && currentTitle.indexOf('Загрузка') === -1 && currentTitle.indexOf('Прямой Эфир') === -1) {
                 nowTrack = currentArtist + ' — ' + currentTitle;
             }
 

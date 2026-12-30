@@ -16,7 +16,7 @@ class JingleSafetyTests(unittest.TestCase):
                           and node.name == "RadioController")
         method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
                       and node.name == "push_jingle")
-        scope = {"Path": Path, "Optional": Optional, "time": time}
+        scope = {"STATION": "FaeroFM", "Path": Path, "Optional": Optional, "time": time}
         exec(compile(ast.Module(body=[method], type_ignores=[]), "server.py", "exec"), scope)
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "jingle.mp3"
@@ -46,7 +46,7 @@ class JingleSafetyTests(unittest.TestCase):
                           and node.name == "RadioController")
         method = next(node for node in controller.body if isinstance(node, ast.FunctionDef)
                       and node.name == "push_jingle")
-        scope = {"Path": Path, "Optional": Optional, "time": time}
+        scope = {"STATION": "FaeroFM", "Path": Path, "Optional": Optional, "time": time}
         exec(compile(ast.Module(body=[method], type_ignores=[]), "server.py", "exec"), scope)
         with tempfile.TemporaryDirectory() as temp:
             outside = Path(temp) / "unrelated.mp3"

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -16,12 +17,12 @@ header("Expires: 0");
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Клиенты — FaeroFM</title>
+    <title>Клиенты — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
-    <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
@@ -64,64 +65,10 @@ header("Expires: 0");
                         </a>
                     </div>
 
-                    <h1 class="fm-page-title">Клиенты FaeroFM</h1>
-                    <div class="client-list">
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">Windows</h2>
-                                Windows XP и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="//lunastore.app/app.php?id=664" target="_blank" rel="noopener noreferrer">.exe (LunaStore)</a>
-                            </div>
-                        </div>
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">Mac</h2>
-                                macOS 10.6 и новее · Автор: <a href="//t.me/NeruBurningROM" target="_blank" rel="noopener noreferrer">NeruBurningROM</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="https://dumpster.ralsei.tech/neru/FaeroFMForMac.dmg" target="_blank" rel="noopener noreferrer">.dmg</a>
-                                <a class="client-proxy" href="/files/downloads/FaeroFMForMac.dmg">С прокси</a>
-                            </div>
-                        </div>
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">Android</h2>
-                                Android 4.0 и новее · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="/clientss/rel.apk">.apk</a>
-                            </div>
-                        </div>
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">iOS</h2>
-                                iOS 6 · Автор: <a href="//tweedl3x.t.me" target="_blank" rel="noopener noreferrer">Tweedlex</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="//github.com/tweedlexdev/FaeroFM-iOS6" target="_blank" rel="noopener noreferrer">.ipa (GitHub)</a>
-                            </div>
-                        </div>
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">Windows Phone</h2>
-                                Windows Phone 8 / Windows 10 Mobile · Автор: <a href="//win7builds.t.me" target="_blank" rel="noopener noreferrer">Prgcadd</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="/clientss/lat.appx">.appx</a>
-                            </div>
-                        </div>
-                        <div class="client-row">
-                            <div class="fm-content-text">
-                                <h2 class="fm-section-title">Cardputer Zero</h2>
-                                Автор: <a href="https://t.me/advascriptcc" target="_blank" rel="noopener noreferrer">AdvaScriptCC</a>
-                            </div>
-                            <div class="client-actions">
-                                <a class="cta-btn y-btn-grad2" href="https://cardputer.cc/#/apps/FAFM" target="_blank" rel="noopener noreferrer">CardputerZero Store</a>
-                            </div>
-                        </div>
-                    </div>
+                    <h1 class="fm-page-title">Клиенты <?= FM_NAME ?></h1>
+                    <?php if (!is_file(dirname(__DIR__).'/app/faero/clients.php')): ?>
+                    <a href="/playlist.m3u">M3U</a> · <a href="/playlist.pls">PLS</a><p><?= fmEsc(FM_STREAM) ?></p>
+                    <?php else: include dirname(__DIR__).'/app/faero/clients.php'; endif; ?>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -16,12 +17,12 @@ header("Expires: 0");
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Правообладателям — FaeroFM</title>
+    <title>Правообладателям — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
-    <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
@@ -50,34 +51,9 @@ header("Expires: 0");
                     </div>
 
                     <h1 class="fm-page-title">Правообладателям</h1>
-                    <div class="fm-content-text">
-                        <strong>FaeroFM</strong> является некоммерческим любительским интернет-радиопроектом, созданным энтузиастом исключительно в ознакомительных и ностальгических целях.
-                    </div>
-                    <div class="fm-content-text">
-                        Проект не извлекает коммерческой выгоды, не взимает плату со слушателей и не занимается продажей, распространением или платным предоставлением доступа к аудиозаписям.
-                    </div>
-
-                    <div class="fm-section-title">Авторские права и материалы</div>
-                    <ul class="fm-content-list">
-                        <li>Все исключительные права на музыкальные произведения, фонограммы, тексты песен и товарные знаки принадлежат их законным правообладателям, авторам, исполнителям и звукозаписывающим компаниям.</li>
-                        <li>Графические материалы (обложки альбомов) и текстовые метаданные треков подгружаются автоматически из Apple iTunes API исключительно в целях идентификации играющей в эфире композиции.</li>
-                    </ul>
-
-                    <div class="fm-section-title">Порядок обращения правообладателей</div>
-                    <div class="fm-content-text">
-                        Если вы являетесь законным обладателем исключительных прав на какое-либо произведение, транслируемое в эфире радиостанции FaeroFM, и возражаете против его присутствия в ротации, мы незамедлительно снимем его с эфира по вашему обращению.
-                    </div>
-                    <div class="fm-content-text">
-                        Для направления запроса об удалении композиции из ротации <strong><a href="//t.me/FaeroTop?direct" target="_blank" rel="noopener noreferrer">напишите в Telegram</a></strong>.
-                    </div>
-                    <div class="fm-content-text">
-                        Просим указать в сообщении:
-                    </div>
-                    <ul class="fm-content-list">
-                        <li>Наименование и описание объекта авторского права или товарного знака;</li>
-                        <li>Точный URL-адрес страницы на Faero.Top, содержащей спорные данные или ссылки;</li>
-                        <li>ФИО заявителя или наименование организации.</li>
-                    </ul>
+                    <?php if (!is_file(dirname(__DIR__).'/app/faero/copyright.php')): ?>
+                    <p><?= FM_NAME ?></p>
+                    <?php else: include dirname(__DIR__).'/app/faero/copyright.php'; endif; ?>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>

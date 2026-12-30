@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -150,12 +151,12 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Заказ песен — FaeroFM</title>
+    <title>Заказ песен — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
-    <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">

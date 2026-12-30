@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FaeroFM Studio</title>
+  <title>@@NAME@@ Studio</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="stylesheet" href="https://fm.faero.top/fonts/ubuntu.css?v=1">
-  <link rel="stylesheet" href="https://fm.faero.top/fonts/fira-sans-condensed.css?v=1">
+  <link rel="stylesheet" href="@@SITE@@/fonts/ubuntu.css?v=1">
+  <link rel="stylesheet" href="@@SITE@@/fonts/fira-sans-condensed.css?v=1">
   <style>
     :root {
       color-scheme: dark;
@@ -788,19 +788,19 @@
   <header class="app-bar">
     <div class="app-title-box">
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <span class="app-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="FaeroFM"></span>
+      <span class="app-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"></span>
     </div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
       <div class="badge badge-info" id="top-tracks">Песен: —</div>
-      <a href="https://fm.faero.top" target="_blank" rel="noopener noreferrer" class="btn btn-flat btn-sm">Сайт станции</a>
+      <a href="@@SITE@@" target="_blank" rel="noopener noreferrer" class="btn btn-flat btn-sm">Сайт станции</a>@@LOGOUT@@
       <button class="btn btn-flat btn-sm" onclick="refreshAllData();">Обновить</button>
     </div>
   </header>
 
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
     <div class="sidebar-heading">
-      <div class="sidebar-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="FaeroFM"></div>
+      <div class="sidebar-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"></div>
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div class="sidebar-group-label">Вещание</div>
@@ -833,7 +833,7 @@
           <img id="np-cover-img" class="np-cover" src="/files/Cover.png" alt="Обложка" style="object-fit: contain; background: #000;" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }">
           <div class="np-details">
             <h1 id="np-title-txt" class="np-title">Загрузка эфира...</h1>
-            <h3 id="np-artist-txt" class="np-artist">FaeroFM</h3>
+            <h3 id="np-artist-txt" class="np-artist">@@NAME@@</h3>
             <div id="np-album-txt" class="np-album"></div>
 
             <div class="progress-box">
@@ -1735,7 +1735,7 @@
 
     async function updateSiteAlbum(data) {
       try {
-        const res = await fetch('https://fm.faero.top/api/status.php', { cache: 'no-store' });
+        const res = await fetch('@@SITE@@/api/status.php', { cache: 'no-store' });
         if (!res.ok) return;
         const status = await res.json();
         const song = (data.now_playing && data.now_playing.song) || {};
@@ -1767,7 +1767,7 @@
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
         document.getElementById('top-listeners').textContent = 'Подключений: ' + listeners;
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
-        document.getElementById('np-artist-txt').textContent = primaryArtist(song.artist) || 'FaeroFM';
+        document.getElementById('np-artist-txt').textContent = primaryArtist(song.artist) || '@@NAME@@';
         const albumKey = albumTrackKey(song);
         if (albumKey !== displayedAlbumTrack) {
           document.getElementById('np-album-txt').textContent = '';
@@ -1780,7 +1780,7 @@
         if (coverEl.getAttribute('src') !== artSrc) {
           coverEl.src = artSrc;
         }
-        if (!song.art || artSrc.includes('default=1') || artSrc.includes('Cover.png') || (song.artist && song.artist.toLowerCase() === 'faerofm')) {
+        if (!song.art || artSrc.includes('default=1') || artSrc.includes('Cover.png') || (song.artist && song.artist.toLowerCase() === '@@LOWER@@')) {
           coverEl.style.objectFit = 'contain';
           coverEl.style.background = '#000';
         } else {
@@ -1884,7 +1884,7 @@
             </td>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-            <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
+            <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || '@@NAME@@')}</td>
             <td><span class="badge ${isReq ? 'badge-source-request' : 'badge-source'}">${escapeHtml(src)}</span></td>
             <td style="text-align: right; white-space: nowrap;">
               <button class="btn btn-flat btn-sm" style="color: var(--positive); margin-right: 4px;" onclick="queuePlayNow(${htmlJsArg(item.id)});">Сыграть</button>
@@ -2392,7 +2392,7 @@
         html += `<tr>
           <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
           <td style="font-weight: 500;">${escapeHtml(item.title || 'Трек')}</td>
-          <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || 'FaeroFM')}</td>
+          <td style="color: var(--accent);">${escapeHtml(primaryArtist(item.artist) || '@@NAME@@')}</td>
           <td style="color: var(--muted);">${escapeHtml(item.album || '')}</td>
           <td style="color: var(--muted);">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
@@ -2570,7 +2570,7 @@
           html += `<tr>
             <td><img src="${escapeHtml(art)}" class="table-thumb" style="${isDef ? 'object-fit: contain; background: #000;' : 'object-fit: cover; background: #000;'}" alt="" onerror="if (this.src.indexOf('Cover.png') === -1) { this.src='/files/Cover.png'; this.style.objectFit='contain'; this.style.background='#000'; }"></td>
             <td style="font-weight: 500;">${escapeHtml(song.title || song.text || 'Трек')}</td>
-            <td style="color: var(--accent);">${escapeHtml(primaryArtist(song.artist) || 'FaeroFM')}</td>
+            <td style="color: var(--accent);">${escapeHtml(primaryArtist(song.artist) || '@@NAME@@')}</td>
             <td style="color: var(--muted);">${escapeHtml(playedAt)}</td>
           </tr>`;
         });
@@ -2606,7 +2606,7 @@
         if (box) {
           if (list && list.length > 0) {
             const nextTrack = list[0];
-            box.textContent = (nextTrack.artist || 'FaeroFM') + ' — ' + (nextTrack.title || 'Трек');
+            box.textContent = (nextTrack.artist || '@@NAME@@') + ' — ' + (nextTrack.title || 'Трек');
           } else {
             box.textContent = 'Ротация медиатеки';
           }

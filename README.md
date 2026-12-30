@@ -25,7 +25,7 @@ sudo docker compose up -d --build --wait
 
 [Сайт](http://127.0.0.1:8080/) · [Поток MP3](http://127.0.0.1:8080/radio.mp3) · [Studio](http://127.0.0.1:7492/)
 
-В одном контейнере работают Nginx, PHP-FPM, Python, Liquidsoap и Icecast под управлением s6-overlay. В `.env` задайте `FM_DOMAIN`, `FM_MUSIC_DIR` и `FM_JINGLES_DIR`. Для локального запуска оставьте домен пустым. Логин Studio — `admin`, пароль после запуска — в `storage/config/fm_studio_password.txt`.
+В одном контейнере работают Nginx, PHP-FPM, Python, Liquidsoap и Icecast под управлением s6-overlay. В `.env` задайте `FM_DOMAIN`, `FM_MUSIC_DIR` и `FM_JINGLES_DIR`. Для локального запуска оставьте домен пустым. Название станции задаётся через `FM_NAME`, логотип, обложка и CSS — в `storage/branding/`. Логин Studio — `admin`, пароль после запуска — в `storage/config/fm_studio_password.txt`.
 
 Медиатека, джинглы и ключи в репозиторий не входят. Studio даёт полный доступ к медиатеке. Оставьте её на localhost. Для публичного сайта настройте прокси и собственные адреса; интеграции FaeroAccount и Telegram требуют отдельной настройки.
 

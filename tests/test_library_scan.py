@@ -31,7 +31,7 @@ class LibraryScanTests(unittest.TestCase):
                     "sine=frequency=551:sample_rate=44100:duration=3",
                     "-y", str(target)
                 ], check=True)
-            scope = {"os": os, "Path": Path, "hashlib": hashlib, "urllib": urllib,
+            scope = {"STATION": "FaeroFM", "os": os, "Path": Path, "hashlib": hashlib, "urllib": urllib,
                      "MutagenFile": MutagenFile, "MUSIC_DIR": music, "JINGLES_DIR": jingles,
                      "JINGLES_CACHE_FILE": root / "jingles.json",
                      "atomic_write_json": lambda *args: None}

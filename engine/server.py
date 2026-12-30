@@ -225,8 +225,10 @@ ICECAST_ADMIN_USER = os.environ.get("ICECAST_ADMIN_USER", "admin")
 ICECAST_ADMIN_PASS = os.environ.get("ICECAST_ADMIN_PASS", "")
 
 CONTAINER = os.environ.get('FM_CONTAINER') == '1'
-SITE_URL = os.environ.get('FM_SITE_URL', 'https://fm.faero.top').rstrip('/')
-STREAM_URL = os.environ.get('FM_STREAM_URL', 'http://potok.faero.top/')
+STATION = os.getenv('FM_NAME') or 'FaeroFM'
+DESCRIPTION = os.getenv('FM_DESCRIPTION') or STATION
+SITE_URL = os.environ.get('FM_SITE_URL', 'http://127.0.0.1:8080').rstrip('/')
+STREAM_URL = os.environ.get('FM_STREAM_URL', SITE_URL + '/radio.mp3')
 PANEL_LOG = Path('/var/log/faerofm/panel.log')
 
 
@@ -264,7 +266,7 @@ PODCASTS_DIR = MEDIA_DIR / "Podcasts"
 if not MUSIC_DIR.is_dir():
     raise RuntimeError("Radio media directory is missing")
 SITE_COVERS_DIR = SITE_DIR / "cache/covers"
-DEFAULT_COVER_PATH = BASE_DIR / "Cover.png"
+DEFAULT_COVER_PATH = SITE_DIR / "files/Cover.png" if CONTAINER else BASE_DIR / "Cover.png"
 if not DEFAULT_COVER_PATH.exists():
     DEFAULT_COVER_PATH = SITE_DIR / "files/Cover.png"
 
@@ -519,7 +521,7 @@ class RadioController:
             safe_artist = str(artist).replace('"', '\\"')
             safe_album = str(album).replace('"', '\\"')
             if is_jingle:
-                cmd = f'priority.push annotate:type="jingle",source="jingles",liq_cross_duration="1.0",title="{safe_title or "FaeroFM"}",artist="FaeroFM":{clean_path}'
+                cmd = f'priority.push annotate:type="jingle",source="jingles",liq_cross_duration="1.0",title="{safe_title or STATION}",artist="{STATION}":{clean_path}'
             else:
                 if self.drop_prepared_fallback(clean_path) is None:
                     return ""
@@ -558,13 +560,13 @@ class RadioController:
             if self.jingles:
                 chosen = random.choice(self.jingles)
                 target_path = chosen.get("path")
-                target_title = target_title or chosen.get("title", "FaeroFM")
+                target_title = target_title or chosen.get("title", STATION)
         else:
             j_str = str(jingle_id_or_path).strip()
             for j in self.jingles:
                 if j.get("id") == j_str or j.get("path") == j_str or j.get("filename") == j_str:
                     target_path = j.get("path")
-                    target_title = target_title or j.get("title", "FaeroFM")
+                    target_title = target_title or j.get("title", STATION)
                     break
         if not target_path or not Path(target_path).exists():
             return False
@@ -581,8 +583,8 @@ class RadioController:
             if path and self.track_delete_guard(str(path)) is not True:
                 return False
 
-        safe_title = str(target_title or "FaeroFM").replace('"', '\\"')
-        cmd = f'jingles.push annotate:type="jingle",source="jingles",liq_cross_duration="1.0",title="{safe_title}",artist="FaeroFM":{target_path}'
+        safe_title = str(target_title or STATION).replace('"', '\\"')
+        cmd = f'jingles.push annotate:type="jingle",source="jingles",liq_cross_duration="1.0",title="{safe_title}",artist="{STATION}":{target_path}'
         res = self.send_telnet(cmd)
         rids = [t for t in res.replace("END", "").replace("ERROR", "").split() if t.isdigit()]
         ok = "ERROR" not in res and bool(rids)
@@ -603,7 +605,7 @@ class RadioController:
             for item in self.queue[:6]:
                 artist = item.get("artist", "")
                 title = item.get("title", "")
-                if not artist or not title or artist.lower() in ("faerofm", ""):
+                if not artist or not title or artist.lower() in (STATION.lower(), ""):
                     continue
                 cover_hash = hashlib.md5(f"{artist} - {title}".lower().encode("utf-8")).hexdigest()
                 local_cover = SITE_COVERS_DIR / f"{cover_hash}.jpg"
@@ -633,12 +635,12 @@ class RadioController:
         recent_artists = set()
         for it in self.queue:
             a = normalize_artist(it.get("artist", ""))
-            if a and a != "faerofm":
+            if a and a != STATION.lower():
                 recent_artists.add(a)
         for h in self.history[:8]:
             s = h.get("song") or {}
             a = normalize_artist(s.get("artist", ""))
-            if a and a != "faerofm":
+            if a and a != STATION.lower():
                 recent_artists.add(a)
 
         cur_playing = str(self.current_on_air_path or "").lower()
@@ -673,7 +675,7 @@ class RadioController:
                 return False
             if check_cooldown and (tp in cooldown_paths or tf in cooldown_files or tt in cooldown_titles):
                 return False
-            if check_artist and tart and tart != "faerofm" and tart in recent_artists:
+            if check_artist and tart and tart != STATION.lower() and tart in recent_artists:
                 return False
             return True
 
@@ -703,7 +705,7 @@ class RadioController:
                 "request_id": chosen["request_id"],
                 "media_id": chosen["request_id"],
                 "title": chosen.get("title") or "Трек",
-                "artist": chosen.get("artist") or "FaeroFM",
+                "artist": chosen.get("artist") or STATION,
                 "album": chosen.get("album") or "",
                 "duration": chosen.get("duration", 180),
                 "art": art_url,
@@ -716,7 +718,7 @@ class RadioController:
                     "id": chosen["request_id"],
                     "request_id": chosen["request_id"],
                     "title": chosen.get("title") or "Трек",
-                    "artist": chosen.get("artist") or "FaeroFM",
+                    "artist": chosen.get("artist") or STATION,
                     "album": chosen.get("album") or "",
                     "art": art_url,
                     "path": chosen["path"],
@@ -748,7 +750,7 @@ class RadioController:
             "request_id": track["request_id"],
             "media_id": track["request_id"],
             "title": track.get("title") or "Трек",
-            "artist": track.get("artist") or "FaeroFM",
+            "artist": track.get("artist") or STATION,
             "album": track.get("album") or "",
             "duration": track.get("duration", 180),
             "art": track.get("art") or "/api/art?default=1",
@@ -759,7 +761,7 @@ class RadioController:
             "song": {
                 "id": track["request_id"],
                 "title": track.get("title") or "Трек",
-                "artist": track.get("artist") or "FaeroFM",
+                "artist": track.get("artist") or STATION,
                 "album": track.get("album") or "",
                 "art": track.get("art") or "/api/art?default=1"
             }
@@ -1100,7 +1102,7 @@ class RadioController:
                             title = stem
 
                     if not artist:
-                        artist = "FaeroFM"
+                        artist = STATION
 
                     display_text = f"{artist} - {title}".strip(" -")
                     art_hash = hashlib.md5(f"{artist.lower().strip()} - {title.lower().strip()}".encode()).hexdigest()
@@ -1146,7 +1148,7 @@ class RadioController:
                     jid = hashlib.md5(p.name.encode("utf-8")).hexdigest()
                     duration = 0
                     title = p.stem
-                    artist = "FaeroFM"
+                    artist = STATION
                     if MutagenFile:
                         try:
                             mf = MutagenFile(str(p), easy=True)
@@ -1474,7 +1476,7 @@ def is_jingle_track(m) =
   string.contains(substring="/jingles/", m["filename"]) or
   string.contains(substring="/Jingles/", m["initial_uri"]) or
   string.contains(substring="/jingles/", m["initial_uri"]) or
-  (m["artist"] == "FaeroFM" and (m["title"] == "FaeroFM" or string.contains(substring="Jingle", m["title"]) or string.contains(substring="jingle", m["title"])))
+  (m["artist"] == "{STATION}" and (m["title"] == "{STATION}" or string.contains(substring="Jingle", m["title"]) or string.contains(substring="jingle", m["title"])))
 end
 
 def smart_transition(a, b) =
@@ -1548,10 +1550,10 @@ output.icecast(
   port=8000,
   password="{ICECAST_SOURCE_PASS}",
   mount="/radio.mp3",
-  name="FaeroFM - old hits. Good memories.",
-  description="FaeroFM - радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!",
-  url="{os.environ.get('FM_SITE_URL', 'http://fm.faero.top')}",
-  genre="Retro, Dance 2000s",
+  name="{os.getenv('FM_ICY_NAME') or STATION}",
+  description="{DESCRIPTION}",
+  url="{SITE_URL}",
+  genre="{os.getenv('FM_GENRE') or 'Radio'}",
   radio
 )
 """
@@ -1611,7 +1613,7 @@ output.icecast(
 
     async def resolve_cover_url(self, artist: str, title: str, cover_hash: str) -> str:
         default_url = f"{SITE_URL}/files/Cover.png"
-        if not artist or not title or artist.lower() in ("faerofm", ""):
+        if not artist or not title or artist.lower() in (STATION.lower(), ""):
             return default_url
 
         local_cover = SITE_COVERS_DIR / f"{cover_hash}.jpg"
@@ -1647,14 +1649,14 @@ output.icecast(
 
     async def sync_icecast_and_playlists(self, song: Dict[str, Any]):
         try:
-            artist = song.get("artist") or "FaeroFM"
+            artist = song.get("artist") or STATION
             title = song.get("title") or "Прямой Эфир"
-            is_station = artist.lower() in ("faerofm", "") or title.lower() in ("faerofm", "прямой эфир", "загрузка эфира...")
+            is_station = artist.lower() in (STATION.lower(), "") or title.lower() in (STATION.lower(), "прямой эфир", "загрузка эфира...")
             cover_hash = hashlib.md5(f"{artist} - {title}".lower().encode("utf-8")).hexdigest()
 
             if is_station:
                 cover_url = f"{SITE_URL}/files/Cover.png"
-                song_str = "FaeroFM - old hits. Good memories."
+                song_str = STATION
             else:
                 local_cover = SITE_COVERS_DIR / f"{cover_hash}.jpg"
                 if local_cover.exists() and local_cover.stat().st_size > 500:
@@ -1685,7 +1687,7 @@ output.icecast(
                 m3u_text = (
                     "#EXTM3U\n"
                     f'#EXTINF:-1,{song_str}\n'
-                    '#EXTALB:FaeroFM\n'
+                    f'#EXTALB:{STATION}\n'
                     f'#EXTIMG:{SITE_URL}/files/Cover.png\n'
                     f"{STREAM_URL}\n"
                 )
@@ -1696,7 +1698,7 @@ output.icecast(
                     "NumberOfEntries=1\n"
                     f"File1={STREAM_URL}\n"
                     f"Title1={song_str}\n"
-                    "Album1=FaeroFM\n"
+                    f"Album1={STATION}\n"
                     f"Cover1={SITE_URL}/files/Cover.png\n"
                     "Length1=-1\n"
                     "Version=2\n"
@@ -1753,7 +1755,7 @@ output.icecast(
                     or meta.get("source") == "jingles"
                     or "/jingles/" in filename.lower()
                     or "/jingles/" in str(meta.get("initial_uri", "")).lower()
-                    or (artist.lower() == "faerofm" and title.lower() in ("faerofm", "faerofm jingle", "faerofm id"))
+                    or (artist.lower() == STATION.lower() and title.lower() in (STATION.lower(), STATION.lower()+" jingle", STATION.lower()+" id"))
                 )
 
                 now = time.time()
@@ -1773,8 +1775,8 @@ output.icecast(
                     else:
                         current_song = {
                             "id": "faerofm_stream",
-                            "text": "FaeroFM - Душевные хиты нулевых и десятых",
-                            "artist": "FaeroFM",
+                            "text": DESCRIPTION,
+                            "artist": STATION,
                             "title": "Прямой Эфир",
                             "album": "",
                             "art": "/api/art?default=1",
@@ -1815,8 +1817,8 @@ output.icecast(
 
                     current_song = {
                         "id": track_id,
-                        "text": track_text or "FaeroFM - Прямой Эфир",
-                        "artist": artist or "FaeroFM",
+                        "text": track_text or STATION + " - Прямой Эфир",
+                        "artist": artist or STATION,
                         "title": title or "Прямой Эфир",
                         "album": album or "",
                         "path": filename,
@@ -1855,7 +1857,7 @@ output.icecast(
                             prev_text = self.last_real_song.get("text", "")
                             prev_art = self.last_real_song.get("artist", "").lower()
                             prev_tit = self.last_real_song.get("title", "").lower()
-                            if prev_art not in ("faerofm", "") and prev_tit not in ("прямой эфир", "загрузка эфира...", "faerofm"):
+                            if prev_art not in (STATION.lower(), "") and prev_tit not in ("прямой эфир", "загрузка эфира...", STATION.lower()):
                                 if not self.history or self.history[0].get("song", {}).get("text") != prev_text:
                                     self.history.insert(0, {
                                         "song": dict(self.last_real_song),
@@ -1907,7 +1909,7 @@ output.icecast(
                         self.current_on_air_rid = current_rid
                         self.current_on_air_path = filename
                         self.last_track_id = track_id
-                        if artist.lower() not in ("faerofm", "") and title.lower() not in ("faerofm", "прямой эфир"):
+                        if artist.lower() not in (STATION.lower(), "") and title.lower() not in (STATION.lower(), "прямой эфир"):
                             self.last_real_song = current_song
                             self.last_real_song_duration = duration
 
@@ -2021,8 +2023,13 @@ radio = RadioController()
 # --- WEB PANEL HANDLERS ---
 def get_html_panel() -> str:
     if PANEL_TEMPLATE_PATH.exists():
-        return PANEL_TEMPLATE_PATH.read_text(encoding="utf-8").replace("https://fm.faero.top", SITE_URL)
-    return "<h1>FaeroFM Studio Panel</h1>"
+        logout = '<form action="/logout" method="post"><button class="btn btn-flat btn-sm">Выйти</button></form>' if CONTAINER and os.getenv('FM_EXTERNAL_NGINX') != '1' else ''
+        panel = PANEL_TEMPLATE_PATH.read_text(encoding="utf-8")
+        if STATION != 'FaeroFM' and not (SITE_DIR/'files/station.png').exists():
+            panel = re.sub(r'<img class="studio-logo" [^>]+>', STATION, panel)
+        return (panel.replace('@@SITE@@', SITE_URL)
+                .replace('@@LOGOUT@@', logout).replace('@@LOWER@@', STATION.lower()).replace('@@NAME@@', STATION))
+    return f"<h1>{STATION} Studio</h1>"
 
 async def handle_index(request):
     return web.Response(
@@ -2045,7 +2052,9 @@ async def handle_favicon(request):
 
 
 async def handle_studio_logo(request):
-    logo = SITE_DIR / "files/img/logo-mobile.gif"
+    logo = SITE_DIR / "files/station.png"
+    if not logo.is_file():
+        logo = SITE_DIR / "files/img/logo-mobile.gif"
     if not logo.is_file():
         return web.Response(status=404)
     return web.FileResponse(logo)
@@ -2072,7 +2081,7 @@ async def handle_art(request):
         if cached_file.exists() and cached_file.stat().st_size > 500:
             return web.FileResponse(cached_file, headers={"Cache-Control": "public, max-age=86400"})
 
-    if artist and title and artist.lower() not in ("faerofm", ""):
+    if artist and title and artist.lower() not in (STATION.lower(), ""):
         query = f"{re.split(r'[,;]', artist, maxsplit=1)[0].strip()} {title}".strip()
         url = f"https://itunes.apple.com/search?term={urllib.parse.quote(query)}&entity=song&limit=1"
         try:
@@ -2104,8 +2113,8 @@ async def handle_nowplaying(request):
     cache = radio.now_playing_cache or {}
     song = cache.get("song") or {
         "id": "faerofm_stream",
-        "text": "FaeroFM - Душевные хиты нулевых и десятых",
-        "artist": "FaeroFM",
+        "text": DESCRIPTION,
+        "artist": STATION,
         "title": "Прямой Эфир",
         "album": "",
         "art": "/api/art?default=1"
@@ -2119,9 +2128,9 @@ async def handle_nowplaying(request):
     resp = {
         "station": {
             "id": 1,
-            "name": "FaeroFM",
-            "shortcode": "faerofm",
-            "description": "FaeroFM - Душевные хиты нулевых и десятых",
+            "name": STATION,
+            "shortcode": re.sub(r"[^\w]+", "-", STATION.lower()).strip("-"),
+            "description": DESCRIPTION,
             "is_online": cache.get("is_online", False)
         },
         "listeners": {
@@ -2476,7 +2485,7 @@ async def handle_podcast_upload(request):
         year = field("date")[:4]
         episode = field("tracknumber").split("/")[0]
         season = field("discnumber").split("/")[0]
-        meta = {"artist": field("artist", "FaeroFM"), "title": field("title", path.stem),
+        meta = {"artist": field("artist", STATION), "title": field("title", path.stem),
                 "album": field("album"), "genre": field("genre"),
                 "year": year if re.fullmatch(r"[0-9]{4}", year) else "",
                 "episode": episode if re.fullmatch(r"[0-9]{1,6}", episode) else "",
@@ -3249,6 +3258,9 @@ async def api_input_errors(request, handler):
 def make_app():
     app = web.Application(client_max_size=2 * 1024**3, middlewares=[api_input_errors])  # до 2 ГБ: FLAC/WAV через панель
 
+    if CONTAINER and os.getenv('FM_EXTERNAL_NGINX') != '1':
+        import studio_auth
+        studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'))
     # Web & Assets
     app.router.add_get("/", handle_index)
     app.router.add_get("/admin", handle_index)

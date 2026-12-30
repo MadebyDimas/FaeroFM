@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -9,7 +10,7 @@ $songCsrf = hash_hmac('sha256','song-suggestion',fmToken('Session'));
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' ".fmScheme()."://id.faero.top; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' ".(str_starts_with(FM_ID,"//") ? fmScheme().":".FM_ID : FM_ID)."; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 ?>
 <!DOCTYPE html>
 <!--[if lt IE 7]><html class="ua-ie ua-ie6 lt-ie7" lang="ru"><![endif]-->
@@ -20,7 +21,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Предложить песню — FaeroFM</title>
+    <title>Предложить песню — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">

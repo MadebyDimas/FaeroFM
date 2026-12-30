@@ -357,7 +357,7 @@ function get_upcoming_requests_queue($includeNowPlaying = true) {
     $nowAlbum = $statusData['album'] ?? '';
 
     // Check if the currently playing song was a recent user request
-    if ($includeNowPlaying && !empty($nowArtist) && !empty($nowTitle) && $nowArtist !== 'FaeroFM') {
+    if ($includeNowPlaying && !empty($nowArtist) && !empty($nowTitle) && $nowArtist !== FM_NAME) {
         $logFile = dirname(__DIR__, 2) . '/cache/requests_log.json';
         $log = file_exists($logFile) ? (@json_decode(@file_get_contents($logFile), true) ?: []) : [];
         $now = time();
@@ -690,7 +690,7 @@ function get_track_rating_for_meta($artist, $title, $clientIp = '') {
     if (empty($clientIp)) $clientIp = get_client_ip();
     $cleanA = mb_strtolower(trim((string)$artist), 'UTF-8');
     $cleanT = mb_strtolower(trim((string)$title), 'UTF-8');
-    if (empty($cleanA) || empty($cleanT) || $cleanA === 'faerofm') {
+    if (empty($cleanA) || empty($cleanT) || $cleanA === mb_strtolower(FM_NAME)) {
         return [
             'request_id' => null,
             'rating' => 0.0,

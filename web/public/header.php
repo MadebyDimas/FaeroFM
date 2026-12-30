@@ -1,11 +1,12 @@
 <?php
-// FaeroFM Global Header (Includes Universal Topbar from faero.top + Logo Header)
-$centralTopbar = dirname(__DIR__).'/app/shared/topbar.php';
+require_once __DIR__.'/api/lib/station.php';
+// The original portal navigation is only used by its own installation.
+$centralTopbar = dirname(__DIR__).'/app/faero/topbar.php';
 if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
     require_once __DIR__.'/api/lib/account.php';
     [, $fmIdentity] = fmProfile();
     $topbarNick = $fmIdentity['topbar_label'] ?? $fmIdentity['nick'] ?? null;
-    $topbarAccountUrl = $fmIdentity ? '//id.faero.top/?from=fm' : '/account/login';
+    $topbarAccountUrl = $fmIdentity ? FM_ID.'/?from=fm' : '/account/login';
     include $centralTopbar;
 ?>
 <script type="text/javascript">
@@ -32,7 +33,7 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
                 busy = false;
                 if (req.status !== 200) return;
                 var nick = req.responseText;
-                link.href = nick ? '//id.faero.top/?from=fm' : '/account/login';
+                link.href = nick ? '<?= fmEsc(FM_ID) ?>/?from=fm' : '/account/login';
                 while (link.firstChild) link.removeChild(link.firstChild);
                 link.appendChild(document.createTextNode(nick || 'FaeroAccount'));
                 if (!nick && connected !== true) connect();
@@ -51,6 +52,11 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
 }());
 </script>
 <?php } ?>
+<?php if (getenv('FM_STANDALONE') && FM_ID): ?>
+<?php require_once __DIR__.'/api/lib/account.php'; [, $identity] = fmProfile(); ?>
+<a href="<?= $identity ? fmEsc(FM_ID) : '/account/login' ?>"><?= fmEsc($identity['nick'] ?? 'FaeroAccount') ?></a>
+<?php endif; ?>
+<?php if (is_file(__DIR__.'/files/theme.css')): ?><link rel="stylesheet" href="/files/theme.css"><?php endif; ?>
 <style type="text/css">
 .faero-tb-inner {
     width: 850px !important;
@@ -73,8 +79,14 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
                 <!-- TOP HEADER: LOGO -->
                 <div id="top-header">
                     <div id="logo-box">
-                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="FaeroFM" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
-                        <img src="/files/img/logo-mobile.gif?v=2" alt="FaeroFM" class="fm-header-logo fm-logo-mobile" width="1414" height="361" style="border: 0; display: none;">
+                        <?php if (is_file(__DIR__.'/files/station.png')): ?>
+                        <img src="/files/station.png" alt="<?= FM_NAME ?>" style="max-width:100%;height:auto">
+                        <?php elseif (FM_NAME !== 'FaeroFM'): ?>
+                        <h1 style="text-align:center;padding:20px"><?= FM_NAME ?></h1>
+                        <?php else: ?>
+                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="<?= FM_NAME ?>" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
+                        <img src="/files/img/logo-mobile.gif?v=2" alt="<?= FM_NAME ?>" class="fm-header-logo fm-logo-mobile" width="1414" height="361" style="border: 0; display: none;">
+                        <?php endif; ?>
                     </div>
                 </div>
 

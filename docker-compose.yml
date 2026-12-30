@@ -14,6 +14,16 @@ services:
       - '127.0.0.1:${FM_WEB_PORT:-8080}:8080'
       - '127.0.0.1:${FM_STUDIO_PORT:-7492}:7493'
     environment:
+      FM_NAME: ${FM_NAME:-}
+      FM_DESCRIPTION: ${FM_DESCRIPTION:-}
+      FM_ICY_NAME: ${FM_ICY_NAME:-}
+      FM_GENRE: ${FM_GENRE:-}
+      FM_LINKS: ${FM_LINKS:-}
+      FM_CONTACT: ${FM_CONTACT:-}
+      FM_COMMUNITY: ${FM_COMMUNITY:-}
+      FM_ACCOUNT_URL: ${FM_ACCOUNT_URL:-}
+      ID_API_URL: ${ID_API_URL:-}
+      ID_CLIENT_KEY: ${ID_CLIENT_KEY:-}
       FM_DOMAIN: ${FM_DOMAIN:-}
       FM_WEB_PORT: ${FM_WEB_PORT:-8080}
       FM_SITE_URL: ${FM_SITE_URL:-}
@@ -23,6 +33,7 @@ services:
       ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS:-}
       FM_STUDIO_PASSWORD: ${FM_STUDIO_PASSWORD:-}
     volumes:
+      - ./storage/branding:/branding:ro
       - ${FM_MUSIC_DIR:-./storage/media/Music}:/srv/radio/Music
       - ${FM_JINGLES_DIR:-./storage/media/Jingles}:/srv/radio/Jingles
       - ${FM_PODCASTS_DIR:-./storage/media/Podcasts}:/srv/radio/Podcasts

@@ -15,7 +15,7 @@ class RotationVarietyTests(unittest.TestCase):
         controller = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "RadioController")
         names = {"populate_queue", "remove_from_queue", "rotation_mark_played"}
         methods = [n for n in controller.body if isinstance(n, ast.FunctionDef) and n.name in names]
-        scope = {"Path": Path, "Dict": dict, "Any": object, "urllib": urllib,
+        scope = {"STATION": "FaeroFM", "Path": Path, "Dict": dict, "Any": object, "urllib": urllib,
                  "uuid": uuid, "asyncio": asyncio, "time": time}
         exec(compile(ast.Module(body=methods, type_ignores=[]), "server.py", "exec"), scope)
         with tempfile.TemporaryDirectory() as temp:
@@ -42,7 +42,7 @@ class RotationVarietyTests(unittest.TestCase):
         tree = ast.parse((Path(__file__).resolve().parents[1] / "engine").joinpath("server.py").read_text())
         controller = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "RadioController")
         method = next(n for n in controller.body if isinstance(n, ast.FunctionDef) and n.name == "populate_queue")
-        scope = {"Path": Path, "Dict": dict, "Any": object, "urllib": urllib,
+        scope = {"STATION": "FaeroFM", "Path": Path, "Dict": dict, "Any": object, "urllib": urllib,
                  "uuid": uuid, "asyncio": asyncio, "time": time}
         exec(compile(ast.Module(body=[method], type_ignores=[]), "server.py", "exec"), scope)
         with tempfile.TemporaryDirectory() as temp:

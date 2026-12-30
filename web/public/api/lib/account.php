@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/station.php';
 
 function fmScheme(): string
 {
+    if (getenv('FM_STANDALONE')) return parse_url(FM_SITE, PHP_URL_SCHEME);
     return ($_SERVER['HTTPS'] ?? '') === 'on' ? 'https' : 'http';
 }
 
@@ -32,7 +34,7 @@ function fmIdRequest(string $action, array $params = []): array
 
 function fmProfile(bool $visit = true): array
 {
-    if (!fmToken('Session')) { return [401,[]]; }
+    if (!FM_ID || !fmToken('Session')) { return [401,[]]; }
     [$status,$result] = fmIdRequest('profile',['visit'=>$visit && !headers_sent()]);
     if ($status === 200 && !empty($result['identity']['public_id'])) {
         if (!headers_sent() && isset($result['expires'])) {
@@ -48,7 +50,7 @@ function fmAccountRoute(string $path): never
 {
     header('Cache-Control: private, no-store');
     header('Referrer-Policy: no-referrer');
-    $id = fmScheme().'://id.faero.top';
+    $id = str_starts_with(FM_ID, '//') ? fmScheme().':'.FM_ID : FM_ID;
     $auto = $path === '/account/auto';
     if ($auto) {
         header("Content-Security-Policy: frame-ancestors 'self'; default-src 'none'; script-src 'self'");

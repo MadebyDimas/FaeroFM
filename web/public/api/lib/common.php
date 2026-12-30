@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/station.php';
 // Общие утилиты: IP, JSON-файлы с блокировками, лог заявок.
 
 function get_client_ip() {

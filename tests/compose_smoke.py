@@ -1,11 +1,12 @@
 """Read-only smoke checks for a local Compose station with test media."""
-import base64
+from http.cookiejar import CookieJar
+from urllib.parse import urlencode
 import json
 import os
 from pathlib import Path
 import sys
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPCookieProcessor
 
 
 def check(site, studio):
@@ -21,8 +22,19 @@ def check(site, studio):
     else:
         raise AssertionError('Unauthenticated Studio')
     password = os.getenv('FM_STUDIO_PASSWORD') or Path('storage/config/fm_studio_password.txt').read_text().strip()
-    token = base64.b64encode(('admin:' + password).encode()).decode()
-    services = json.loads(fetch(Request(address, headers={'Authorization': 'Basic '+token})))['services']
+    client = build_opener(HTTPCookieProcessor(CookieJar()))
+    payload = urlencode({'username': 'admin', 'password': password}).encode()
+    with client.open(Request(studio+'/login', data=payload, headers={'Origin': studio}), timeout=8) as response:
+        assert b'/logout' in response.read()
+    with client.open(address, timeout=8) as response:
+        services = json.load(response)['services']
+    client.open(Request(studio+'/logout', data=b'', headers={'Origin': studio}), timeout=8).close()
+    try:
+        client.open(address, timeout=8)
+    except HTTPError as error:
+        assert error.code == 401
+    else:
+        raise AssertionError('Logout failed')
     assert services and all(services.values()), services
     status = json.loads(fetch(site + '/api/status.php'))
     assert status['status'] == 'online', status['status']

@@ -25,3 +25,15 @@ class StationConfig(unittest.TestCase):
         for domain in ['https://radio.local', 'a.local/path', 'test:99999', 'bad"name', 'user@radio.local']:
             with self.assertRaises(ValueError):
                 station.urls({'FM_DOMAIN': domain})
+
+    def test_custom_identity(self):
+        self.assertEqual(station.identity({'FM_NAME': 'Радио Север'})['FM_DESCRIPTION'], 'Радио Север')
+        for name in ['bad"name', "bad'name", 'bad\nname', '<script>', 'a#{x}']:
+            with self.assertRaises(ValueError):
+                station.identity({'FM_NAME': name})
+
+    def test_account_requires_full_configuration(self):
+        env = {'FM_ACCOUNT_URL': 'https://id.example.org', 'FM_DOMAIN': 'radio.example.org'}
+        with self.assertRaises(ValueError):
+            station.identity(env)
+        station.identity(dict(env, ID_API_URL='https://id.example.org/v1/account', ID_CLIENT_KEY='test'))

@@ -1,6 +1,7 @@
 <?php
-$docSite = htmlspecialchars(getenv('FM_SITE_URL') ?: 'http://fm.faero.top', ENT_QUOTES, 'UTF-8');
-$docStream = htmlspecialchars(getenv('FM_STREAM_URL') ?: 'http://potok.faero.top/', ENT_QUOTES, 'UTF-8');
+require_once __DIR__.'/api/lib/station.php';
+$docSite = htmlspecialchars(FM_SITE, ENT_QUOTES, 'UTF-8');
+$docStream = htmlspecialchars(FM_STREAM, ENT_QUOTES, 'UTF-8');
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -18,12 +19,12 @@ header("Expires: 0");
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Документация API — FaeroFM</title>
+    <title>Документация API — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="Полная техническая документация всех открытых API, аудиопотоков и интерфейсов радиостанции FaeroFM для разработчиков клиентов и сторонних сервисов.">
-    <meta name="keywords" content="FaeroFM API, radio api, azuracast api, potok.faero.top, faerofm docs, rest api radio, nowplaying api, stream icecast api">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
@@ -253,7 +254,7 @@ header("Expires: 0");
             </a>
         </div>
 
-        <h1 class="fm-page-title">Документация API FaeroFM</h1>
+        <h1 class="fm-page-title">Документация API <?= FM_NAME ?></h1>
 
         <!-- ОГЛАВЛЕНИЕ -->
         <div class="quick-toc">
@@ -275,7 +276,7 @@ header("Expires: 0");
         <div class="api-category" id="general">
             <div class="api-category-title">1. Общие принципы, CORS и базовые адреса</div>
             <div class="api-category-desc">
-                Открытые API FaeroFM не требуют ключа или регистрации. Ниже приведены HTTP-адреса, совместимые со старыми клиентами.
+                Открытые API <?= FM_NAME ?> не требуют ключа или регистрации. Ниже приведены HTTP-адреса, совместимые со старыми клиентами.
             </div>
             <ul class="api-general-list">
                 <li><strong>API сайта:</strong> <code><?= $docSite ?></code></li>
@@ -301,7 +302,7 @@ header("Expires: 0");
                 <span class="badge-stream">STREAM</span> <strong>Основной аудиопоток (MP3 192 kbps):</strong>
             </div>
             <div class="url-box"><?= $docStream ?></div>
-            <?php if (!getenv('FM_STREAM_URL')): ?><div class="url-box">http://potok.faero.top/radio.mp3</div><?php endif; ?>
+
 
             <table class="param-table">
                 <tr><th>Параметр</th><th>Значение</th><th>Описание</th></tr>
@@ -315,10 +316,10 @@ header("Expires: 0");
                 <strong>ICY-заголовки сервера:</strong><br>
                 При отправке клиентом заголовка <code>Icy-MetaData: 1</code> сервер возвращает:
             </div>
-            <div class="code-box">icy-name: FaeroFM - old hits. Good memories.
-icy-description: FaeroFM - радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!
+            <div class="code-box">icy-name: <?= fmEsc(getenv("FM_ICY_NAME") ?: FM_NAME) ?>
+icy-description: <?= fmEsc(FM_DESCRIPTION) ?>
 icy-url: <?= $docSite ?>
-icy-genre: Retro, Dance 2000s
+icy-genre: <?= fmEsc(getenv("FM_GENRE") ?: "Radio") ?>
 icy-br: 192
 icy-metaint: 16000</div>
 
@@ -328,7 +329,7 @@ icy-metaint: 16000</div>
             <div class="url-box"><?= $docSite ?>/playlist.m3u</div>
             <div class="url-box"><?= $docSite ?>/playlist.pls</div>
             <div class="api-category-desc">
-                Оба файла содержат ссылку на поток и название песни на момент скачивания. M3U также содержит ссылку на обложку FaeroFM; её отображение зависит от плеера. PLS не имеет стандартного поля обложки. Текущие названия песен плеер может получать непосредственно из ICY-метаданных потока.
+                Оба файла содержат ссылку на поток и название песни на момент скачивания. M3U также содержит ссылку на обложку <?= FM_NAME ?>; её отображение зависит от плеера. PLS не имеет стандартного поля обложки. Текущие названия песен плеер может получать непосредственно из ICY-метаданных потока.
             </div>
         </div>
 
@@ -339,7 +340,7 @@ icy-metaint: 16000</div>
                 <span class="client-badge">Основной метод</span>
             </div>
             <div class="api-category-desc">
-                Главный легковесный эндпоинт FaeroFM. Возвращает информацию о текущей звучащей песне, исполнителе, альбоме, прямой ссылке на локально закэшированную обложке, историю последних трёх треков и ID трека для голосования или заказа.
+                Главный легковесный эндпоинт <?= FM_NAME ?>. Возвращает информацию о текущей звучащей песне, исполнителе, альбоме, прямой ссылке на локально закэшированную обложке, историю последних трёх треков и ID трека для голосования или заказа.
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
@@ -387,7 +388,7 @@ icy-metaint: 16000</div>
                 <tr><td><span class="field-key">title</span></td><td>string</td><td>Название трека.</td></tr>
                 <tr><td><span class="field-key">raw_title</span></td><td>string</td><td>Оригинальная строка из аудиопотока Icecast/Liquidsoap.</td></tr>
                 <tr><td><span class="field-key">album</span></td><td>string</td><td>Название альбома из кэша метаданных или iTunes, если доступно.</td></tr>
-                <tr><td><span class="field-key">cover</span></td><td>string</td><td>Относительный URL обложки на <code>fm.faero.top</code> (если нет — <code>/files/Cover.png</code>).</td></tr>
+                <tr><td><span class="field-key">cover</span></td><td>string</td><td>Относительный URL обложки на <code><?= $docSite ?></code> (если нет — <code>/files/Cover.png</code>).</td></tr>
                 <tr><td><span class="field-key">bitrate</span></td><td>string</td><td>Строка битрейта (<code>"192 kbps MP3"</code>).</td></tr>
                 <tr><td><span class="field-key">stream_url</span></td><td>string</td><td>Рекомендованный адрес аудиопотока для воспроизведения.</td></tr>
                 <tr><td><span class="field-key">history</span></td><td>array</td><td>Список последних 3 треков. Каждый элемент содержит строку <code>track</code> и unix timestamp <code>time</code>.</td></tr>
@@ -643,7 +644,7 @@ icy-metaint: 16000</div>
                 <span class="client-badge">Изображения</span>
             </div>
             <div class="api-category-desc">
-                FaeroFM автоматически кэширует обложки треков в высоком разрешении. Данный эндпоинт отдаёт бинарный JPEG с заголовком кэширования браузера (<code>Cache-Control: public, max-age=604800</code>).
+                <?= FM_NAME ?> автоматически кэширует обложки треков в высоком разрешении. Данный эндпоинт отдаёт бинарный JPEG с заголовком кэширования браузера (<code>Cache-Control: public, max-age=604800</code>).
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
@@ -666,14 +667,14 @@ icy-metaint: 16000</div>
         <div class="api-category" id="api-suggest">
             <div class="api-category-title">11. Предложить песню</div>
             <div class="api-category-desc">Откройте <a href="/suggest">форму предложения</a> и войдите через
-                <a href="//id.faero.top/apidocs">FaeroAccount</a>. Предложение отправляется на рассмотрение,
+                <a href="<?= fmEsc(FM_ID) ?>/apidocs">FaeroAccount</a>. Предложение отправляется на рассмотрение,
                 а не в очередь эфира. Обычный заказ из каталога доступен без входа.</div>
             <div><span class="badge-post">POST</span> <strong>/api/suggest.php</strong></div>
             <div class="url-box">Content-Type: application/x-www-form-urlencoded</div>
             <table class="param-table">
                 <tr><th>Параметр</th><th>Описание</th></tr>
                 <tr><td>song</td><td>Исполнитель и название, до 200 символов.</td></tr>
-                <tr><td>csrf</td><td>Из формы /suggest, действует только с текущим сеансом FaeroFM.</td></tr>
+                <tr><td>csrf</td><td>Из формы /suggest, действует только с текущим сеансом <?= FM_NAME ?>.</td></tr>
             </table>
             <div class="api-category-desc">200 — <code>{"ok":true}</code>. 400 — неверная песня,
                 401 — нужен вход, 403 — запрос отклонён, 429 — одно предложение за 120 секунд,

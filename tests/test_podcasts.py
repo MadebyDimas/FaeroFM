@@ -85,7 +85,7 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
             names = {"receive_audio_upload", "handle_podcast_upload", "handle_podcast_cover",
                      "handle_podcast_schedule", "handle_podcast_metadata"}
             nodes = [node for node in tree.body if isinstance(node, ast.AsyncFunctionDef) and node.name in names]
-            namespace = {"web": web, "podcasts": podcasts, "radio": Mock(current_on_air_path=None),
+            namespace = {"STATION": "FaeroFM", "web": web, "podcasts": podcasts, "radio": Mock(current_on_air_path=None),
                          "PODCASTS_DIR": root / "media",
                          "SITE_COVERS_DIR": root / "covers", "MutagenFile": MutagenFile,
                          "Path": Path, "re": re, "uuid": uuid, "subprocess": subprocess,

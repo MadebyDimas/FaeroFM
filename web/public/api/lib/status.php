@@ -63,7 +63,6 @@ function get_stream_info() {
     $streamUrls = [
         "http://127.0.0.1:8000/radio.mp3"
     ];
-    if (!getenv('FM_STREAM_URL')) $streamUrls[] = "http://potok.faero.top/radio.mp3";
 
     foreach ($streamUrls as $url) {
         $ch = curl_init($url);
@@ -99,9 +98,9 @@ function get_stream_info() {
     }
 
     return [
-        'artist' => 'FaeroFM',
+        'artist' => FM_NAME,
         'title' => 'Прямой Эфир',
-        'raw' => 'FaeroFM - Прямой Эфир'
+        'raw' => FM_NAME.' - Прямой Эфир'
     ];
 }
 
@@ -138,7 +137,7 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
                 if (!empty($sh['song']['title'])) {
                     $sArtist = trim($sh['song']['artist'] ?? '');
                     $sTitle = trim($sh['song']['title'] ?? '');
-                    if ($sArtist === 'FaeroFM' && ($sTitle === 'FaeroFM' || $sTitle === 'Прямой Эфир' || stripos($sTitle, 'jingle') !== false)) {
+                    if ($sArtist === FM_NAME && ($sTitle === FM_NAME || $sTitle === 'Прямой Эфир' || stripos($sTitle, 'jingle') !== false)) {
                         continue;
                     }
                     $trackStr = stripslashes(!empty($sArtist) ? $sArtist . ' — ' . $sTitle : $sTitle);
@@ -184,7 +183,7 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
         }
     }
 
-    if (!empty($currentArtist) && !empty($currentTitle) && $currentArtist !== 'FaeroFM' && strpos($currentTitle, 'Загрузка') === false && strpos($currentTitle, 'Прямой Эфир') === false) {
+    if (!empty($currentArtist) && !empty($currentTitle) && $currentArtist !== FM_NAME && strpos($currentTitle, 'Загрузка') === false && strpos($currentTitle, 'Прямой Эфир') === false) {
         $currentTrackStr = trim($currentArtist . ' — ' . $currentTitle);
         $normCurrent = normalize_track_for_history($currentTrackStr);
 
@@ -295,19 +294,19 @@ function get_fm_status() {
                 $artist = trim($parts[0]);
                 $title = trim($parts[1]);
             } else {
-                $artist = "FaeroFM";
+                $artist = FM_NAME;
                 $title = trim($cleanRaw);
             }
         } else {
-            $artist = "FaeroFM";
+            $artist = FM_NAME;
             $title = "Прямой Эфир";
-            $rawTitle = "FaeroFM - Прямой Эфир";
+            $rawTitle = FM_NAME.' - Прямой Эфир';
         }
     }
 
     // Fallback to last known good cache during jingles or temporary glitches
-    $isJingleOrStation = ($artist === 'FaeroFM' && (
-        $title === 'FaeroFM' || 
+    $isJingleOrStation = ($artist === FM_NAME && (
+        $title === FM_NAME ||
         $title === 'Прямой Эфир' || 
         $title === 'Загрузка эфира...' || 
         stripos($title, 'jingle') !== false || 
@@ -317,7 +316,7 @@ function get_fm_status() {
     if (empty($rawTitle) || $isJingleOrStation) {
         if (file_exists($cacheFile)) {
             $lastData = json_decode(@file_get_contents($cacheFile), true);
-            if (!empty($lastData) && !empty($lastData['title']) && $lastData['title'] !== 'Прямой Эфир' && $lastData['title'] !== 'FaeroFM') {
+            if (!empty($lastData) && !empty($lastData['title']) && $lastData['title'] !== 'Прямой Эфир' && $lastData['title'] !== FM_NAME) {
                 $cArtist = isset($lastData['_full_artist']) ? $lastData['_full_artist'] : (isset($lastData['artist']) ? $lastData['artist'] : '');
                 $cTitle = isset($lastData['title']) ? $lastData['title'] : '';
                 if (empty($lastData['history'])) {
@@ -354,14 +353,14 @@ function get_fm_status() {
     } elseif ($metaData && (
         (isset($metaData['cover']) && ($metaData['cover'] === $defaultCover || strpos($metaData['cover'], 'Cover.png') !== false || strpos($metaData['cover'], 'Logo.png') !== false)) ||
         (isset($metaData['source']) && in_array($metaData['source'], ['manual', 'default'], true)) ||
-        (!empty($metaData['cached_at']) && (time() - $metaData['cached_at'] < 86400) && $artist === 'FaeroFM')
+        (!empty($metaData['cached_at']) && (time() - $metaData['cached_at'] < 86400) && $artist === FM_NAME)
     )) {
         // Negative / default cache hit: already checked recently, don't spam APIs
         $coverAsset = $defaultCover;
         if (!empty($metaData['album'])) {
             $album = $metaData['album'];
         }
-    } elseif ($artist === 'FaeroFM' && ($title === 'Прямой Эфир' || $title === 'Загрузка эфира...')) {
+    } elseif ($artist === FM_NAME && ($title === 'Прямой Эфир' || $title === 'Загрузка эфира...')) {
         $coverAsset = $defaultCover;
     } else {
         $downloaded = false;
@@ -402,13 +401,14 @@ function get_fm_status() {
 
     $response = [
         'status' => 'online',
+        'station_name' => FM_NAME,
         'raw_title' => $rawTitle,
         'artist' => $displayArtist,
         'title' => $title,
         'album' => $album,
         'cover' => $coverAsset,
         'bitrate' => '192 kbps MP3',
-        'stream_url' => getenv('FM_STREAM_URL') ?: '//potok.faero.top',
+        'stream_url' => fmPublicStream(),
         'history' => $history,
         'request_id' => $ratingMeta['request_id'],
         'rating' => $ratingMeta['rating'],

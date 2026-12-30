@@ -63,7 +63,7 @@ function fetch_itunes_fallback($artist, $title) {
     }
 
     $artist = primary_artist($artist);
-    $query = ($artist !== 'FaeroFM' && !empty($artist)) ? ($artist . ' ' . $title) : $title;
+    $query = ($artist !== FM_NAME && !empty($artist)) ? ($artist . ' ' . $title) : $title;
     $searchQuery = urlencode(trim($query));
     $apiUrl = "https://itunes.apple.com/search?term={$searchQuery}&entity=song&limit=1";
 

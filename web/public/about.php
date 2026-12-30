@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/api/lib/station.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');
@@ -16,12 +17,12 @@ header("Expires: 0");
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>О проекте — FaeroFM</title>
+    <title>О проекте — <?= FM_NAME ?></title>
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="icon" href="/icons/radio.gif?v=2" type="image/gif">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="description" content="FaeroFM — радио, которое вернёт тебя в лучшие времена. Здесь только старые хиты!">
-    <meta name="keywords" content="FaeroFM, faero.top radio, радио faero, интернет радио 2000х, potok.faero.top, онлайн плеер, winamp radio">
+    <meta name="description" content="<?= fmEsc(FM_DESCRIPTION) ?>">
+    <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
@@ -49,27 +50,10 @@ header("Expires: 0");
                         </a>
                     </div>
 
-                    <h1 class="fm-page-title">О радиостанции FaeroFM</h1>
-
-                    <div class="fm-content-text">
-                        <strong>FaeroFM</strong> — некоммерческое фанатское интернет-радио для тех, кто помнит или хочет впервые услышать музыку нулевых.
-                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        Те самые песни из поездок с родителями на море, из Galaxy S3 друга, MP3-плеера сестры или радиоприёмника. Хиты, которые когда-то играли повсюду и которые хочется услышать снова.
-                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        Мы собрали их в одном эфире — <strong>24/7, без регистрации, рекламы и прочего мусора.</strong>
-                    </div>
-                    <div class="fm-content-text">
-                        FaeroFM работает не только в браузере. Подключайтесь через <strong>Winamp, AIMP, VLC, Windows Media Player и другие</strong> — просто откройте наш <a href="/playlist.m3u" target="_blank" download="FaeroFM.m3u" rel="noopener noreferrer">M3U</a> или <a href="/playlist.pls" target="_blank" download="FaeroFM.pls" rel="noopener noreferrer">PLS</a> плейлист или <a href="<?= htmlspecialchars(getenv('FM_STREAM_URL') ?: '//potok.faero.top', ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">MP3</a>.
-                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        Сайт станции вроде бы похож на те самые старые станции — простые, ламповые. Он работает даже на <strong>Internet Explorer 6</strong>, что ж тут говорить.
-                    </div>
-                    <div class="fm-content-text">
-                        Есть любимый трек? Делитесь им, общайтесь с другими слушателями и просто заглядывайте к нам в <strong><a href="//faerochat.t.me" target="_blank" rel="noopener noreferrer">Telegram-чат</a></strong>.
-                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        FaeroFM — один из проектов <strong><a href="//faero.top" target="_blank" rel="noopener noreferrer">Faero.Top</a></strong> — портала, который пытается сохранить атмосферу классического веба и сделать её снова пригодной для повседневного использования.
-                        <div style="height: 5px; font-size: 0; line-height: 0;"></div>
-                        Также исходный код проекта есть на <strong><a href="//github.com/MadebyDimas/FaeroFM" target="_blank" rel="noopener noreferrer">GitHub</a></strong>.
-                    </div>
+                    <h1 class="fm-page-title">О радиостанции <?= FM_NAME ?></h1>
+                    <?php if (!is_file(dirname(__DIR__).'/app/faero/about.php')): ?>
+                    <p><?= fmEsc(FM_DESCRIPTION) ?></p>
+                    <?php else: include dirname(__DIR__).'/app/faero/about.php'; endif; ?>
                 </div>
 
                 <?php include __DIR__ . '/footer.php'; ?>

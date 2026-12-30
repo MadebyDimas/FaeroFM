@@ -34,13 +34,15 @@ class GeneratedConfigTests(unittest.TestCase):
             path = Path(directory) / "radio.liq"
             path.write_text("old content")
             path.chmod(0o644)
-            namespace = {"os": os, "tempfile": tempfile, "LIQ_FILE": path, "BASE_DIR": Path(directory), "MUSIC_DIR": Path(directory) / "Music",
+            namespace = {"STATION": "Test Radio", "DESCRIPTION": "Test station", "SITE_URL": "https://radio.example.org", "os": os, "tempfile": tempfile, "LIQ_FILE": path, "BASE_DIR": Path(directory), "MUSIC_DIR": Path(directory) / "Music",
                          "ICECAST_SOURCE_PASS": "test-only-placeholder"}
             exec(compile(module, "server.py", "exec"), namespace)
             controller = type("Controller", (), {"sound_config": {}})()
             namespace["generate_radio_liq"](controller)
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertIn("test-only-placeholder", path.read_text())
+            self.assertIn('name="Test Radio"', path.read_text())
+            self.assertIn('url="https://radio.example.org"', path.read_text())
             self.assertIn(f'music_dir = "{directory}/Music"', path.read_text())
             self.assertIn(f'%include "{directory}/automix.liq"', path.read_text())
             self.assertEqual(list(Path(directory).iterdir()), [path])

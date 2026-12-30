@@ -6,6 +6,7 @@
   </authentication>
   <hostname>localhost</hostname>
   <listen-socket><port>8000</port><bind-address>127.0.0.1</bind-address></listen-socket>
+  <mount type="normal"><mount-name>/radio.mp3</mount-name><charset>UTF-8</charset></mount>
   <fileserve>1</fileserve>
   <paths>
     <basedir>/usr/share/icecast2</basedir><logdir>/var/log/icecast2</logdir>

@@ -47,8 +47,43 @@ def password(name):
     return file.read_text().strip()
 
 
+def identity(env):
+    name = env.get('FM_NAME') or 'FaeroFM'
+    if not re.fullmatch(r'[^\W_][\w .+()-]{0,63}', name):
+        raise ValueError('Invalid FM_NAME')
+    values = {'FM_NAME': name, 'FM_DESCRIPTION': env.get('FM_DESCRIPTION') or name,
+              'FM_GENRE': env.get('FM_GENRE') or 'Radio'}
+    values['FM_ICY_NAME'] = env.get('FM_ICY_NAME') or name
+    for text in values.values():
+        if not text.isprintable() or len(text) > 240 or any(c in text for c in '"\\#'):
+            raise ValueError('Invalid station metadata')
+    if not EXTERNAL:
+        account = [env.get(k) for k in ('FM_ACCOUNT_URL', 'ID_API_URL', 'ID_CLIENT_KEY')]
+        if any(account) and not (all(account) and re.fullmatch(r'https://[a-zA-Z0-9.-]+(:[0-9]+)?', account[0])
+                                 and account[1].startswith('https://') and urls(env)['FM_SITE_URL'].startswith('https://')):
+            raise ValueError('FaeroAccount requires HTTPS site, account origin, API and client key')
+    return values
+
+
+def branding():
+    for src, dest in [('logo.png', 'station.png'), ('cover.png', 'Cover.png'), ('theme.css', 'theme.css')]:
+        path = Path('/branding') / src
+        if not path.exists():
+            continue
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 8*1024**2:
+            raise ValueError('Invalid asset: ' + src)
+        content = path.read_bytes()
+        if src.endswith('.png') and not content.startswith(b'\x89PNG\r\n\x1a\n'):
+            raise ValueError('Expected PNG: ' + src)
+        target = SITE/'site/files'/dest
+        target.write_bytes(content)
+        target.chmod(0o644)
+
+
 def prepare():
-    public = urls(os.environ)
+    public = urls(os.environ) | identity(os.environ)
+    if not EXTERNAL:
+        branding()
     RUN.mkdir(exist_ok=True)
     RUN.chmod(0o755)
     Path('/run/php').mkdir(exist_ok=True)
@@ -70,12 +105,9 @@ def prepare():
             folder.chmod(0o755)
         os.chown('/var/log/icecast2', 100, 101)
         studio = password('FM_STUDIO_PASSWORD')
-        if len(studio) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
+        if len(studio.encode()) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
             raise ValueError('Use a Studio password of 12 to 72 bytes')
-        with (RUN/'htpasswd').open('wb') as out:
-            subprocess.run(['htpasswd', '-niB', 'admin'], input=(studio+'\n').encode(), stdout=out, check=True)
-        os.chown(RUN/'htpasswd', 0, 33)
-        (RUN/'htpasswd').chmod(0o640)
+        public['FM_STUDIO_PASSWORD'] = studio
         proxy = os.getenv('FM_TRUSTED_PROXY')
         directive = f'set_real_ip_from {ipaddress.ip_address(proxy)}; real_ip_header X-Real-IP;' if proxy else ''
         (RUN/'proxy.conf').write_text(directive)
@@ -107,6 +139,10 @@ def launch(role):
     env = json.loads((RUN/'env.json').read_text())
     for key in ('ICECAST_SOURCE_PASS', 'ICECAST_ADMIN_PASS', 'FM_STUDIO_PASSWORD'):
         os.environ.pop(key, None)
+    if role != 'php':
+        os.environ.pop('ID_CLIENT_KEY', None)
+    if role != 'engine':
+        env.pop('FM_STUDIO_PASSWORD', None)
     if role == 'nginx':
         os.execlp('nginx', 'nginx', '-g', 'daemon off;')
     if role == 'php':
