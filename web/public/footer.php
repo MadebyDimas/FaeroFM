@@ -5,27 +5,27 @@
 <table class="fm-footer-table" cellpadding="0" cellspacing="0" border="0" style="table-layout: fixed;">
     <tr>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
-            <div class="fm-footer-hdr" style="font-size: 13px; letter-spacing: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/suggest" target="_blank" onclick="return openSongSuggestion(this);">Предложить песню</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
-            <div class="fm-footer-hdr" style="font-size: 13px; letter-spacing: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/clients" target="_blank">Клиенты</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
-            <div class="fm-footer-hdr" style="font-size: 13px; letter-spacing: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/about" target="_blank">О FaeroFM</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
-            <div class="fm-footer-hdr" style="font-size: 13px; letter-spacing: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/apidocs" target="_blank">Документация API</a>
             </div>
         </td>
         <td valign="top" style="width: 20%; text-align: center; padding: 0;">
-            <div class="fm-footer-hdr" style="font-size: 13px; letter-spacing: 0;">
+            <div class="fm-footer-hdr" style="font-size: 12px; letter-spacing: 0;">
                 <a href="/copyright" target="_blank">Правообладателям</a>
             </div>
         </td>
@@ -48,7 +48,7 @@ function openSongSuggestion(link) {
     <span class="fm-fl-row"><a href="/copyright">Правообладателям</a></span>
 </div>
 
-<div style="text-align: center; color: #888888; font-size: 13px; line-height: 1.5; padding: 0 8px 20px;">
+<div style="text-align: center; color: #888888; font-size: 12px; line-height: 1.5; padding: 0 8px 20px;">
     За предоставление прокси-сервера — спасибо
     <a href="//senko.digital/" target="_blank" rel="noopener noreferrer" style="color: #bbbbbb; text-decoration: none;">Senko://Digital</a>
 </div>
