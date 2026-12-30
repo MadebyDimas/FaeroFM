@@ -123,7 +123,7 @@ if (function_exists('get_fm_status')) {
             *display: inline;
             *zoom: 1;
             padding: 0 1px;
-            font-family: 'Ubuntu', Arial, sans-serif !important;
+            font-family: 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
         }
         .req-star.grey {
             color: #555555 !important;
