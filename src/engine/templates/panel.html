@@ -633,8 +633,17 @@
     .stat-value { color: var(--accent); font-size: 28px; font-weight: 700; margin-top: 4px; }
     #ipstats-note { margin-bottom: 14px; }
     .badge-error { background: #482522; color: var(--danger); }
-    .jingle-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    .jingle-options input[type="number"] { width: 76px; padding: 8px; border: 1px solid var(--line); font: inherit; }
+    #tab-jingles { container-type: inline-size; }
+    .jingle-options { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+    .jingle-options label { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+    .jingle-options .sync-check, #jingle-enabled { cursor: pointer; }
+    .jingle-options input[type="number"] { width: 76px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; font: inherit; }
+    @container (max-width: 580px) {
+      .jingle-options { display: grid; gap: 10px; font-size: 16px; }
+      .jingle-options label { min-height: 44px; }
+      .jingle-options input[type="number"] { margin-left: auto; height: 44px; }
+      .jingle-options .btn { height: 44px; font-size: 16px; }
+    }
     #section-title { margin-right:auto; font-size:20px; font-weight:500; }
     #session-expired { margin:auto; width:min(380px,92vw); }
     #session-expired::backdrop { background:rgba(0,0,0,.8); }
@@ -909,7 +918,7 @@
           <button class="btn btn-flat btn-sm" onclick="loadJingles();">Обновить</button>
         </div>
         <form class="jingle-options" onsubmit="saveJingleConfig(event)">
-          <label><input id="jingle-enabled" type="checkbox"> Автоматически</label>
+          <label class="sync-check"><input id="jingle-enabled" type="checkbox"> Автовставка джинглов</label>
           <label>Интервал в треках <input id="jingle-interval" type="number" min="1" max="100" required></label>
           <button class="btn btn-outline" type="submit">Сохранить</button>
         </form>
