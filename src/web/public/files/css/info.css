@@ -20,7 +20,9 @@
 .fm-info .fm-content-list li::marker { color: #fcc42e; }
 .fm-info .fm-content-text a { text-underline-offset: 3px; }
 .fm-info .cta-btn { font-size: 13px !important; }
-.fm-info.fm-clients { margin-bottom: 4px !important; }
+.fm-info.fm-clients { margin-bottom: 0 !important; }
+.fm-clients + .dashed-cutter { margin-top: 0 !important; }
+.client-list { padding-bottom: 0 !important; }
 .client-row { display: flex; align-items: center; padding: 9px 0; }
 .client-row + .client-row { border-top: 1px solid #333; }
 .client-row .fm-content-text {
@@ -66,7 +68,7 @@
     .client-actions .cta-btn { padding: 5px 2px !important; }
     .client-author { display: block; }
     .client-separator { display: none; }
-    .client-list { padding-bottom: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .client-list { padding-bottom: 0; }
 }
 @media screen and (max-width: 319px) {
     .client-row { display: block; }
