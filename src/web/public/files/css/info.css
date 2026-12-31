@@ -19,9 +19,6 @@
 .fm-info .fm-content-list li { margin-bottom: 6px; }
 .fm-info .fm-content-list li::marker { color: #fcc42e; }
 .fm-info .fm-content-text a { text-underline-offset: 3px; }
-.fm-about-meta { border-top: 1px solid #333; margin: 14px 0 0; padding-top: 10px; }
-.fm-about-meta .fm-content-text { margin: 0 0 6px; }
-.fm-about-meta .fm-content-text:last-child { margin-bottom: 0; }
 .fm-info .cta-btn { font-size: 13px !important; }
 .client-row { display: flex; align-items: center; padding: 9px 0; }
 .client-row + .client-row { border-top: 1px solid #333; }
