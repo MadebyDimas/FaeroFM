@@ -27,6 +27,7 @@ header("Expires: 0");
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
+    <link rel="stylesheet" type="text/css" href="/files/css/info.css?v=1">
     <style>
         button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {
             -webkit-appearance: none !important;
@@ -43,7 +44,7 @@ header("Expires: 0");
 <?php include __DIR__ . '/header.php'; ?>
 
                 <!-- CONTENT CARD -->
-                <div class="fm-content-card">
+                <div class="fm-content-card fm-info">
                     <div style="margin-bottom: 18px;">
                         <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
                             Вернуться к плееру

@@ -27,6 +27,7 @@ header("Expires: 0");
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
+    <link rel="stylesheet" type="text/css" href="/files/css/info.css?v=1">
     <style>
         button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {
             -webkit-appearance: none !important;
@@ -36,21 +37,6 @@ header("Expires: 0");
             -webkit-border-radius: 0 !important;
             -moz-border-radius: 0 !important;
         }
-        .client-row { display: flex; align-items: center; padding: 12px 0; }
-        .client-row + .client-row { border-top: 1px solid #292929; }
-        .client-row .fm-content-text { flex: 1; margin-bottom: 0; }
-        .client-row .fm-section-title { margin: 0 0 4px; }
-        .client-actions { width: 180px; text-align: center; }
-        .client-actions .cta-btn {
-            display: block; box-sizing: border-box; width: 100%;
-            font-size: 13px; padding: 5px 16px !important; text-decoration: none;
-        }
-        .client-actions .client-proxy { display: inline-block; margin-top: 5px; font-size: 12px; color: #dedbd2 !important; }
-        .client-actions .client-proxy:hover { color: #fcc42e !important; }
-        @media (max-width: 640px) {
-            .client-row { display: block; }
-            .client-actions { width: 100%; margin-top: 10px; }
-        }
     </style>
 </head>
 
@@ -58,7 +44,7 @@ header("Expires: 0");
 <?php include __DIR__ . '/header.php'; ?>
 
                 <!-- CONTENT CARD -->
-                <div class="fm-content-card">
+                <div class="fm-content-card fm-info">
                     <div style="margin-bottom: 18px;">
                         <a href="/" target="_self" onclick="window.close(); setTimeout(function(){ if (!window.closed) window.location.href='/'; }, 150); return false;" class="cta-btn y-btn-grad2" style="font-size: 13px; padding: 5px 16px !important; text-decoration: none;">
                             Вернуться к плееру
