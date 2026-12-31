@@ -463,7 +463,39 @@
       background: transparent;
     }
     .row-actions-menu .btn:hover { background: #403725; }
-    .duplicate-audio { display: block; width: min(100%, 380px); height: 40px; margin: 8px 0 14px; color-scheme: dark; }
+    studio-player { display:block; container-type:inline-size; margin-top:14px; }
+    .listen-bar { display:flex; align-items:center; gap:6px; padding:8px 10px; background:#100f0c; border:1px solid var(--line); border-radius:4px; }
+    .listen-bar button { display:grid; place-items:center; width:34px; height:36px; background:transparent; border:0; color:var(--text); cursor:pointer; font:inherit; }
+    .listen-bar .listen-volume[hidden] { display:none; }
+    .listen-bar button:hover { color:var(--accent); }
+    .listen-bar svg { width:21px; height:21px; fill:currentColor; }
+    .listen-bar .listen-play { background:var(--button); color:#17130a; width:36px; border-radius:50%; }
+    .listen-bar .listen-play:hover { background:var(--focus); color:#17130a; }
+    .listen-bar .listen-speed { font:inherit; color:var(--accent); width:42px; }
+    .listen-clock { display:flex; align-items:center; flex:1; min-width:0; gap:12px; margin:0 8px; font-variant-numeric:tabular-nums; color:var(--muted); }
+    .listen-clock span:first-child { color:var(--accent); }
+    .listen-bar input[type=range] { appearance:none; min-width:0; width:68px; height:32px; border:0; background:linear-gradient(to right,var(--button) var(--played,0%),#514938 var(--played,0%)) center / 100% 4px no-repeat; }
+    .listen-bar .listen-clock input { flex:1; }
+    .listen-bar input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:50%; background:var(--accent); }
+    .listen-bar input::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:var(--accent); }
+    .listen-error { color:var(--danger); }
+    @container (max-width:520px) {
+      .listen-bar { flex-wrap:wrap; justify-content:center; gap:2px; padding:6px; }
+      .listen-clock { order:-1; flex-basis:100%; margin:0 4px; gap:8px; }
+      .listen-bar input.listen-volume { width:clamp(32px,calc(100cqw - 215px),96px); }
+      .listen-bar button { height:36px; width:30px; }
+    }
+    .compare-pair { background:#171612; border:1px solid var(--line); padding:16px; margin-top:14px; }
+    .compare-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr)); gap:10px; }
+    .compare-options button { display:flex; align-items:center; gap:12px; padding:12px; text-align:left; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); cursor:pointer; overflow-wrap:anywhere; }
+    .compare-options b { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:#39352d; }
+    .compare-options small { display:block; font-size:13px; color:var(--muted); }
+    .compare-options time { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--muted); }
+    .compare-options button[aria-pressed=true] { background:#292215; border-color:var(--button); }
+    .compare-options button[aria-pressed=true] b { background:var(--button); color:#17130a; }
+    .compare-options button[aria-pressed=true] small { color:var(--accent); }
+    .compare-options button:disabled { opacity:.65; cursor:default; }
+    .compare-pair .sync-actions { margin-top:14px; }
     a:not(.btn) { color: var(--accent); }
     a:not(.btn):hover { color: var(--focus); }
     .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -568,7 +600,6 @@
     .episode-description { margin-top:8px; max-height:100px; overflow:auto; }
     .podcast-status { color:var(--accent); background:#302819; border:1px solid #66542c; padding:4px 9px; font-size:13px; }
     .podcast-played { color: var(--positive); background: #253b29; border-color: #365937; }
-    .episode-preview { display:block; width:100%; height:36px; margin-top:14px; }
     .podcast-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
     .podcast-controls .btn-outline-danger { margin-left:auto; }
     #schedule-dialog { width:min(380px,calc(100% - 32px)); }
@@ -694,6 +725,7 @@
       .sync-block-head .btn { min-height: 40px; }
       .sync-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .sync-actions .btn { width: 100%; min-height: 44px; height: auto; padding: 10px; white-space: normal; }
+      .compare-pair .sync-actions .btn:first-child { grid-column:1/-1; }
       .sync-block .sync-check { font-size: 15px; }
       .sync-block .search-input { font-size: 16px; }
       .sync-block-title { font-size: 11px; }
@@ -1053,7 +1085,7 @@
         <div class="card-header"><h2 class="card-title">Возможные дубликаты</h2>
           <button class="btn btn-outline" type="button" onclick="loadDuplicates()">Обновить</button>
         </div>
-        <p class="sync-note">Проверьте похожие треки: совпадение названия не всегда означает дубликат. Удаление необратимо.</p>
+        <p class="sync-note">Выберите A или B и нажмите воспроизведение. Переключайтесь между записями на той же секунде. Удаление необратимо.</p>
         <div id="duplicates-list" style="margin-top: 16px;">Загрузка...</div>
       </div>
     </section>
@@ -1391,7 +1423,7 @@
     function switchTab(tabId) {
       const targetPanel = document.getElementById('tab-' + tabId);
       if (!targetPanel?.classList.contains('tab-panel')) return;
-      if (tabId !== 'podcasts') document.querySelectorAll('.episode-preview').forEach(audio => audio.pause());
+      document.querySelectorAll('studio-player audio').forEach(audio => audio.pause());
       toggleMenu(false);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const selected = btn.getAttribute('onclick') === `switchTab('${tabId}')`;
@@ -1430,11 +1462,159 @@
       if (loaders[tabId]) return loaders[tabId]();
     }
 
-    document.getElementById('podcast-list').addEventListener('play', event => {
-      document.querySelectorAll('.episode-preview').forEach(audio => {
-        if (audio !== event.target) audio.pause();
+    const listenIcons = {
+      play:'<path d="M6 3v18l15-9z"/>',
+      pause:'<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>',
+      speaker:'<path d="M3 9h4l5-5v16l-5-5H3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
+      muted:'<path d="M3 9h4l5-5v16l-5-5H3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="m15 9 6 6m0-6-6 6"/>'
+    };
+    function listenIcon(name) {
+      return `<svg viewBox="0 0 24 24" aria-hidden="true">${listenIcons[name]}</svg>`;
+    }
+    function jumpIcon(forward) {
+      return `<svg viewBox="0 0 24 24" aria-hidden="true">
+        <path transform="${forward ? 'translate(24 0) scale(-1 1)' : ''}" d="M4 8a10 10 0 1 1-1 9M4 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <text x="12" y="17" text-anchor="middle" font-size="11" font-weight="bold">10</text></svg>`;
+    }
+    document.addEventListener('play', event => {
+      if (event.target.tagName === 'AUDIO') document.querySelectorAll('audio').forEach(other => {
+        if (other !== event.target) other.pause();
       });
     }, true);
+    customElements.define('studio-player', class extends HTMLElement {
+      connectedCallback() {
+        const pair = this.closest('.compare-pair');
+        this.innerHTML = `<div class="listen-bar">
+          <button type="button" title="Назад на 10 секунд">${jumpIcon(false)}</button>
+          <button type="button" class="listen-play" title="Воспроизвести">${listenIcon('play')}</button>
+          <button type="button" title="Вперёд на 10 секунд">${jumpIcon(true)}</button>
+          <div class="listen-clock"><span>00:00</span><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Позиция"><span>--:--</span></div>
+          <button type="button" title="Выключить звук">${listenIcon('speaker')}</button>
+          <input class="listen-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость">
+          ${pair ? '' : '<button type="button" class="listen-speed" title="Скорость воспроизведения">1×</button>'}
+        </div><div class="listen-error" role="status"></div>`;
+        const [back, play, next, mute, speed] = this.querySelectorAll('button');
+        const [seek, volume] = this.querySelectorAll('input');
+        volume.hidden = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const [elapsed, total] = this.querySelectorAll('span');
+        const error = this.querySelector('.listen-error');
+        const options = pair ? [...pair.querySelectorAll('[data-src]:not(:disabled)')] : [this];
+        const tracks = options.map(option => {
+          const audio = document.createElement('audio');
+          audio.preload = 'none';
+          audio.src = option.dataset.src;
+          this.append(audio);
+          return audio;
+        });
+        let active = tracks[0];
+        let pending = null;
+        const duration = () => Number.isFinite(active.duration) ? active.duration : Number(this.dataset.duration) || 0;
+        const paint = input => input.style.setProperty('--played', `${100 * input.value / input.max}%`);
+        function draw() {
+          const time = pending ?? active.currentTime;
+          const stamp = formatTime(time);
+          const length = duration() ? formatTime(duration()) : '--:--';
+          if (elapsed.textContent !== stamp) {
+            elapsed.textContent = stamp;
+            seek.setAttribute('aria-valuetext', stamp);
+          }
+          if (total.textContent !== length) total.textContent = length;
+          if (seek.disabled !== !duration()) seek.disabled = !duration();
+          if (Number(seek.max) !== (duration() || 1)) seek.max = duration() || 1;
+          seek.value = time;
+          paint(seek);
+        }
+        const tick = () => {
+          cancelAnimationFrame(this.frame);
+          draw();
+          if (!active.paused && this.isConnected) this.frame = requestAnimationFrame(tick);
+        };
+        function move(time) {
+          pending = Math.max(0, time);
+          if (active.readyState && duration()) {
+            active.currentTime = Math.min(pending, duration());
+            pending = null;
+          } else active.preload = 'metadata';
+          draw();
+        }
+        function start() {
+          const audio = active;
+          error.textContent = '';
+          audio.play().catch(e => {
+            if (audio === active && e.name !== 'AbortError') error.textContent = 'Не удалось воспроизвести запись.';
+          });
+        }
+        function update() {
+          play.title = active.paused ? 'Воспроизвести' : 'Пауза';
+          play.innerHTML = listenIcon(active.paused ? 'play' : 'pause');
+          tick();
+        }
+        function sound() {
+          const silent = active.muted || !active.volume;
+          mute.title = silent ? 'Включить звук' : 'Выключить звук';
+          mute.innerHTML = listenIcon(silent ? 'muted' : 'speaker');
+          volume.value = silent ? 0 : active.volume;
+          paint(volume);
+        }
+        tracks.forEach((audio, i) => {
+          audio.onloadedmetadata = () => {
+            if (pair && Number.isFinite(audio.duration)) options[i].querySelector('time').textContent = formatTime(audio.duration);
+            if (active !== audio) return;
+            if (pending !== null) move(pending);
+            draw();
+          };
+          audio.onplay = audio.onpause = audio.onended = () => { if (audio === active) update(); };
+          audio.onerror = () => { if (audio === active) error.textContent = 'Запись недоступна. Обновите страницу.'; };
+          if (!pair) return;
+          options[i].setAttribute('aria-pressed', String(i === 0));
+          options[i].onclick = () => {
+            if (audio === active) return;
+            const resume = !active.paused;
+            const position = pending ?? active.currentTime;
+            active.pause();
+            active = audio;
+            error.textContent = '';
+            options.forEach(option => option.setAttribute('aria-pressed', String(option === options[i])));
+            move(position);
+            if (resume) start();
+            update();
+          };
+        });
+        play.onclick = () => active.paused ? start() : active.pause();
+        back.onclick = () => move((pending ?? active.currentTime) - 10);
+        next.onclick = () => move((pending ?? active.currentTime) + 10);
+        seek.oninput = () => move(Number(seek.value));
+        volume.oninput = () => {
+          tracks.forEach(a => { a.volume = Number(volume.value); a.muted = false; });
+          sound();
+        };
+        mute.onclick = () => {
+          tracks.forEach(a => { if (!a.volume) a.volume = 1; else a.muted = !a.muted; });
+          sound();
+        };
+        if (speed) speed.onclick = () => {
+          const rates = [1, 1.25, 1.5, 1.75, 2, 0.75];
+          active.playbackRate = rates[(rates.indexOf(active.playbackRate)+1) % rates.length];
+          speed.textContent = active.playbackRate + '×';
+        };
+        sound();
+        draw();
+        if (pair) {
+          this.observer = new IntersectionObserver(entries => {
+            if (!entries[0].isIntersecting) return;
+            tracks.forEach(a => a.preload = 'metadata');
+            this.observer.disconnect();
+          });
+          this.observer.observe(this);
+        }
+      }
+      disconnectedCallback() {
+        this.observer?.disconnect();
+        cancelAnimationFrame(this.frame);
+        this.querySelectorAll('audio').forEach(a => a.pause());
+      }
+    });
     async function podcastRequest(url, options) {
       const response = await studioFetch(url, options);
       const data = await response.json();
@@ -1524,7 +1704,7 @@
           const status = item.live ? 'Сейчас в эфире' : item.status === 'scheduled' && !upcoming ? 'Ожидает начала' : statuses[item.status] || item.status;
           const editable = !item.live && ['draft','scheduled','played','missed'].includes(item.status);
           const info = [item.album, item.season && 'Сезон ' + item.season, item.episode && 'Выпуск ' + item.episode,
-            item.year, item.genre, formatTime(item.duration)].filter(Boolean).join(' · ');
+            item.year, item.genre].filter(Boolean).join(' · ');
           const cover = item.cover ? `/api/podcasts/${id}/cover?v=${item.cover}` : '/files/Cover.png';
           return `<article class="podcast-item" id="episode-${id}">
             <div class="episode-art">
@@ -1542,7 +1722,7 @@
               <div class="episode-author">${escapeHtml(item.artist)}</div>
               <div class="podcast-item-meta">${escapeHtml(info)}</div>
               ${item.description ? `<div class="episode-description">${escapeHtml(item.description)}</div>` : ''}
-              <audio class="episode-preview" aria-label="Прослушать выпуск" controls preload="none" src="/api/podcasts/${id}/preview"></audio>
+              <studio-player data-duration="${Number(item.duration)}" data-src="/api/podcasts/${id}/preview"></studio-player>
               ${editable ? `<div class="podcast-controls">
                 <button class="btn btn-raised" onclick="episodeAction('${id}','play',this)">В эфир сейчас</button>
                 <button class="btn btn-outline" onclick="openSchedule('${id}')">${upcoming ? 'Перенести' : item.status === 'played' ? 'Запланировать повтор' : 'Запланировать'}</button>
@@ -1742,37 +1922,26 @@
         if (!pairs.length) { list.textContent = 'Нет пар для проверки.'; return; }
         pairs.forEach(pair => {
           const block = document.createElement('div');
-          block.className = 'sync-block';
-          const first = document.createElement('p');
-          first.textContent = '1. В медиатеке: ' + pair.existing_title;
-          const second = document.createElement('p');
-          second.textContent = '2. Из плейлиста: ' + pair.title;
-          function addPreview(id) {
-            if (!id) {
-              const missing = document.createElement('p');
-              missing.className = 'sync-note';
-              missing.textContent = 'Предпрослушивание недоступно: обновите медиатеку.';
-              return missing;
-            }
-            const audio = document.createElement('audio');
-            audio.controls = true;
-            audio.preload = 'none';
-            audio.className = 'duplicate-audio';
-            audio.src = '/api/media/preview/' + encodeURIComponent(id);
-            return audio;
+          block.className = 'compare-pair';
+          function option(letter, source, name, id) {
+            return `<button type="button" ${id ? `data-src="/api/media/preview/${encodeURIComponent(id)}"` : 'disabled'}>
+              <b>${letter}</b><span><small>${source}${id ? '' : ' · Запись недоступна'}</small>${escapeHtml(name)}</span><time></time></button>`;
           }
+          block.innerHTML = `<div class="compare-options">
+            ${option('A', 'В медиатеке', pair.existing_title, pair.existing_media_id)}
+            ${option('B', 'Из плейлиста', pair.title, pair.downloaded_media_id)}
+            </div>${pair.existing_media_id || pair.downloaded_media_id ? '<studio-player></studio-player>' : ''}`;
           const buttons = document.createElement('div');
           buttons.className = 'sync-actions';
-          [['Удалить 1', 'existing'], ['Удалить 2', 'downloaded'], ['Оставить оба', 'both']].forEach(([label, choice]) => {
+          [['Оставить оба', 'both'], ['Удалить A', 'existing', pair.existing_title], ['Удалить B', 'downloaded', pair.title]].forEach(([label, choice, name]) => {
             const button = document.createElement('button');
-            button.className = 'btn btn-outline';
+            button.className = choice === 'both' ? 'btn btn-outline' : 'btn btn-outline-danger';
             button.type = 'button';
             button.textContent = label;
-            button.onclick = () => resolveDuplicate(pair.id, choice, label);
+            button.onclick = () => resolveDuplicate(pair.id, choice, `${label} — «${name}»`);
             buttons.appendChild(button);
           });
-          block.append(first, addPreview(pair.existing_media_id),
-                       second, addPreview(pair.downloaded_media_id), buttons);
+          block.appendChild(buttons);
           list.appendChild(block);
         });
       } catch (e) { list.textContent = 'Не удалось загрузить список дубликатов.'; }
