@@ -3,11 +3,7 @@
       height:18px;
       display:block;
       flex:none;
-      fill:none;
-      stroke:currentColor;
-      stroke-width:2;
-      stroke-linecap:round;
-      stroke-linejoin:round;
+      fill:currentColor;
       pointer-events:none;
     }
     .move-btn .icon, .page-btn .icon { width:14px; height:14px; }
@@ -336,11 +332,6 @@
       width: 20px;
       height: 20px;
       flex: 0 0 20px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
     .tab-btn:focus-visible { outline: 2px solid #f8c13d; outline-offset: -2px; }
     .metadata-dialog {
@@ -460,11 +451,7 @@
     .listen-bar button { display:grid; place-items:center; width:34px; height:36px; background:transparent; border:0; color:var(--text); cursor:pointer; font:inherit; }
     .listen-bar .listen-volume[hidden] { display:none; }
     .listen-bar button:hover { color:var(--accent); }
-    .listen-bar svg { width:21px; height:21px; }
-    .listen-play svg { fill:currentColor; }
-    .jump-icon { display:grid; place-items:center; }
-    .jump-icon > * { grid-area:1/1; }
-    .jump-icon span { font:bold 9px 'Fira Sans Condensed',sans-serif; }
+    .listen-bar svg { width:24px; height:24px; }
     .listen-bar .listen-play { background:var(--button); color:#17130a; width:36px; border-radius:50%; }
     .listen-bar .listen-play:hover { background:var(--focus); color:#17130a; }
     .listen-bar .listen-speed { font:inherit; color:var(--accent); width:42px; }
@@ -647,7 +634,7 @@
     }
     .sync-history-details #playlist-sync-history p { margin: 0; padding: 5px 0; }
     .menu-toggle { display: none; }
-    .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .menu-toggle svg { width: 24px; height: 24px; }
     .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .sync-block .sync-check { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: #e6dcc7; }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
