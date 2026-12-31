@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/api/lib/station.php';
+if (!FM_SUGGEST_URL) { http_response_code(404); exit; }
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 ini_set('log_errors', '1');

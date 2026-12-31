@@ -65,6 +65,26 @@ def identity(env):
     return values
 
 
+def broadcast_settings(env):
+    values = {}
+    for key, default, maximum in (('FM_BITRATE', 192, 320), ('FM_REQUEST_MINUTES', 20, 1440),
+                                  ('FM_REPEAT_MINUTES', 60, 1440), ('FM_GLOBAL_COOLDOWN', 0, 86400)):
+        raw = env.get(key) or str(default)
+        if not re.fullmatch(r'[0-9]{1,5}', raw) or int(raw) > maximum:
+            raise ValueError(f'{key}: expected 0..{maximum}')
+        values[key] = str(int(raw))
+    if int(values['FM_BITRATE']) not in (64, 80, 96, 112, 128, 160, 192, 224, 256, 320):
+        raise ValueError('Unsupported FM_BITRATE')
+    proxy = env.get('FM_STREAM_PROXY')
+    if proxy:
+        values['FM_STREAM_PROXY'] = str(ipaddress.ip_address(proxy))
+    if EXTERNAL and env.get('FM_SUGGEST_URL'):
+        endpoint = urlsplit(env['FM_SUGGEST_URL'])
+        if endpoint.scheme not in ('http', 'https') or not endpoint.hostname or endpoint.username or endpoint.port == 0:
+            raise ValueError('Invalid FM_SUGGEST_URL')
+    return values
+
+
 def branding():
     for src, dest in [('logo.png', 'station.png'), ('cover.png', 'Cover.png'), ('theme.css', 'theme.css')]:
         path = Path('/branding') / src
@@ -81,7 +101,7 @@ def branding():
 
 
 def prepare():
-    public = urls(os.environ) | identity(os.environ)
+    public = urls(os.environ) | identity(os.environ) | broadcast_settings(os.environ)
     if not EXTERNAL:
         branding()
     RUN.mkdir(exist_ok=True)

@@ -60,7 +60,6 @@ if ($action === 'art') {
     $hash = isset($requestParams['h']) ? preg_replace('/[^a-f0-9]/', '', strtolower($requestParams['h'])) : '';
     $artist = isset($requestParams['artist']) ? trim($requestParams['artist']) : '';
     $title = isset($requestParams['title']) ? trim($requestParams['title']) : '';
-    $artPath = isset($requestParams['p']) ? trim($requestParams['p']) : '';
 
     if (empty($hash) && (!empty($artist) || !empty($title))) {
         $hash = md5(mb_strtolower($artist . ' - ' . $title, 'UTF-8'));
@@ -132,27 +131,6 @@ if ($action === 'art') {
                 readfile($localFile);
                 exit;
             }
-        }
-    }
-
-    // Fallback: proxy from AzuraCast art endpoint if available
-    if (!empty($artPath) && preg_match('#^/api/station/faerofm/art/[a-zA-Z0-9_\-\.]+$#', $artPath)) {
-        $ch = curl_init("http://127.0.0.1:7492" . $artPath);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 3);
-        $img = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $type = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-        curl_close($ch);
-
-        if ($code === 200 && !empty($img) && strlen($img) > 500) {
-            if (!empty($hash)) {
-                @file_put_contents($coverDir . '/' . $hash . '.jpg', $img);
-            }
-            header("Content-Type: " . ($type ?: 'image/jpeg'));
-            header("Cache-Control: public, max-age=604800");
-            echo $img;
-            exit;
         }
     }
 

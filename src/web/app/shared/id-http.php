@@ -6,11 +6,12 @@ function sharedIdRequest(string $client, string $session, bool $secure, string $
                          array $params, string $agent): array
 {
     $key = getenv('ID_CLIENT_KEY');
-    if (!$key || !extension_loaded('curl')) {
+    $endpoint = getenv('ID_API_URL');
+    if (!$key || !$endpoint || !extension_loaded('curl')) {
         return [503, []];
     }
     $portal = $client === 'portal';
-    $ch = curl_init(getenv('ID_API_URL') ?: 'http://127.0.0.1:19172/v1/account');
+    $ch = curl_init($endpoint);
     $body = json_encode(compact('action', 'session', 'secure') + $params, JSON_UNESCAPED_SLASHES);
     if ($body === false) {
         return [503, []];

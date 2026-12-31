@@ -1,5 +1,5 @@
 <?php
-// Статус эфира: Icecast, AzuraCast, история.
+// Статус эфира: Icecast, движок, история.
 require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/metadata.php';
 require_once __DIR__ . '/requests.php';
@@ -40,25 +40,7 @@ function get_stream_info() {
         }
     }
 
-    // 2. Secondary: AzuraCast nowplaying.txt if available
-    $nowplayingFiles = [
-        '/var/lib/docker/volumes/azuracast_station_data/_data/faerofm/config/nowplaying.txt',
-        '/var/azuracast/stations/faerofm/config/nowplaying.txt'
-    ];
-    foreach ($nowplayingFiles as $npf) {
-        if (@file_exists($npf) && @is_readable($npf)) {
-            $txt = trim((string)@file_get_contents($npf));
-            if (!empty($txt)) {
-                return [
-                    'artist' => '',
-                    'title' => '',
-                    'raw' => $txt
-                ];
-            }
-        }
-    }
-
-    // 3. Tertiary fallback: ICY metadata stream connection
+    // Fallback: ICY metadata from the local stream.
     // Use /radio.mp3 so Icecast delivers icy-metaint header properly
     $streamUrls = [
         "http://127.0.0.1:8000/radio.mp3"
@@ -67,7 +49,7 @@ function get_stream_info() {
     foreach ($streamUrls as $url) {
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ["Icy-MetaData: 1"]);
-        curl_setopt($ch, CURLOPT_USERAGENT, "VLC/3.0.18 (FaeroFM)");
+        curl_setopt($ch, CURLOPT_USERAGENT, "Radio metadata reader");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, false);
         curl_setopt($ch, CURLOPT_TIMEOUT, 3);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
@@ -274,6 +256,9 @@ function get_fm_status() {
                 $data['votes'] = $ratingMeta['votes'];
                 $data['has_voted'] = !empty($ratingMeta['has_voted']);
                 unset($data['_full_artist']);
+                $data['station_name'] = FM_NAME;
+                $data['stream_url'] = fmPublicStream();
+                $data['bitrate'] = FM_BITRATE.' kbps MP3';
                 return $data;
             }
         }
@@ -323,6 +308,9 @@ function get_fm_status() {
                     $lastData['history'] = get_track_history($cArtist, $cTitle);
                 }
                 unset($lastData['_full_artist']);
+                $lastData['station_name'] = FM_NAME;
+                $lastData['stream_url'] = fmPublicStream();
+                $lastData['bitrate'] = FM_BITRATE.' kbps MP3';
                 return $lastData;
             }
         }
@@ -407,7 +395,7 @@ function get_fm_status() {
         'title' => $title,
         'album' => $album,
         'cover' => $coverAsset,
-        'bitrate' => '192 kbps MP3',
+        'bitrate' => FM_BITRATE.' kbps MP3',
         'stream_url' => fmPublicStream(),
         'history' => $history,
         'request_id' => $ratingMeta['request_id'],

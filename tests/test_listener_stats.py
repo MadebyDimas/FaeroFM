@@ -22,6 +22,7 @@ source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.p
 module = ast.parse(source)
 function = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "_read_ip_stats_sync")
 namespace = {
+    "STREAM_PROXY": "10.100.0.1",
     "os": os, "gzip": gzip, "re": re, "time": time, "Path": Path,
     "parse_access_date": lambda value: (float(value), value),
     "resolve_ip_location": lambda value: "test",
@@ -36,6 +37,10 @@ class ListenerStatsTests(unittest.TestCase):
     def test_only_the_stream_proxy_can_supply_listener_addresses(self):
         agent = "FM-Client/203.0.113.5 VLC"
         identify = namespace["listener_identity"]
+        with patch.dict(namespace, STREAM_PROXY=None):
+            self.assertEqual(identify("10.100.0.1", agent), ("10.100.0.1", agent))
+        with patch.dict(namespace, STREAM_PROXY="192.0.2.10"):
+            self.assertEqual(identify("192.0.2.10", agent), ("203.0.113.5", "VLC"))
         self.assertEqual(identify("192.168.1.2", agent), ("192.168.1.2", agent))
         self.assertEqual(identify("10.100.0.1", "FM-Client/2001:db8::5 VLC"), ("2001:db8::5", "VLC"))
         with tempfile.TemporaryDirectory() as temp:

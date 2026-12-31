@@ -37,21 +37,12 @@ function get_all_requestable_tracks($forceRefresh = false) {
                 $title = isset($song['title']) ? (string)$song['title'] : (isset($item['title']) ? (string)$item['title'] : '');
                 $album = isset($song['album']) ? (string)$song['album'] : (isset($item['album']) ? (string)$item['album'] : '');
 
-                $artPath = '';
-                if (!empty($song['art'])) {
-                    $parsed = parse_url($song['art']);
-                    $artPath = isset($parsed['path']) ? $parsed['path'] : '';
-                } elseif (!empty($item['art'])) {
-                    $parsed = parse_url($item['art']);
-                    $artPath = isset($parsed['path']) ? $parsed['path'] : '';
-                }
-
                 $coverHash = md5(mb_strtolower(trim($artist) . ' - ' . trim($title), 'UTF-8'));
                 $localCoverFile = $coverDir . '/' . $coverHash . '.jpg';
                 if (file_exists($localCoverFile) && filesize($localCoverFile) > 500) {
                     $artUrl = '/cache/covers/' . $coverHash . '.jpg';
                 } else {
-                    $artUrl = '/api/requests.php?action=art&h=' . $coverHash . '&artist=' . urlencode($artist) . '&title=' . urlencode($title) . '&p=' . urlencode($artPath);
+                    $artUrl = '/api/requests.php?action=art&h=' . $coverHash . '&artist=' . urlencode($artist) . '&title=' . urlencode($title);
                 }
 
                 $allTracks[] = [
@@ -86,9 +77,9 @@ function check_request_eligibility($requestId = '', $clientIp = '', $searchArtis
     $log = file_exists($logFile) ? (@json_decode(@file_get_contents($logFile), true) ?: []) : [];
 
     $now = time();
-    $userCooldownSeconds = 1200;   // 20 mins per IP
-    $globalCooldownSeconds = defined('FM_GLOBAL_COOLDOWN') ? (int)FM_GLOBAL_COOLDOWN : 0; // 0 = выключен
-    $songCooldownSeconds = 3600;   // 60 mins repeat protection per track
+    $userCooldownSeconds = FM_REQUEST_MINUTES * 60;
+    $globalCooldownSeconds = (int)FM_GLOBAL_COOLDOWN; // 0 = выключен
+    $songCooldownSeconds = FM_REPEAT_MINUTES * 60;
 
     // 1. Check Global Cooldown
     $lastGlobalTime = 0;

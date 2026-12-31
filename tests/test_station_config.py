@@ -8,6 +8,19 @@ spec.loader.exec_module(station)
 
 
 class StationConfig(unittest.TestCase):
+    def test_broadcast_settings(self):
+        settings = station.broadcast_settings({'FM_BITRATE':'128', 'FM_REQUEST_MINUTES':'0',
+                                               'FM_STREAM_PROXY':'2001:db8::1'})
+        self.assertEqual(settings['FM_BITRATE'], '128')
+        self.assertEqual(settings['FM_REQUEST_MINUTES'], '0')
+        self.assertEqual(settings['FM_REPEAT_MINUTES'], '60')
+        self.assertEqual(settings['FM_STREAM_PROXY'], '2001:db8::1')
+        for key, value in [('FM_BITRATE','127'), ('FM_REQUEST_MINUTES','-1'),
+                           ('FM_REPEAT_MINUTES','1441'), ('FM_GLOBAL_COOLDOWN','86401'),
+                           ('FM_STREAM_PROXY','192.0.2.0/24')]:
+            with self.assertRaises(ValueError):
+                station.broadcast_settings({key:value})
+
     def test_local(self):
         self.assertEqual(station.urls({'FM_WEB_PORT': '8989'})['FM_STREAM_URL'], 'http://127.0.0.1:8989/radio.mp3')
 

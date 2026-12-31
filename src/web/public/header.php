@@ -91,6 +91,7 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
                 </div>
 
 <script type="text/javascript">
+<?php if (!getenv('FM_STANDALONE')): ?>
 /* Пасхалка: десять нажатий на логотип. */
 (function () {
     var logo = document.getElementById('logo-box');
@@ -105,6 +106,7 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
     };
 })();
 
+<?php endif; ?>
 /* iOS 6 после поворота экрана не пересчитывает раскладку — заставляем вручную */
 (function () {
     var meta = document.getElementsByName('viewport')[0];

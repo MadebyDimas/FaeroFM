@@ -269,7 +269,7 @@ header("Expires: 0");
             • <a href="#api-top">8. Топ-10 заказов недели</a><br>
             • <a href="#api-rating">9. Рейтинги и голосование за треки</a><br>
             • <a href="#api-art">10. Получение обложек альбомов</a><br>
-            <?php if (!getenv('FM_STANDALONE')): ?>• <a href="#api-suggest">11. Предложить песню</a><?php endif; ?>
+            <?php if (FM_SUGGEST_URL): ?>• <a href="#api-suggest">11. Предложить песню</a><?php endif; ?>
         </div>
 
         <!-- РАЗДЕЛ 1: ОБЩИЕ ПРИНЦИПЫ -->
@@ -299,7 +299,7 @@ header("Expires: 0");
             </div>
 
             <div style="margin-top: 10px;">
-                <span class="badge-stream">STREAM</span> <strong>Основной аудиопоток (MP3 192 kbps):</strong>
+                <span class="badge-stream">STREAM</span> <strong>Основной аудиопоток (MP3 <?= FM_BITRATE ?> kbps):</strong>
             </div>
             <div class="url-box"><?= $docStream ?></div>
 
@@ -307,7 +307,7 @@ header("Expires: 0");
             <table class="param-table">
                 <tr><th>Параметр</th><th>Значение</th><th>Описание</th></tr>
                 <tr><td>Кодек</td><td>MPEG Audio Layer 3 (MP3)</td><td>Максимальная совместимость с ретро- и современными ОС</td></tr>
-                <tr><td>Битрейт</td><td>192 kbps (CBR)</td><td>Постоянный битрейт MP3-потока</td></tr>
+                <tr><td>Битрейт</td><td><?= FM_BITRATE ?> kbps (CBR)</td><td>Постоянный битрейт MP3-потока</td></tr>
                 <tr><td>Частота</td><td>44100 Hz / Stereo</td><td>Стандартный студийный стереопоток</td></tr>
                 <tr><td>Метаданные</td><td>ICY Protocol (Icy-MetaData: 1)</td><td>Внедрение названия трека прямо в поток каждые <code>icy-metaint</code> байт</td></tr>
             </table>
@@ -320,7 +320,7 @@ header("Expires: 0");
 icy-description: <?= fmEsc(FM_DESCRIPTION) ?>
 icy-url: <?= $docSite ?>
 icy-genre: <?= fmEsc(getenv("FM_GENRE") ?: "Radio") ?>
-icy-br: 192
+icy-br: <?= FM_BITRATE ?>
 icy-metaint: 16000</div>
 
             <div style="margin-top: 14px;">
@@ -358,7 +358,7 @@ icy-metaint: 16000</div>
   "title": "Adventure of a Lifetime",
   "album": "A Head Full of Dreams",
   "cover": "/cache/covers/9a810c91c1c22756c32c4dc4580e4649.jpg",
-  "bitrate": "192 kbps MP3",
+  "bitrate": "<?= FM_BITRATE ?> kbps MP3",
   "stream_url": "<?= $docStream ?>",
   "history": [
     {
@@ -389,7 +389,7 @@ icy-metaint: 16000</div>
                 <tr><td><span class="field-key">raw_title</span></td><td>string</td><td>Оригинальная строка из аудиопотока Icecast/Liquidsoap.</td></tr>
                 <tr><td><span class="field-key">album</span></td><td>string</td><td>Название альбома из кэша метаданных или iTunes, если доступно.</td></tr>
                 <tr><td><span class="field-key">cover</span></td><td>string</td><td>Относительный URL обложки на <code><?= $docSite ?></code> (если нет — <code>/files/Cover.png</code>).</td></tr>
-                <tr><td><span class="field-key">bitrate</span></td><td>string</td><td>Строка битрейта (<code>"192 kbps MP3"</code>).</td></tr>
+                <tr><td><span class="field-key">bitrate</span></td><td>string</td><td>Строка битрейта (<code>"<?= FM_BITRATE ?> kbps MP3"</code>).</td></tr>
                 <tr><td><span class="field-key">stream_url</span></td><td>string</td><td>Рекомендованный адрес аудиопотока для воспроизведения.</td></tr>
                 <tr><td><span class="field-key">history</span></td><td>array</td><td>Список последних 3 треков. Каждый элемент содержит строку <code>track</code> и unix timestamp <code>time</code>.</td></tr>
                 <tr><td><span class="field-key">request_id</span></td><td>string</td><td>Хэш-идентификатор трека для передачи в методы рейтинга или повторного заказа.</td></tr>
@@ -466,10 +466,11 @@ icy-metaint: 16000</div>
             </table>
 
             <div class="api-category-desc">
-                <strong>Правила кулдауна на радиостанции:</strong><br>
-                • Ограничение для одного слушателя: <strong>1 заказ в 20 минут</strong> на один IP-адрес.<br>
-                • Повторный заказ той же песни ограничен на <strong>60 минут</strong>; также проверяются текущий эфир, очередь и доступная история.<br>
-                • Глобального кулдауна станции нет (заказы разных пользователей воспроизводятся по очереди).
+                <strong>Ограничения заказов:</strong><br>
+                <?php if (FM_REQUEST_MINUTES): ?>• Между заказами с одного IP: <strong><?= FM_REQUEST_MINUTES ?> мин.</strong><br><?php endif; ?>
+                <?php if (FM_REPEAT_MINUTES): ?>• Между заказами одной песни: <strong><?= FM_REPEAT_MINUTES ?> мин.</strong><br><?php endif; ?>
+                <?php if (FM_GLOBAL_COOLDOWN): ?>• Между любыми заказами: <strong><?= FM_GLOBAL_COOLDOWN ?> с.</strong><br><?php endif; ?>
+                • Учитываются текущий эфир, очередь и недавняя история.
             </div>
 
             <div class="api-category-desc"><strong>Пример успешного ответа:</strong></div>
@@ -655,7 +656,6 @@ icy-metaint: 16000</div>
                 <tr><th>Параметр</th><th>Тип</th><th>Описание</th></tr>
                 <tr><td><span class="param-name">artist</span> + <span class="param-name">title</span></td><td>string</td><td>Исполнитель и название композиции.</td></tr>
                 <tr><td><span class="param-name">h</span></td><td>string</td><td>MD5 хэш от <code>mb_strtolower("$artist - $title", 'UTF-8')</code>.</td></tr>
-                <tr><td><span class="param-name">p</span></td><td>string</td><td>Опциональный путь обложки AzuraCast (для проксирования).</td></tr>
             </table>
 
             <div class="api-category-desc">
@@ -663,7 +663,7 @@ icy-metaint: 16000</div>
             </div>
         </div>
 
-        <?php if (!getenv('FM_STANDALONE')): ?>
+        <?php if (FM_SUGGEST_URL): ?>
         <div class="api-category" id="api-suggest">
             <div class="api-category-title">11. Предложить песню</div>
             <div class="api-category-desc">Откройте <a href="/suggest">форму предложения</a> и войдите через

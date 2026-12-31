@@ -10,6 +10,7 @@ function fail_suggestion($code, $reason = 'error') {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail_suggestion(405);
 require_once __DIR__.'/lib/account.php';
+if (!FM_SUGGEST_URL) fail_suggestion(404);
 if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== fmScheme().'://'.parse_url(FM_SITE, PHP_URL_HOST)) fail_suggestion(403);
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 4096) fail_suggestion(413);
 [$accountStatus,$identity] = fmProfile();
@@ -48,7 +49,7 @@ fwrite($fp, json_encode($limits));
 fflush($fp);
 flock($fp, LOCK_UN);
 fclose($fp);
-$ch = curl_init('http://10.100.0.1:18765/suggest');
+$ch = curl_init(FM_SUGGEST_URL);
 curl_setopt_array($ch, array(
     CURLOPT_POST => true,
     CURLOPT_RETURNTRANSFER => true,

@@ -44,10 +44,11 @@ def normalize(value):
 
 def library_keys(tracks):
     keys = set()
+    station = (os.getenv("FM_NAME") or "FaeroFM").casefold()
     for track in tracks:
         artist = str(track.get("artist") or "").strip()
         title = str(track.get("title") or "").strip()
-        if artist and title and artist.casefold() != "faerofm":
+        if artist and title and artist.casefold() != station:
             keys.add(normalize(artist + " " + title))
             keys.add(normalize(title + " " + artist))
         name = Path(str(track.get("filename") or "")).stem

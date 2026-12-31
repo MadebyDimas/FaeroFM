@@ -656,10 +656,9 @@
       .app-title-box { display: flex; width: 100%; gap: 8px; }
       .app-title { font-size: 18px; }
       .app-title .studio-logo { width: 110px; }
-      .app-bar-actions { width:100%; display:grid; grid-template-columns:1fr 1fr auto; gap:4px 6px; }
+      .app-bar-actions { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:4px 6px; }
       .app-bar-actions .badge { justify-content:center; }
-      .app-bar-actions form { grid-column:3; grid-row:1 / 3; }
-      .app-bar-actions form button { height:44px; }
+      .app-bar-actions form button { width:100%; height:40px; }
       .app-bar-actions .badge { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
       .app-bar-actions .btn { min-height: 40px; padding: 0 6px; font-size: 12px; }
       .menu-toggle { display: inline-flex; width: 44px; height: 44px; padding: 0; }
@@ -753,7 +752,6 @@
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
       <div class="badge badge-info" id="top-tracks">Песен: —</div>
       <a href="@@SITE@@" target="_blank" rel="noopener noreferrer" class="btn btn-flat btn-sm">Сайт станции</a>@@LOGOUT@@
-      <button class="btn btn-flat btn-sm" onclick="refreshAllData();">Обновить</button>
     </div>
   </header>
 
@@ -2640,16 +2638,6 @@
           }
         }
       } catch (e) {}
-    }
-
-    function refreshAllData() {
-      fetchNowPlaying();
-      loadQueuePreview();
-      const active = document.querySelector('.tab-panel.active');
-      if (active && active.id === 'tab-library') fullLibrary = [];
-      else updateTrackCount();
-      if (active) loadTab(active.id.slice(4));
-      updateStudioHealth();
     }
 
     fetchNowPlaying();

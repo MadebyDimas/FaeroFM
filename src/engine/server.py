@@ -14,6 +14,7 @@ import uuid
 import socket
 import hashlib
 import ipaddress
+from html import escape as xml_escape
 import asyncio
 import random
 import functools
@@ -175,10 +176,13 @@ def clean_user_agent(ua: str) -> str:
         return "Linux Web Player"
     return ua[:35]
 
+STREAM_PROXY = os.getenv("FM_STREAM_PROXY") or None
+
+
 def listener_identity(peer, ua):
     # Only the stream proxy on WireGuard prepends this field. Never trust a
     # forwarded address supplied by a direct listener.
-    if peer == "10.100.0.1" and ua.startswith("FM-Client/"):
+    if STREAM_PROXY and peer == STREAM_PROXY and ua.startswith("FM-Client/"):
         tag, _, agent = ua.partition(" ")
         try:
             return str(ipaddress.ip_address(tag[10:])), agent
@@ -191,13 +195,13 @@ def listener_identity(peer, ua):
 def resolve_ip_location(ip: str) -> str:
     if not ip:
         return "Неизвестно"
-    if ip == "10.100.0.1":
+    if ip == STREAM_PROXY:
         return "Адрес не передан"
-    if ip.startswith("192.168.1.") or ip.startswith("192.168."):
+    if ip.startswith("192.168."):
         return "Локальная сеть"
     if ip == "127.0.0.1" or ip == "::1":
         return "Локальный хост (Localhost)"
-    if ip.startswith("10.") or ip.startswith("172.16."):
+    if ip.startswith("10.") or re.match(r"^172\.(1[6-9]|2[0-9]|3[01])\.", ip):
         return "Внутренняя сеть (VPN/LAN)"
     try:
         res = subprocess.check_output(["geoiplookup", ip], text=True, stderr=subprocess.DEVNULL)
@@ -278,7 +282,7 @@ LIQUIDSOAP_LOG_FILE = Path("/var/log/faerofm/liquidsoap.log")
 ICECAST_LOG_FILE = Path("/var/log/icecast2/error.log")
 SITE_REQUESTS_LOG = SITE_DIR / "cache/requests_log.json"
 
-FALLBACK_SVG_COVER = """<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+FALLBACK_SVG_COVER = f"""<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <defs>
     <radialGradient id="grad" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#1c1c1c"/>
@@ -298,8 +302,8 @@ FALLBACK_SVG_COVER = """<svg xmlns="http://www.w3.org/2000/svg" width="600" heig
   <circle cx="300" cy="300" r="150" fill="none" stroke="#2a2a2a" stroke-width="2"/>
   <circle cx="300" cy="300" r="95" fill="#fcc42e"/>
   <circle cx="300" cy="300" r="22" fill="#111"/>
-  <text x="300" y="525" text-anchor="middle" fill="#fcc42e" font-family="'Roboto', sans-serif" font-size="28" font-weight="700" letter-spacing="3">FAEROFM 100.0</text>
-  <text x="300" y="555" text-anchor="middle" fill="#dedbd2" font-family="'Roboto', sans-serif" font-size="15" font-weight="500">RETRO WEB RADIO</text>
+  <text x="300" y="525" text-anchor="middle" fill="#fcc42e" font-family="'Roboto', sans-serif" font-size="28" font-weight="700" letter-spacing="3">{xml_escape(STATION)}</text>
+  <text x="300" y="555" text-anchor="middle" fill="#dedbd2" font-family="'Roboto', sans-serif" font-size="15" font-weight="500">{xml_escape(os.getenv('FM_GENRE') or 'Radio')}</text>
 </svg>"""
 
 DEFAULT_SOUND_CONFIG = {
@@ -1545,7 +1549,7 @@ radio = mksafe(id="faerofm_stream", radio)
 # Output directly to Icecast2
 output.icecast(
   id="FaeroFM",
-  %mp3(bitrate=192),
+  %mp3(bitrate={int(os.getenv("FM_BITRATE") or 192)}),
   host="127.0.0.1",
   port=8000,
   password="{ICECAST_SOURCE_PASS}",
@@ -2938,9 +2942,9 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
                         ts, date_fmt = parse_access_date(date_raw)
                         if not cutoff <= ts <= now:
                             continue
-                        if ip == "10.100.0.1":
+                        if ip == STREAM_PROXY:
                             ip, ua = listener_identity(ip, ua)
-                            if ip == "10.100.0.1" and legacy:
+                            if ip == STREAM_PROXY and legacy:
                                 ip = legacy.get(hashlib.sha256(line_str.encode()).hexdigest(), ip)
 
                         if ip not in ip_data:
@@ -3048,7 +3052,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
     else:
         total_hours_str = f"{total_seconds}с"
 
-    unknown = ip_data.get("10.100.0.1", {})
+    unknown = ip_data.get(STREAM_PROXY, {})
     return {
         "total_unique": len(stats) - int(bool(unknown)),
         "unattributed_connections": unknown.get("connections", 0),
@@ -3058,7 +3062,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
         "online_ips": len(active_ips),
         "total_traffic_str": total_traffic_str,
         "total_hours_str": total_hours_str,
-        "items": [s for s in stats if s["ip"] != "10.100.0.1"]
+        "items": [s for s in stats if s["ip"] != STREAM_PROXY]
     }
 
 ip_stats_lock = asyncio.Lock()

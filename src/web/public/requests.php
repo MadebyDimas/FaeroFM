@@ -907,7 +907,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                     <div style="font-size: 12px; line-height: 1.4; color: #dedbd2;">
                                         • Выберите любую композицию из нашей фонотеки.<br>
                                         • Нажмите кнопку <strong>«Заказать»</strong> — трек встанет в очередь вещания и заиграет в прямом эфире сразу после завершения текущей песни.<br>
-                                        • Для каждого слушателя между заказами действует пауза в <strong>20 минут</strong>.
+                                        <?php if (FM_REQUEST_MINUTES): ?>• Интервал между заказами с одного IP — <strong><?= FM_REQUEST_MINUTES ?> мин.</strong><?php endif; ?>
                                     </div>
                                 </div>
                             </td>
