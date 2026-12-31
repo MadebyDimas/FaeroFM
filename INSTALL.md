@@ -4,7 +4,7 @@
 
 ## Запуск
 
-Требования: Linux, Docker Engine 25+, Docker Compose v2 с поддержкой `--wait`. Сайт, Studio, Liquidsoap и Icecast работают в одном контейнере. При первой сборке нужен доступ к GitHub и репозиториям зависимостей.
+Linux · Docker Engine 25+ · Docker Compose v2 с поддержкой `--wait`
 
 ```sh
 mkdir FaeroFM && cd FaeroFM
@@ -12,7 +12,7 @@ curl -fsSLO https://raw.githubusercontent.com/MadebyDimas/FaeroFM/main/docker-co
 mkdir Music Jingles Podcasts
 ```
 
-Создайте `.env` рядом с `docker-compose.yml`. Для локального запуска достаточно следующей конфигурации:
+**`.env` для сборки из GitHub:**
 
 ```dotenv
 FM_BUILD_CONTEXT=https://github.com/MadebyDimas/FaeroFM.git#main
@@ -23,14 +23,14 @@ FM_JINGLES_DIR=./Jingles
 FM_PODCASTS_DIR=./Podcasts
 ```
 
-Положите несколько треков в `Music/` или укажите путь к существующей медиатеке. Поддерживаются MP3, FLAC, M4A, OGG и WAV. Джинглы и подкасты необязательны. **Studio может изменять и удалять файлы в подключённых каталогах.**
+**Треки:** `Music/` или `FM_MUSIC_DIR`. Форматы: MP3, FLAC, M4A, OGG, WAV.
 
 ```sh
 chmod 600 .env
 docker compose up -d --build --wait
 ```
 
-Если вы клонировали весь репозиторий, скопируйте `.env.example` в `.env` и оставьте `FM_BUILD_CONTEXT` незаданным. Docker соберёт образ из текущего каталога.
+**Локальная сборка из клона:** `cp .env.example .env`, без `FM_BUILD_CONTEXT`.
 
 | Сервис | Адрес по умолчанию |
 | --- | --- |
@@ -41,7 +41,7 @@ docker compose up -d --build --wait
 | Статус эфира | http://127.0.0.1:8080/api/status.php |
 | Документация API | http://127.0.0.1:8080/apidocs |
 
-**Вход в Studio:** логин `admin`. Если пароль не задан в `.env`, он создаётся при первом запуске:
+**Studio:** `admin` · Пароль при автоматической генерации:
 
 ```sh
 sudo cat Data/Config/fm_studio_password.txt
@@ -49,7 +49,7 @@ sudo cat Data/Config/fm_studio_password.txt
 
 ## Конфигурация
 
-Все параметры ниже задаются в `.env`. В таблицах указаны значения при отсутствии параметра. После изменения `.env` выполните `docker compose up -d --wait`. Обычный `docker compose restart` не перечитывает переменные окружения.
+Применить изменения `.env`: `docker compose up -d --wait`. При смене `FM_BUILD_CONTEXT` добавьте `--build`.
 
 ### Станция и ссылки
 
@@ -83,7 +83,7 @@ FM_LINKS='{"Новости":"https://example.org/news","Расписание":"h
 | `FM_JINGLES_DIR` | `./Jingles` | Джинглы для вставки между треками. |
 | `FM_PODCASTS_DIR` | `./Podcasts` | Аудиофайлы выпусков подкастов. |
 
-Относительные пути отсчитываются от каталога `docker-compose.yml`. Чтобы подключить существующую библиотеку без копирования, укажите абсолютные пути на сервере:
+Пути относительно `docker-compose.yml` или абсолютные пути на хосте:
 
 ```dotenv
 FM_MUSIC_DIR=/srv/radio/Music
@@ -91,7 +91,7 @@ FM_JINGLES_DIR=/srv/radio/Jingles
 FM_PODCASTS_DIR=/srv/radio/Podcasts
 ```
 
-Смена пути подключает другую папку. Файлы автоматически не переносятся. Расписание подкастов хранится отдельно от аудио, в `Data/Database/podcasts.json`.
+Studio имеет доступ на запись и удаление. Расписание подкастов: `Data/Database/podcasts.json`.
 
 ### Docker
 
@@ -102,7 +102,7 @@ FM_PODCASTS_DIR=/srv/radio/Podcasts
 | `FM_CONTAINER_NAME` | `FaeroFM` | Имя контейнера в Docker. Имя сервиса в Compose всегда `station`. |
 | `FM_MEMORY` | `4g` | Верхний предел памяти для всей станции, включая анализ треков. |
 
-При смене источника сборки выполните `docker compose up -d --build --wait`. Для нескольких станций задайте каждой свой `COMPOSE_PROJECT_NAME`, имя контейнера, порты и отдельный каталог данных.
+Для каждой станции на одном хосте задайте отдельные `COMPOSE_PROJECT_NAME`, `FM_CONTAINER_NAME`, порты и каталог `Data/`.
 
 ### Пароли и доступ
 
@@ -112,21 +112,19 @@ FM_PODCASTS_DIR=/srv/radio/Podcasts
 | `ICECAST_SOURCE_PASS` | Подключение Liquidsoap к Icecast | От 16 латинских букв и цифр. |
 | `ICECAST_ADMIN_PASS` | Административный API Icecast | От 16 символов, отличается от пароля источника. |
 
-По умолчанию станция генерирует три пароля и сохраняет их в `Data/Config/`: `fm_studio_password.txt`, `icecast_source_pass.txt`, `icecast_admin_pass.txt`. Значение из `.env` имеет приоритет и не перезаписывает файл. Если убрать переменную, снова будет использован пароль из файла.
+Приоритет: `.env` → `Data/Config/` → генерация при первом запуске. Файлы паролей: `fm_studio_password.txt`, `icecast_source_pass.txt`, `icecast_admin_pass.txt`. Значения из `.env` их не перезаписывают.
 
-Сессия Studio действует 12 часов. Выход из аккаунта завершает текущую сессию, перезапуск движка — все сессии. На форму входа действует общее ограничение: восемь попыток в минуту.
+Сессия Studio — 12 часов, до выхода или перезапуска движка. Лимит входа — 8 попыток в минуту на станцию.
 
 ### FaeroAccount
 
-Вход слушателей через FaeroAccount отключён по умолчанию. Для прослушивания, заказов и входа в Studio он не требуется. Для подключения зарегистрируйте у оператора клиент `fm` с адресом возврата `https://radio.example.org/account/callback` и задайте все три параметра:
+Опциональный вход слушателей. Клиент `fm`, адрес возврата — `https://<домен станции>/account/callback`. Для подключения обязательны все три параметра и HTTPS на стороне станции, входа и API.
 
 | Параметр | Значение |
 | --- | --- |
 | `FM_ACCOUNT_URL` | Адрес страницы входа, например `https://id.example.org`, без пути и завершающего `/`. |
 | `ID_API_URL` | Полный адрес API, например `https://id.example.org/v1/account`. |
 | `ID_CLIENT_KEY` | Секретный ключ клиента `fm`. |
-
-Для сайта станции, страницы входа и API требуется HTTPS. Не публикуйте `.env` и содержимое `Data/Config/`.
 
 ## Домен и поток
 
@@ -139,7 +137,7 @@ FM_PODCASTS_DIR=/srv/radio/Podcasts
 | `FM_STUDIO_PORT` | `7492` | Локальный порт Studio. |
 | `FM_TRUSTED_PROXY` | Пусто | IP доверенного прокси, от которого принимается `X-Real-IP` для лимитов заказов. |
 
-**Один домен.** Задайте `FM_DOMAIN=radio.example.org`. Сайт будет использовать `https://radio.example.org`, поток — `https://radio.example.org/radio.mp3`.
+**Один домен:** `FM_DOMAIN=radio.example.org` → `https://radio.example.org/radio.mp3`.
 
 **Отдельный домен потока:**
 
@@ -148,9 +146,9 @@ FM_DOMAIN=radio.example.org
 FM_STREAM_URL=https://stream.example.org/radio.mp3
 ```
 
-**Локальный HTTP:** задайте `FM_SITE_URL=http://radio.lan:8080`. Публичные адреса в `.env` влияют на ссылки, но не меняют привязку портов к `127.0.0.1`.
+**Локальный HTTP:** `FM_SITE_URL=http://radio.lan:8080`. Привязка обоих портов Compose — `127.0.0.1`.
 
-Для публикации настройте DNS и TLS на обратном прокси. Пример для блока `server` в Nginx на том же сервере:
+**Nginx** · Блок `server` на хосте станции:
 
 ```nginx
 location / {
@@ -166,7 +164,7 @@ location = /radio.mp3 {
 }
 ```
 
-При отдельном домене потока разместите `location = /radio.mp3` и в его блоке `server`. Для HTTPS-сайта используйте HTTPS-поток. Порт Studio оставьте в закрытой сети.
+Для отдельного домена потока добавьте `location = /radio.mp3` в его HTTPS-блок `server`. Studio оставьте вне публичного доступа.
 
 ## Оформление
 
@@ -176,7 +174,7 @@ location = /radio.mp3 {
 | `Data/Branding/cover.png` | Обложка по умолчанию для треков без изображения. |
 | `Data/Branding/theme.css` | Дополнительные стили сайта. |
 
-Файлы необязательны. Максимальный размер каждого — 8 МиБ. После добавления, замены или удаления файлов пересоздайте контейнер:
+До 8 МиБ на файл. Применить оформление:
 
 ```sh
 docker compose up -d --force-recreate --wait
@@ -184,7 +182,10 @@ docker compose up -d --force-recreate --wait
 
 ## Звук и джинглы
 
-Параметры звука хранятся в `Data/Config/config.json`. Через API Studio `GET /api/sound/config` возвращает текущие значения, `POST /api/sound/config` принимает JSON с изменяемыми полями. Нужна активная сессия Studio. Сохранение через этот API перезапускает эфир.
+`Data/Config/config.json` · API Studio: `/api/sound/config` (требуется сессия).
+
+- `GET` — текущие значения.
+- `POST` — JSON с изменёнными полями. **Перезапускает эфир.**
 
 | Поле | По умолчанию | Назначение и диапазон |
 | --- | --- | --- |
@@ -200,43 +201,33 @@ docker compose up -d --force-recreate --wait
 | `jingle_enabled` | `true` | Автоматическая вставка джинглов. |
 | `jingle_interval` | `4` | Число треков между джинглами, целое от 1 до 100. |
 
-Интервал и автоматическую вставку можно менять в разделе «Джинглы» в Studio. Для переходов с джинглами используются отдельные длительности.
+Studio → «Джинглы»: включение и интервал вставок. Длительность переходов с джинглами задаётся отдельно от музыкальных переходов.
 
-При следующем анализе Automix пересчитает границы тишины для треков, обработанных с другим порогом. Если в `config.json` нет `silence_threshold`, анализатор использует −50 дБ.
+При смене `silence_threshold` Automix пересчитает границы тишины при следующем анализе. Если ключ отсутствует в `config.json`, анализатор использует −50 дБ.
 
-`Data/Config/radio.liq` генерируется автоматически. Ручные правки будут потеряны при следующей генерации.
+`Data/Config/radio.liq` перезаписывается при генерации.
 
 ## Обновление
 
-Сначала соберите новую версию, пока текущая продолжает вещать. При замене контейнера эфир ненадолго прервётся. Сохраните `.env`, данные и медиатеку перед обновлением.
+Сборка проходит без остановки эфира. При замене контейнера поток кратковременно прервётся.
 
-### Установка из двух файлов
-
-Для `FM_BUILD_CONTEXT=https://github.com/MadebyDimas/FaeroFM.git#main` обновите файл Compose и пересоберите образ. Существующий `.env` оставьте на месте.
+### Сборка с GitHub (`FM_BUILD_CONTEXT`)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/MadebyDimas/FaeroFM/main/docker-compose.yml -o compose.new.yml
-docker compose -f compose.new.yml config -q && docker compose -f compose.new.yml build
-```
-
-После успешной сборки:
-
-```sh
-mv compose.new.yml docker-compose.yml
-docker compose up -d --wait
+docker compose -f compose.new.yml config -q &&
+  docker compose -f compose.new.yml build &&
+  mv compose.new.yml docker-compose.yml &&
+  docker compose up -d --wait
 docker compose ps
 ```
 
-### Установка из Git
+### Локальный клон
 
 ```sh
-git pull --ff-only
-docker compose build
-docker compose up -d --wait
+git pull --ff-only && docker compose build && docker compose up -d --wait
 docker compose ps
 ```
-
-Если нужно изменить только `.env`, пересборка образа не требуется. Исключение — смена `FM_BUILD_CONTEXT`.
 
 ## Данные и восстановление
 
@@ -244,14 +235,14 @@ docker compose ps
 | --- | --- |
 | `Data/Config/` | Пароли, настройки звука и конфигурация Liquidsoap. |
 | `Data/Database/` | Библиотека, очередь, история, статистика, ротация и расписание подкастов. |
-| `Data/Cache/` | Обложки, оценки и журнал заказов. Удаление каталога затронет пользовательские данные. |
+| `Data/Cache/` | Обложки, **оценки и журнал заказов**. Включайте в резервную копию. |
 | `Data/Branding/` | Оформление станции. |
-| `Data/Automix/` | Результаты анализа треков. Их можно пересоздать. |
+| `Data/Automix/` | Восстанавливаемые результаты анализа треков. |
 | `Data/Logs/` | Журналы движка и Icecast, история слушателей. |
 
-Для переноса станции остановите запись командой `docker compose stop`. Скопируйте `docker-compose.yml`, `.env`, `Data/` и все три папки с медиа с сохранением прав доступа. Если медиатека подключена по абсолютному пути, перенесите её отдельно и проверьте пути в `.env` на новом сервере.
-
-На новом сервере выполните `docker compose up -d --build --wait`. При локальной сборке понадобятся и исходники проекта. Не запускайте два экземпляра станции с общей очередью и каталогом данных.
+1. Остановите станцию: `docker compose stop`.
+2. Скопируйте `docker-compose.yml`, `.env`, `Data/` и медиатеку с сохранением прав. Для локальной сборки включите исходники.
+3. На целевом хосте проверьте абсолютные пути в `.env` и запустите `docker compose up -d --build --wait`.
 
 ## Диагностика
 
@@ -263,9 +254,9 @@ curl -fsS http://127.0.0.1:8080/api/status.php
 
 | Симптом | Что проверить |
 | --- | --- |
-| Сборка не находит `Dockerfile` | Для установки из двух файлов проверьте `FM_BUILD_CONTEXT` в `.env`. |
+| `Dockerfile` не найден | `FM_BUILD_CONTEXT` для удалённой сборки или каталог локального клона. |
 | Эфир не запускается | Путь `FM_MUSIC_DIR`, права чтения, наличие поддерживаемых треков и журналы `Data/Logs/Radio/`. |
-| В плейлисте указан `127.0.0.1` | Задайте `FM_DOMAIN` или `FM_SITE_URL` и примените изменения через Compose. |
-| У слушателей общий лимит заказов | Проверьте `X-Real-IP` и адрес прокси в `FM_TRUSTED_PROXY`. |
-| Пароль из файла не подходит | Проверьте `FM_STUDIO_PASSWORD` в `.env`. После восьми попыток входа за минуту действует временное ограничение. |
-| Контейнер завершает работу при запуске | Проверьте формат адресов, название станции, пароли и файлы оформления в журнале Compose. |
+| В плейлисте указан `127.0.0.1` | `FM_SITE_URL` имеет приоритет над `FM_DOMAIN`. Отдельный адрес потока задаёт `FM_STREAM_URL`. |
+| У слушателей общий лимит заказов | Заголовок `X-Real-IP` и IP прокси в `FM_TRUSTED_PROXY`. |
+| Пароль из файла не подходит | Значение `FM_STUDIO_PASSWORD` в `.env` и лимит попыток входа. |
+| Контейнер завершается при запуске | Ошибки проверки URL, названия, паролей и оформления в `docker compose logs station`. |
