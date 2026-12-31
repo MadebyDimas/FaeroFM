@@ -20,6 +20,7 @@
 .fm-info .fm-content-list li::marker { color: #fcc42e; }
 .fm-info .fm-content-text a { text-underline-offset: 3px; }
 .fm-info .cta-btn { font-size: 13px !important; }
+.fm-info.fm-clients { margin-bottom: 4px !important; }
 .client-row { display: flex; align-items: center; padding: 9px 0; }
 .client-row + .client-row { border-top: 1px solid #333; }
 .client-row .fm-content-text {
