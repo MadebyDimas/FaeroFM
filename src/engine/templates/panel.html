@@ -123,7 +123,7 @@
     .np-album { font-size: 13px; margin-bottom: 14px; color: var(--muted); }
     .progress-box { margin: 14px 0 10px 0; }
     .progress-track { height: 6px; border-radius: 2px; overflow: hidden; position: relative; background: #413a30; }
-    .progress-fill { height: 100%; width: 0%; transition: width 0.5s ease; background: #e4b237; }
+    .progress-fill { height: 100%; transform-origin: left; transform: scaleX(0); background: #e4b237; }
     .progress-times {
       display: flex;
       justify-content: space-between;
@@ -1269,18 +1269,37 @@
     }
     window.addEventListener('focus', resumeSession);
     let currentNowPlaying = null;
-    let progressStarted = 0;
+    let progressAnimation = null;
 
-    function renderProgress() {
-      const np = currentNowPlaying && currentNowPlaying.now_playing;
-      if (!np || !np.duration) return;
-      const delta = Math.min(5, Math.floor((performance.now() - progressStarted) / 1000));
-      const elapsed = Math.min(np.duration, (np.elapsed || 0) + delta);
-      document.getElementById('np-elapsed-txt').textContent = formatTime(elapsed);
-      document.getElementById('np-duration-txt').textContent = formatTime(np.duration);
-      document.getElementById('np-progress-fill').style.width = (elapsed / np.duration * 100) + '%';
+    function renderElapsed() {
+      const label = document.getElementById('np-elapsed-txt');
+      const text = formatTime((progressAnimation?.currentTime || 0) / 1000);
+      if (label.textContent !== text) label.textContent = text;
     }
-    setInterval(renderProgress, 500);
+    setInterval(renderElapsed, 200);
+
+    function syncProgress(np, previousId) {
+      const duration = Math.max(0, Number(np.duration) || 0) * 1000;
+      const position = Math.min(duration, Math.max(0, Number(np.elapsed) || 0) * 1000);
+      if (!duration || !progressAnimation || previousId !== np.song?.id ||
+          progressAnimation.effect.getTiming().duration !== duration) {
+        progressAnimation?.cancel();
+        progressAnimation = null;
+        if (duration) {
+          progressAnimation = document.getElementById('np-progress-fill').animate(
+            [{transform:'scaleX(0)'}, {transform:'scaleX(1)'}],
+            {duration, easing:'linear', fill:'forwards'}
+          );
+          progressAnimation.currentTime = position;
+        }
+      } else if (Math.abs(progressAnimation.currentTime - position) > 2000) {
+        // Ignore rounding and cache jitter in the whole-second station clock.
+        progressAnimation.currentTime = position;
+        if (position < duration) progressAnimation.play();
+      }
+      document.getElementById('np-duration-txt').textContent = formatTime(duration / 1000);
+      renderElapsed();
+    }
     let fullLibrary = [];
 
     function escapeHtml(value) {
@@ -1880,8 +1899,7 @@
           coverEl.style.background = '#000';
         }
 
-        progressStarted = performance.now();
-        renderProgress();
+        syncProgress(np, previousId);
       } catch (e) {
         console.error('NP poll error:', e);
       }
