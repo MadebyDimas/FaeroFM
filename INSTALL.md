@@ -36,5 +36,3 @@ docker compose up -d --build --wait
 **Домен:** укажите `FM_DOMAIN=radio.example.org` и настройте HTTPS-прокси на `127.0.0.1:8080`. Для `/radio.mp3` отключите буферизацию.
 
 **Оформление:** `Data/Branding/logo.png`, `cover.png`, `theme.css`.
-
-[Все настройки](../.env.example) · [Обновление и перенос данных](UPDATE.md) · [Сборка из исходников](TESTING.md) · [Без Docker](MANUAL.md)
