@@ -27,12 +27,12 @@ async function main() {
   const trackElements = { 'top-tracks': { textContent: '' } };
   const tracksCtx = vm.createContext({
     document: { getElementById: id => trackElements[id] },
-    fetch: async () => ({ ok: true, json: async () => [{}, {}, {}] })
+    studioFetch: async () => ({ ok: true, json: async () => [{}, {}, {}] })
   });
   vm.runInContext(extract('    async function updateTrackCount()', '    async function loadLibrary()'), tracksCtx);
   await tracksCtx.updateTrackCount();
   assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: 3');
-  tracksCtx.fetch = async () => ({ ok: false });
+  tracksCtx.studioFetch = async () => ({ ok: false });
   await tracksCtx.updateTrackCount();
   assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: —');
 
@@ -59,7 +59,7 @@ async function main() {
   let reloads = 0;
   const jingleCtx = vm.createContext({
     confirm: () => true,
-    fetch: async () => ({ ok: true, json: async () => ({ success: false }) }),
+    studioFetch: async () => ({ ok: true, json: async () => ({ success: false }) }),
     showSnackbar: message => messages.push(message),
     loadJingles: () => { reloads++; }
   });
@@ -104,7 +104,7 @@ async function main() {
   let requestedStatsUrl = '';
   const statsCtx = vm.createContext({
     document: statDocument,
-    fetch: async url => {
+    studioFetch: async url => {
       requestedStatsUrl = url;
       return {ok: true, json: async () => ({online_count: 2, total_unique: 3,
         total_connections: 7, total_traffic_str: '1 МБ', total_hours_str: '5м', items: []})};

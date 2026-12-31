@@ -15,6 +15,15 @@ class StudioAuthTests(unittest.IsolatedAsyncioTestCase):
         studio_auth.install(app, 'Radio', 'test-pass-123456', 'root')
         async with TestClient(TestServer(app)) as client:
             host = str(client.make_url('/')).rstrip('/')
+            page = await client.get('/login')
+            self.assertIn('Вход в студию', await page.text())
+            self.assertIn("frame-ancestors 'none'", page.headers['Content-Security-Policy'])
+            self.assertEqual((await client.get('/login?asset=unknown')).status, 404)
+            response = await client.post('/login', data={'username': '"><script>', 'password': 'private-value'},
+                                         headers={'Origin': host})
+            body = await response.text()
+            self.assertIn('&quot;&gt;&lt;script&gt;', body)
+            self.assertNotIn('private-value', body)
             for username in ('admin', 'root'):
                 response = await client.post('/login', data={'username': username, 'password': 'wrong-password'},
                                              headers={'Origin': host})

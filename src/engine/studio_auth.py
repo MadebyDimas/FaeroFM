@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import hmac
 import html
+from pathlib import Path
 import secrets
 import time
 from collections import deque
@@ -12,7 +13,7 @@ COOKIE = 'station_studio'
 TTL = 12 * 3600
 
 
-def install(app, name, password, user='admin'):
+def install(app, name, password, user='admin', *, site_dir=Path('/var/www/fm.faero.top/site')):
     if not isinstance(user, str) or not user or len(user) > 64 or any(c.isspace() for c in user):
         raise ValueError('Invalid Studio username')
     salt = secrets.token_bytes(16)
@@ -21,20 +22,28 @@ def install(app, name, password, user='admin'):
     expected = digest(password)
     sessions = {}
     attempts = deque()
-    headers = {'Cache-Control': 'no-store', 'Content-Security-Policy':
-               "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"}
+    templates = Path(__file__).parent / 'templates'
+    fonts = site_dir / 'fonts/fira-sans-condensed'
+    assets = {key: fonts / f'FiraSansCondensed-{key.title()}.woff2' for key in ('regular', 'medium')}
+    logo = site_dir / 'files/station.png'
+    if not logo.is_file() and name == 'FaeroFM':
+        logo = site_dir / 'files/img/logo-mobile.gif'
+    brand = html.escape(name)
+    if logo.is_file():
+        assets['logo'] = logo
+        brand = f'<img src="/login?asset=logo" alt="{brand}">'
+    template = ((templates / 'login.html').read_text(encoding='utf-8')
+                .replace('@@STYLES@@', (templates / 'studio.css').read_text(encoding='utf-8'))
+                .replace('@@NAME@@', html.escape(name)).replace('@@BRAND@@', brand))
 
-    def page(error='', status=200):
-        return web.Response(content_type='text/html', status=status, headers=headers, text=f'''<!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(name)} Studio</title><style>body{{background:#132338;color:white;font:16px system-ui}}
-form{{max-width:320px;margin:12vh auto;padding:28px;background:#203750;border-radius:16px}}
-input,button{{display:block;width:100%;box-sizing:border-box;margin:8px 0 18px;padding:12px;border:0;border-radius:6px}}
-button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
-<form action="/login" method="post"><h2>{html.escape(name)} Studio</h2><p>{error}</p>
-<label>Логин<input name="username" autocomplete="username" required></label>
-<label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
-<button>Войти</button></form></html>''')
+    def page(error='', status=200, submitted=''):
+        nonce = secrets.token_urlsafe(24)
+        headers = {'Cache-Control': 'no-store', 'Content-Security-Policy':
+                   "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; "
+                   f"script-src 'nonce-{nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
+        text = (template.replace('@@NONCE@@', nonce).replace('@@ERROR@@', html.escape(error))
+                .replace('@@USER@@', html.escape(submitted[:64]) if isinstance(submitted, str) else ''))
+        return web.Response(content_type='text/html', status=status, headers=headers, text=text)
 
     async def check(request):
         token = request.cookies.get(COOKIE)
@@ -42,6 +51,11 @@ button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
 
     async def login(request):
         if request.method == 'GET':
+            if 'asset' in request.query:
+                path = assets.get(request.query['asset'])
+                if not path or not path.is_file():
+                    raise web.HTTPNotFound()
+                return web.FileResponse(path, headers={'X-Content-Type-Options': 'nosniff'})
             return page()
         origin = request.headers.get('Origin', '')
         if origin not in ('http://' + request.host, 'https://' + request.host):
@@ -50,7 +64,7 @@ button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
             sessions.pop(request.cookies.get(COOKIE), None)
             response = web.HTTPSeeOther('/login')
             response.del_cookie(COOKIE)
-            return response
+            raise response
         now = time.monotonic()
         while attempts and attempts[0] <= now - 60:
             attempts.popleft()
@@ -62,7 +76,7 @@ button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
         submitted = data.get('username', '')
         user_ok = isinstance(submitted, str) and hmac.compare_digest(submitted.encode(), user.encode())
         if not isinstance(value, str) or not hmac.compare_digest(await asyncio.to_thread(digest, value), expected) or not user_ok:
-            return page('Проверьте логин и пароль.', 401)
+            return page('Проверьте логин и пароль.', 401, submitted)
         for token in list(sessions):
             if sessions[token] <= now:
                 del sessions[token]
@@ -70,7 +84,7 @@ button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
         sessions[token] = now + TTL
         response = web.HTTPSeeOther('/')
         response.set_cookie(COOKIE, token, httponly=True, samesite='Strict', secure=origin.startswith('https:'), max_age=TTL)
-        return response
+        raise response
 
     app.router.add_get('/_session', check)
     app.router.add_get('/login', login)

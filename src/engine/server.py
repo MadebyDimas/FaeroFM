@@ -2028,6 +2028,7 @@ def get_html_panel() -> str:
         if STATION != 'FaeroFM' and not (SITE_DIR/'files/station.png').exists():
             panel = re.sub(r'<img class="studio-logo" [^>]+>', STATION, panel)
         return (panel.replace('@@SITE@@', SITE_URL)
+                .replace('@@STYLES@@', (TEMPLATES_DIR/'studio.css').read_text(encoding='utf-8'))
                 .replace('@@LOGOUT@@', logout).replace('@@LOWER@@', STATION.lower()).replace('@@NAME@@', STATION))
     return f"<h1>{STATION} Studio</h1>"
 
@@ -3260,7 +3261,7 @@ def make_app():
 
     if CONTAINER:
         import studio_auth
-        studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'), os.environ.pop('FM_STUDIO_USER', 'admin'))
+        studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'), os.environ.pop('FM_STUDIO_USER', 'admin'), site_dir=SITE_DIR)
     # Web & Assets
     app.router.add_get("/", handle_index)
     app.router.add_get("/admin", handle_index)

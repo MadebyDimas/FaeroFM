@@ -1,0 +1,68 @@
+    :root {
+      color-scheme: dark;
+      --surface: #1c1b19;
+      --line: #423a2c;
+      --text: #eeeae0;
+      --muted: #b7ad9a;
+      --accent: #f2c458;
+      --danger: #ffc3b9;
+      --positive: #add8a9;
+      --button: #e1aa2f;
+      --focus: #ffe19a;
+      --input: #25231f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Fira Sans Condensed', 'Ubuntu', 'Segoe UI', Tahoma, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      background: #0d0d0d;
+      color: var(--text);
+    }
+    .md-card {
+      border-radius: 2px;
+      margin-bottom: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid #3e382b;
+      color: var(--text);
+      box-shadow: 0 3px 12px rgba(0,0,0,.24);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+      gap: 10px;
+      border-color: var(--line);
+    }
+    .card-title { font-size: 18px; font-weight: 500; color: #f6f1e6; }
+    .card-subtitle { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: .1px;
+      padding: 0 16px;
+      height: 36px;
+      border-radius: 2px;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: box-shadow 0.2s, background-color 0.2s;
+    }
+    .btn-raised { background: var(--button); color: #17130a; box-shadow: none; }
+    .btn-raised:hover, .btn-amber:hover { background: #f5c550; box-shadow: none; }
+    .studio-mark { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; color:var(--accent); overflow-wrap:anywhere; }
+    .studio-mark img { display:block; width:128px; max-width:68%; height:auto; }
+    .studio-label { font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:1.6px; color:var(--accent); border-left:1px solid #67532c; padding-left:10px; }
+    :focus-visible { outline:2px solid var(--focus); outline-offset:3px; }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — @@NAME@@ Studio</title>
+  <style>
+    @@STYLES@@
+    @font-face { font-family:'Fira Sans Condensed'; src:url('/login?asset=regular') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Fira Sans Condensed'; src:url('/login?asset=medium') format('woff2'); font-weight:500; font-display:swap; }
+    body { min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:24px 16px; font-size:16px; }
+    main { width:min(100%,380px); min-width:0; }
+    .studio-mark { font-size:24px; margin:0 auto 24px; gap:14px; }
+    .studio-mark img { width:172px; max-height:90px; object-fit:contain; }
+    .studio-label { font-size:16px; padding-left:14px; }
+    .md-card { margin:0; padding:clamp(20px,6vw,30px); border-top:2px solid var(--button); }
+    .card-title { font-size:22px; }
+    label { display:block; margin:16px 0 6px; color:var(--muted); }
+    input { width:100%; padding:0 12px; height:46px; border:1px solid #554b39; border-radius:2px; background:var(--input); color:var(--text); font:inherit; }
+    input:focus { outline:1px solid var(--accent); outline-offset:0; }
+    input[type=password], #password { padding-right:48px; }
+    .password-field { position:relative; }
+    #reveal { position:absolute; top:1px; right:1px; width:44px; height:44px; background:transparent; border:0; color:var(--muted); cursor:pointer; }
+    #reveal:hover, #reveal[aria-pressed=true] { color:var(--accent); }
+    #reveal[aria-pressed=false] path:last-child { display:none; }
+    .btn { width:100%; height:46px; font-size:17px; margin-top:24px; }
+    [role=alert] { color:var(--danger); margin-top:14px; }
+    [role=alert]:empty { display:none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="studio-mark">@@BRAND@@<span class="studio-label">Studio</span></div>
+    <form class="md-card" action="/login" method="post">
+      <header class="card-header"><h1 class="card-title">Вход в студию</h1></header>
+      <label for="username">Логин</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="@@USER@@" required>
+      <label for="password">Пароль</label>
+      <div class="password-field">
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button type="button" id="reveal" aria-label="Показать пароль" aria-pressed="false" hidden>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/>
+          </svg>
+        </button>
+      </div>
+      <p role="alert">@@ERROR@@</p>
+      <button class="btn btn-raised" type="submit">Войти</button>
+    </form>
+  </main>
+  <script nonce="@@NONCE@@">
+    const reveal = document.getElementById('reveal');
+    const password = document.getElementById('password');
+    reveal.hidden = false;
+    reveal.onclick = () => {
+      const visible = password.type === 'password';
+      password.type = visible ? 'text' : 'password';
+      reveal.setAttribute('aria-pressed', String(visible));
+    };
+    if (document.querySelector('[role=alert]').textContent) password.focus();
+  </script>
+</body>
+</html>

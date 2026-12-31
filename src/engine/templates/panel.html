@@ -9,28 +9,7 @@
   <link rel="stylesheet" href="@@SITE@@/fonts/ubuntu.css?v=1">
   <link rel="stylesheet" href="@@SITE@@/fonts/fira-sans-condensed.css?v=1">
   <style>
-    :root {
-      color-scheme: dark;
-      --surface: #1c1b19;
-      --line: #423a2c;
-      --text: #eeeae0;
-      --muted: #b7ad9a;
-      --accent: #f2c458;
-      --danger: #ffc3b9;
-      --positive: #add8a9;
-      --button: #e1aa2f;
-      --focus: #ffe19a;
-      --input: #25231f;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Fira Sans Condensed', 'Ubuntu', 'Segoe UI', Tahoma, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      background: #0d0d0d;
-      color: var(--text);
-    }
+@@STYLES@@
     .app-bar {
       min-height: 64px;
       display: flex;
@@ -107,48 +86,6 @@
       display: none;
     }
     .tab-panel.active { display: block; }
-    .md-card {
-      border-radius: 2px;
-      margin-bottom: 20px;
-      padding: 24px;
-      background: var(--surface);
-      border: 1px solid #3e382b;
-      color: var(--text);
-      box-shadow: 0 3px 12px rgba(0,0,0,.24);
-    }
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
-      gap: 10px;
-      border-color: var(--line);
-    }
-    .card-title { font-size: 18px; font-weight: 500; color: #f6f1e6; }
-    .card-subtitle { margin-top: 6px; font-size: 13px; color: var(--muted); }
-    .btn {
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 500;
-      text-transform: none;
-      letter-spacing: .1px;
-      padding: 0 16px;
-      height: 36px;
-      border-radius: 2px;
-      border: none;
-      cursor: pointer;
-      outline: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      transition: box-shadow 0.2s, background-color 0.2s;
-    }
-    .btn-raised { background: var(--button); color: #17130a; box-shadow: none; }
-    .btn-raised:hover, .btn-amber:hover { background: #f5c550; box-shadow: none; }
     .btn-amber { font-weight: 500; background: var(--button); color: #17130a; box-shadow: none; }
     .btn-success { background-color: #365937; color: #FFFFFF; }
     .btn-success:hover { background-color: #437045; }
@@ -696,12 +633,21 @@
     .badge-error { background: #482522; color: var(--danger); }
     .jingle-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
     .jingle-options input[type="number"] { width: 76px; padding: 8px; border: 1px solid var(--line); font: inherit; }
+    #section-title { margin-right:auto; font-size:20px; font-weight:500; }
+    #session-expired { margin:auto; width:min(380px,92vw); }
+    #session-expired::backdrop { background:rgba(0,0,0,.8); }
+    #session-expired p { margin:10px 0 18px; font-size:16px; }
+    .app-bar-actions form { order:1; }
     @media (max-width: 800px) {
+      #section-title { display:none; }
       .app-bar { padding: 8px 12px 10px; position: static; justify-content: space-between; gap: 4px; }
       .app-title-box { display: flex; width: 100%; gap: 8px; }
       .app-title { font-size: 18px; }
       .app-title .studio-logo { width: 110px; }
-      .app-bar-actions { width: 100%; gap: 4px 6px; }
+      .app-bar-actions { width:100%; display:grid; grid-template-columns:1fr 1fr auto; gap:4px 6px; }
+      .app-bar-actions .badge { justify-content:center; }
+      .app-bar-actions form { grid-column:3; grid-row:1 / 3; }
+      .app-bar-actions form button { height:44px; }
       .app-bar-actions .badge { padding: 5px 6px; font-size: 10px; letter-spacing: 0; }
       .app-bar-actions .btn { min-height: 40px; padding: 0 6px; font-size: 12px; }
       .menu-toggle { display: inline-flex; width: 44px; height: 44px; padding: 0; }
@@ -788,8 +734,9 @@
   <header class="app-bar">
     <div class="app-title-box">
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <span class="app-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"></span>
+      <span class="app-title studio-mark"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"><span class="studio-label">Studio</span></span>
     </div>
+    <div id="section-title">Эфир</div>
     <div class="app-bar-actions">
       <div class="badge badge-info" id="top-listeners">Подключений: —</div>
       <div class="badge badge-info" id="top-tracks">Песен: —</div>
@@ -800,7 +747,7 @@
 
   <nav class="tabs-bar" id="sidebar" aria-label="Разделы панели">
     <div class="sidebar-heading">
-      <div class="sidebar-title"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"></div>
+      <div class="sidebar-title studio-mark"><img class="studio-logo" src="/studio-logo.png?v=2" alt="@@NAME@@"><span class="studio-label">Studio</span></div>
       <button class="btn btn-flat-light btn-sm menu-toggle" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div class="sidebar-group-label">Вещание</div>
@@ -1257,7 +1204,41 @@
   <div id="row-actions-popup" class="row-actions-menu" role="menu" hidden></div>
   <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
 
+  <dialog id="session-expired" class="md-card" aria-labelledby="session-title">
+    <h2 id="session-title" class="card-title">Сессия завершена</h2>
+    <p>Войдите в Studio в новой вкладке и вернитесь сюда. Введённые данные останутся на странице.</p>
+    <a class="btn btn-raised" href="/login" target="_blank" rel="noopener">Войти в Studio</a>
+    <button class="btn btn-flat" type="button" onclick="resumeSession()">Продолжить</button>
+    <div role="status"></div>
+  </dialog>
   <script>
+    const sessionDialog = document.getElementById('session-expired');
+    sessionDialog.addEventListener('cancel', event => event.preventDefault());
+    async function studioFetch(url, options) {
+      if (sessionDialog.open) throw new Error('Сессия завершена');
+      const response = await window.fetch(url, options);
+      if (response.status === 401 && url.startsWith('/api/') && !sessionDialog.open) {
+        if (!sessionDialog.showModal) location.replace('/login');
+        else sessionDialog.showModal();
+      }
+      return response;
+    }
+    async function resumeSession() {
+      if (!sessionDialog.open) return;
+      const status = sessionDialog.querySelector('[role=status]');
+      try {
+        const response = await window.fetch('/api/services/status', {cache:'no-store'});
+        if (!response.ok) {
+          status.textContent = response.status === 401 ? 'Сначала войдите в Studio.' : 'Сервис недоступен.';
+          return;
+        }
+        sessionDialog.close();
+        status.textContent = '';
+        fetchNowPlaying();
+        updateStudioHealth();
+      } catch { status.textContent = 'Не удалось связаться со станцией.'; }
+    }
+    window.addEventListener('focus', resumeSession);
     let currentNowPlaying = null;
     let progressStarted = 0;
 
@@ -1360,18 +1341,36 @@
     }
 
     function switchTab(tabId) {
-      toggleMenu(false);
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-
-      const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
-      if (targetBtn) targetBtn.classList.add('active');
-
       const targetPanel = document.getElementById('tab-' + tabId);
-      if (targetPanel) targetPanel.classList.add('active');
-
+      if (!targetPanel?.classList.contains('tab-panel')) return;
+      toggleMenu(false);
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const selected = btn.getAttribute('onclick') === `switchTab('${tabId}')`;
+        btn.classList.toggle('active', selected);
+        if (selected) {
+          btn.setAttribute('aria-current','page');
+          document.getElementById('section-title').textContent = btn.textContent;
+          document.title = btn.textContent + ' — @@NAME@@ Studio';
+        } else btn.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      targetPanel.classList.add('active');
+      if (location.hash.slice(1) !== tabId && (location.hash || tabId !== 'nowplaying'))
+        history.pushState(null, '', '#' + tabId);
+      window.scrollTo(0,0);
       loadTab(tabId);
     }
+    function restoreTab() {
+      const id = location.hash.slice(1);
+      switchTab(document.getElementById('tab-' + id)?.classList.contains('tab-panel') ? id : 'nowplaying');
+    }
+    window.addEventListener('hashchange', restoreTab);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && document.querySelector('#sidebar.open')) {
+        toggleMenu(false);
+        document.querySelector('[aria-controls=sidebar]').focus();
+      }
+    });
 
     function loadTab(tabId) {
       const loaders = {
@@ -1383,7 +1382,7 @@
     }
 
     async function podcastRequest(url, options) {
-      const response = await fetch(url, options);
+      const response = await studioFetch(url, options);
       const data = await response.json();
       if (!response.ok || data.success === false) throw new Error(data.error || 'Ошибка запроса');
       return data;
@@ -1512,7 +1511,7 @@
     async function loadOrders() {
       const tbody = document.getElementById('orders-table-body');
       try {
-        const response = await fetch('/api/station/1/orders', {cache: 'no-store'});
+        const response = await studioFetch('/api/station/1/orders', {cache: 'no-store'});
         if (!response.ok) throw new Error();
         const orders = await response.json();
         tbody.textContent = '';
@@ -1534,7 +1533,7 @@
     async function updateStudioHealth() {
       const box = document.getElementById('studio-warnings');
       try {
-        const response = await fetch('/api/studio/health', {cache: 'no-store'});
+        const response = await studioFetch('/api/studio/health', {cache: 'no-store'});
         if (!response.ok) throw new Error();
         const data = await response.json();
         box.textContent = (data.warnings || []).join(' ');
@@ -1577,7 +1576,7 @@
     async function loadPlaylistSync(updateFields = true) {
       const status = document.getElementById('playlist-sync-status');
       try {
-        const res = await fetch('/api/playlist-sync', {cache: 'no-store'});
+        const res = await studioFetch('/api/playlist-sync', {cache: 'no-store'});
         if (!res.ok) throw new Error('Ошибка загрузки состояния');
         const data = await res.json();
         if (updateFields) {
@@ -1624,7 +1623,7 @@
       const list = document.getElementById('duplicates-list');
       list.textContent = 'Загрузка...';
       try {
-        const res = await fetch('/api/playlist-sync/duplicates', {cache: 'no-store'});
+        const res = await studioFetch('/api/playlist-sync/duplicates', {cache: 'no-store'});
         if (!res.ok) throw new Error();
         const pairs = await res.json();
         list.textContent = '';
@@ -1670,7 +1669,7 @@
     async function resolveDuplicate(id, choice, label) {
       if (choice !== 'both' && !confirm(label + '? Трек будет удалён без возможности восстановления.')) return;
       try {
-        const res = await fetch('/api/playlist-sync/duplicates/resolve', {
+        const res = await studioFetch('/api/playlist-sync/duplicates/resolve', {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, choice})
         });
         const data = await res.json();
@@ -1684,7 +1683,7 @@
       event.preventDefault();
       const data = currentPlaylistSettings();
       try {
-        const res = await fetch('/api/playlist-sync/config', {
+        const res = await studioFetch('/api/playlist-sync/config', {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
         });
         const result = await res.json();
@@ -1700,7 +1699,7 @@
         return;
       }
       try {
-        const res = await fetch('/api/playlist-sync/run', {method: 'POST',
+        const res = await studioFetch('/api/playlist-sync/run', {method: 'POST',
           headers: {'Content-Type': 'application/json'}, body: JSON.stringify({full})});
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Не удалось запустить');
@@ -1713,7 +1712,7 @@
       event.preventDefault();
       const input = document.getElementById('playlist-once-url');
       try {
-        const res = await fetch('/api/playlist-sync/run', {
+        const res = await studioFetch('/api/playlist-sync/run', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({url: input.value})
         });
@@ -1735,7 +1734,7 @@
 
     async function updateSiteAlbum(data) {
       try {
-        const res = await fetch('@@SITE@@/api/status.php', { cache: 'no-store' });
+        const res = await window.fetch('@@SITE@@/api/status.php', { cache: 'no-store' });
         if (!res.ok) return;
         const status = await res.json();
         const song = (data.now_playing && data.now_playing.song) || {};
@@ -1751,7 +1750,7 @@
 
     async function fetchNowPlaying() {
       try {
-        const res = await fetch('/api/nowplaying/1');
+        const res = await studioFetch('/api/nowplaying/1');
         if (!res.ok) return;
         const data = await res.json();
         const previousId = currentNowPlaying?.now_playing?.song?.id;
@@ -1797,7 +1796,7 @@
 
     async function skipTrack() {
       try {
-        const res = await fetch('/api/station/1/skip', { method: 'POST' });
+        const res = await studioFetch('/api/station/1/skip', { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек пропущен' : 'Не удалось пропустить трек'));
         setTimeout(fetchNowPlaying, 800);
@@ -1814,7 +1813,7 @@
       }
       isJingleDebounce = true;
       try {
-        const res = await fetch('/api/jingles/play', { credentials: 'same-origin', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(id ? {id} : {}) });
+        const res = await studioFetch('/api/jingles/play', { credentials: 'same-origin', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(id ? {id} : {}) });
         const data = await res.json();
         if (data && data.success) {
           showSnackbar(data.message || 'Джингл выбран');
@@ -1832,7 +1831,7 @@
     async function rescanLibrary() {
       try {
         showSnackbar('Сканирование медиатеки...');
-        const res = await fetch('/api/station/1/rescan', { method: 'POST' });
+        const res = await studioFetch('/api/station/1/rescan', { method: 'POST' });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error();
         showSnackbar('Треков в медиатеке: ' + data.count);
@@ -1848,7 +1847,7 @@
 
     async function loadQueue() {
       try {
-        const res = await fetch('/api/station/1/queue');
+        const res = await studioFetch('/api/station/1/queue');
         const list = await res.json();
         currentQueueList = list || [];
         const tbody = document.getElementById('queue-table-body');
@@ -1900,7 +1899,7 @@
 
     async function queueMoveItem(id, direction) {
       try {
-        const res = await fetch('/api/station/1/queue/move', {
+        const res = await studioFetch('/api/station/1/queue/move', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: id, direction: direction })
@@ -1972,7 +1971,7 @@
 
       const orderIds = currentQueueList.map(it => it.id);
       try {
-        const res = await fetch('/api/station/1/queue/reorder', {
+        const res = await studioFetch('/api/station/1/queue/reorder', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ order: orderIds })
@@ -1996,7 +1995,7 @@
 
     async function queuePlayNow(id) {
       try {
-        const res = await fetch('/api/station/1/queue/play_now/' + id, { method: 'POST' });
+        const res = await studioFetch('/api/station/1/queue/play_now/' + id, { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек выбран' : 'Не удалось включить трек'));
         setTimeout(loadQueue, 500);
@@ -2008,7 +2007,7 @@
 
     async function queueRemove(id) {
       try {
-        const res = await fetch('/api/station/1/queue/remove/' + id, { method: 'POST' });
+        const res = await studioFetch('/api/station/1/queue/remove/' + id, { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Удалено из очереди' : 'Не удалось удалить трек'));
         loadQueue();
@@ -2020,7 +2019,7 @@
     async function clearQueue() {
       if (!confirm('Заменить очередь новой подборкой? Ожидающие заказы будут отменены.')) return;
       try {
-        const res = await fetch('/api/station/1/queue/clear', { method: 'POST' });
+        const res = await studioFetch('/api/station/1/queue/clear', { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Очередь пересоздана' : 'Не удалось пересоздать очередь'));
         loadQueue();
@@ -2035,7 +2034,7 @@
       const enabled = document.getElementById('jingle-enabled').checked;
       const interval = document.getElementById('jingle-interval').valueAsNumber;
       try {
-        const res = await fetch('/api/jingles/config', {
+        const res = await studioFetch('/api/jingles/config', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({enabled, interval})
         });
@@ -2046,7 +2045,7 @@
 
     async function loadJingles() {
       try {
-        const res = await fetch('/api/jingles');
+        const res = await studioFetch('/api/jingles');
         const data = await res.json();
         document.getElementById('jingle-enabled').checked = data.config.enabled;
         document.getElementById('jingle-interval').value = data.config.interval;
@@ -2077,7 +2076,7 @@
     async function deleteJingle(id) {
       if (!confirm('Удалить этот джингл из папки станции?')) return;
       try {
-        const res = await fetch('/api/jingles/delete/' + id, { method: 'POST' });
+        const res = await studioFetch('/api/jingles/delete/' + id, { method: 'POST' });
         const data = await res.json();
         if (res.ok && data.success) {
           showSnackbar('Джингл удалён');
@@ -2101,7 +2100,7 @@
 
       try {
         showSnackbar('Загрузка джингла ' + file.name + '...');
-        const res = await fetch('/api/jingles/upload', { method: 'POST', body: fd });
+        const res = await studioFetch('/api/jingles/upload', { method: 'POST', body: fd });
         const data = await res.json();
         if (data.success) {
           showSnackbar('Джингл загружен');
@@ -2132,7 +2131,7 @@
       }
       showSnackbar('Загрузка файлов...');
       try {
-        const res = await fetch('/api/station/1/library/upload', { method: 'POST', body: fd });
+        const res = await studioFetch('/api/station/1/library/upload', { method: 'POST', body: fd });
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Загружено' : 'Ошибка загрузки'));
         if (data.success) {
@@ -2149,7 +2148,7 @@
       if (!id) return;
       if (!confirm('Удалить трек из фонотеки? Файл будет стёрт с диска.')) return;
       try {
-        const res = await fetch('/api/station/1/library/delete/' + encodeURIComponent(id), { method: 'POST' });
+        const res = await studioFetch('/api/station/1/library/delete/' + encodeURIComponent(id), { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Трек удалён' : 'Не удалось удалить'));
         if (data.success) {
@@ -2164,7 +2163,7 @@
     async function updateTrackCount() {
       const badge = document.getElementById('top-tracks');
       try {
-        const response = await fetch('/api/station/1/requests', {cache: 'no-store'});
+        const response = await studioFetch('/api/station/1/requests', {cache: 'no-store'});
         if (!response.ok) throw new Error('Library unavailable');
         const tracks = await response.json();
         if (!Array.isArray(tracks)) throw new Error('Invalid library response');
@@ -2282,7 +2281,7 @@
       button.disabled = true;
       error.textContent = '';
       try {
-        const response = await fetch('/api/media/trim/' + encodeURIComponent(trimmingTrackId), {
+        const response = await studioFetch('/api/media/trim/' + encodeURIComponent(trimmingTrackId), {
           method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({start: document.getElementById('trim-start').value,
                                 end: document.getElementById('trim-end').value})
@@ -2321,7 +2320,7 @@
       button.disabled = true;
       error.textContent = '';
       try {
-        const response = await fetch('/api/media/edit/' + encodeURIComponent(editingMetadataId), {
+        const response = await studioFetch('/api/media/edit/' + encodeURIComponent(editingMetadataId), {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
         });
         const result = await response.json();
@@ -2338,7 +2337,7 @@
     async function loadLibrary() {
       try {
         if (fullLibrary.length === 0) {
-          const res = await fetch('/api/station/1/requests');
+          const res = await studioFetch('/api/station/1/requests');
           fullLibrary = await res.json();
         }
         document.getElementById('top-tracks').textContent = 'Песен: ' + fullLibrary.length;
@@ -2460,7 +2459,7 @@
 
     async function orderTrack(reqId) {
       try {
-        const res = await fetch('/api/station/1/request/' + reqId, { method: 'POST' });
+        const res = await studioFetch('/api/station/1/request/' + reqId, { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек добавлен в очередь' : 'Не удалось добавить трек'));
         if (data.success) loadQueuePreview();
@@ -2476,7 +2475,7 @@
       const days = document.getElementById('ipstats-period').value;
       if (!quiet) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color: var(--muted);">Загрузка...</td></tr>';
       try {
-        const res = await fetch('/api/station/1/ip_stats?days=' + encodeURIComponent(days), {cache: 'no-store'});
+        const res = await studioFetch('/api/station/1/ip_stats?days=' + encodeURIComponent(days), {cache: 'no-store'});
         const data = await res.json();
         if (requestId !== ipStatsRequest) return;
         if (!res.ok || data.error) throw new Error(data.error || 'Ошибка загрузки');
@@ -2537,7 +2536,7 @@
     async function kickListener(clientId, ip) {
       if (!confirm('Отключить слушателя ' + ip + ' от прямого эфира?')) return;
       try {
-        const res = await fetch('/api/station/1/listener/kick/' + clientId, { method: 'POST' });
+        const res = await studioFetch('/api/station/1/listener/kick/' + clientId, { method: 'POST' });
         const data = await res.json();
         if (data.success) {
           showSnackbar('Слушатель ' + ip + ' отключен');
@@ -2552,7 +2551,7 @@
 
     async function loadHistory() {
       try {
-        const res = await fetch('/api/station/1/history');
+        const res = await studioFetch('/api/station/1/history');
         const list = await res.json();
         const tbody = document.getElementById('history-table-body');
 
@@ -2585,7 +2584,7 @@
       if (!confirm('Перезапустить эфир? Поток ненадолго прервётся.')) return;
       button.disabled = true;
       try {
-        const res = await fetch('/api/services/restart', {
+        const res = await studioFetch('/api/services/restart', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({service: 'faerofm-engine'})
         });
@@ -2600,7 +2599,7 @@
 
     async function loadQueuePreview() {
       try {
-        const res = await fetch('/api/station/1/queue');
+        const res = await studioFetch('/api/station/1/queue');
         const list = await res.json();
         const box = document.getElementById('np-next-txt');
         if (box) {
@@ -2628,14 +2627,18 @@
     updateStudioHealth();
     loadQueuePreview();
     updateTrackCount();
-    setInterval(fetchNowPlaying, 2500);
-    setInterval(updateStudioHealth, 30000);
-    setInterval(() => {
-      if (!document.hidden && document.querySelector('#tab-ipstats.active')) loadIpStats(true);
+    restoreTab();
+    pollWhenActive(fetchNowPlaying, 2500);
+    function pollWhenActive(task, delay) {
+      setInterval(() => { if (!document.hidden && !sessionDialog.open) task(); }, delay);
+    }
+    pollWhenActive(updateStudioHealth, 30000);
+    pollWhenActive(() => {
+      if (document.querySelector('#tab-ipstats.active')) loadIpStats(true);
     }, 15000);
-    setInterval(loadQueuePreview, 5000);
-    setInterval(updateTrackCount, 60000);
-    setInterval(() => {
+    pollWhenActive(loadQueuePreview, 5000);
+    pollWhenActive(updateTrackCount, 60000);
+    pollWhenActive(() => {
       const panel = document.getElementById('tab-downloads');
       if (panel && panel.classList.contains('active')) loadPlaylistSync(false);
     }, 10000);
