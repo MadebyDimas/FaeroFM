@@ -26,14 +26,14 @@ async function main() {
   assert(source.includes('Скрыть историю загрузок'));
   const trackElements = { 'top-tracks': { textContent: '' } };
   const tracksCtx = vm.createContext({
-    document: { getElementById: id => trackElements[id] },
-    studioFetch: async () => ({ ok: true, json: async () => [{}, {}, {}] })
+    document: { getElementById: id => trackElements[id] }
   });
-  vm.runInContext(extract('    async function updateTrackCount()', '    async function loadLibrary()'), tracksCtx);
-  await tracksCtx.updateTrackCount();
+  vm.runInContext(extract('    function updateTrackCount(', '    let editingMetadataId'), tracksCtx);
+  tracksCtx.updateTrackCount(3);
   assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: 3');
-  tracksCtx.studioFetch = async () => ({ ok: false });
-  await tracksCtx.updateTrackCount();
+  tracksCtx.updateTrackCount(0);
+  assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: 0');
+  tracksCtx.updateTrackCount();
   assert.strictEqual(trackElements['top-tracks'].textContent, 'Песен: —');
 
   let menuOpen = false;

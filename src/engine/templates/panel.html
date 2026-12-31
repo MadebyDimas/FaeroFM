@@ -1295,7 +1295,9 @@
       const text = formatTime((progressAnimation?.currentTime || 0) / 1000);
       if (label.textContent !== text) label.textContent = text;
     }
-    setInterval(renderElapsed, 200);
+    setInterval(() => {
+      if (!document.hidden && document.querySelector('#tab-nowplaying.active')) renderElapsed();
+    }, 250);
 
     function syncProgress(np, previousId) {
       const duration = Math.max(0, Number(np.duration) || 0) * 1000;
@@ -2016,9 +2018,13 @@
       }
     }
 
+    let refreshingNow = false;
+    let retryAlbumAt = 0;
     async function fetchNowPlaying() {
+      if (refreshingNow) return;
+      refreshingNow = true;
       try {
-        const res = await studioFetch('/api/nowplaying/1');
+        const res = await studioFetch('/api/nowplaying/1?studio=1');
         if (!res.ok) return;
         const data = await res.json();
         const previousId = currentNowPlaying?.now_playing?.song?.id;
@@ -2027,20 +2033,27 @@
         const np = data.now_playing || {};
         const song = np.song || {};
         if (previousId && song.id !== previousId) {
-          loadQueuePreview();
           if (document.querySelector('#tab-queue.active') && queueDragIdx === null) loadQueue();
           if (document.querySelector('#tab-history.active')) loadHistory();
         }
         const listeners = (data.listeners && data.listeners.current !== undefined) ? data.listeners.current : 0;
+        updateTrackCount(data.track_count);
+        const next = data.next_track;
+        document.getElementById('np-next-txt').textContent = next
+          ? (next.artist || '@@NAME@@') + ' — ' + (next.title || 'Трек') : 'Ротация медиатеки';
         document.getElementById('top-listeners').textContent = 'Подключений: ' + listeners;
         document.getElementById('np-title-txt').textContent = song.title || 'Прямой Эфир';
         document.getElementById('np-artist-txt').textContent = primaryArtist(song.artist) || '@@NAME@@';
         const albumKey = albumTrackKey(song);
         if (albumKey !== displayedAlbumTrack) {
-          document.getElementById('np-album-txt').textContent = '';
+          document.getElementById('np-album-txt').textContent = song.album || '';
           displayedAlbumTrack = albumKey;
+          retryAlbumAt = 0;
         }
-        updateSiteAlbum(data);
+        if (document.querySelector('#tab-nowplaying.active') && Date.now() >= retryAlbumAt) {
+          retryAlbumAt = Date.now() + 30000;
+          updateSiteAlbum(data);
+        }
 
         const coverEl = document.getElementById('np-cover-img');
         const artSrc = song.art || '/files/Cover.png';
@@ -2058,6 +2071,8 @@
         syncProgress(np, previousId);
       } catch (e) {
         console.error('NP poll error:', e);
+      } finally {
+        refreshingNow = false;
       }
     }
 
@@ -2175,7 +2190,7 @@
         if (data && data.success) {
           showSnackbar('Позиция в очереди изменена');
           loadQueue();
-          loadQueuePreview();
+          fetchNowPlaying();
         } else {
           showSnackbar((data && data.message) || 'Не удалось переместить');
         }
@@ -2246,7 +2261,7 @@
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Порядок очереди сохранён' : 'Не удалось изменить порядок'));
         loadQueue();
-        loadQueuePreview();
+        fetchNowPlaying();
       } catch (err) {
         showSnackbar('Ошибка сохранения порядка');
         loadQueue();
@@ -2290,7 +2305,7 @@
         const data = await res.json();
         showSnackbar(data.message || (data.success ? 'Очередь пересоздана' : 'Не удалось пересоздать очередь'));
         loadQueue();
-        loadQueuePreview();
+        fetchNowPlaying();
       } catch (e) {
         showSnackbar('Не удалось пересоздать очередь');
       }
@@ -2427,17 +2442,9 @@
       }
     }
 
-    async function updateTrackCount() {
+    function updateTrackCount(count) {
       const badge = document.getElementById('top-tracks');
-      try {
-        const response = await studioFetch('/api/station/1/requests', {cache: 'no-store'});
-        if (!response.ok) throw new Error('Library unavailable');
-        const tracks = await response.json();
-        if (!Array.isArray(tracks)) throw new Error('Invalid library response');
-        badge.textContent = 'Песен: ' + tracks.length;
-      } catch (e) {
-        badge.textContent = 'Песен: —';
-      }
+      badge.textContent = 'Песен: ' + (Number.isInteger(count) ? count : '—');
     }
 
     let editingMetadataId = null;
@@ -2729,7 +2736,7 @@
         const res = await studioFetch('/api/station/1/request/' + reqId, { method: 'POST' });
         const data = await res.json();
         showSnackbar(data.message || data.error || (res.ok && data.success ? 'Трек добавлен в очередь' : 'Не удалось добавить трек'));
-        if (data.success) loadQueuePreview();
+        if (data.success) fetchNowPlaying();
       } catch (e) {
         showSnackbar('Ошибка при заказе трека');
       }
@@ -2864,27 +2871,9 @@
       }
     }
 
-    async function loadQueuePreview() {
-      try {
-        const res = await studioFetch('/api/station/1/queue');
-        const list = await res.json();
-        const box = document.getElementById('np-next-txt');
-        if (box) {
-          if (list && list.length > 0) {
-            const nextTrack = list[0];
-            box.textContent = (nextTrack.artist || '@@NAME@@') + ' — ' + (nextTrack.title || 'Трек');
-          } else {
-            box.textContent = 'Ротация медиатеки';
-          }
-        }
-      } catch (e) {}
-    }
-
+    restoreTab();
     fetchNowPlaying();
     updateStudioHealth();
-    loadQueuePreview();
-    updateTrackCount();
-    restoreTab();
     pollWhenActive(fetchNowPlaying, 2500);
     function pollWhenActive(task, delay) {
       setInterval(() => { if (!document.hidden && !sessionDialog.open) task(); }, delay);
@@ -2896,8 +2885,6 @@
     pollWhenActive(() => {
       if (document.querySelector('#tab-ipstats.active')) loadIpStats(true);
     }, 15000);
-    pollWhenActive(loadQueuePreview, 5000);
-    pollWhenActive(updateTrackCount, 60000);
     pollWhenActive(() => {
       const panel = document.getElementById('tab-downloads');
       if (panel && panel.classList.contains('active')) loadPlaylistSync(false);

@@ -84,7 +84,7 @@ if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
                         <?php elseif (FM_NAME !== 'FaeroFM'): ?>
                         <h1 style="text-align:center;padding:20px"><?= FM_NAME ?></h1>
                         <?php else: ?>
-                        <img src="/files/img/logo-desktop.gif?v=<?php echo time(); ?>" alt="<?= FM_NAME ?>" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
+                        <img src="/files/img/logo-desktop.gif?v=<?= filemtime(__DIR__.'/files/img/logo-desktop.gif') ?>" alt="<?= FM_NAME ?>" class="fm-header-logo fm-logo-desktop" width="850" height="102" style="border: 0; display: block; margin: 0;">
                         <img src="/files/img/logo-mobile.gif?v=2" alt="<?= FM_NAME ?>" class="fm-header-logo fm-logo-mobile" width="1414" height="361" style="border: 0; display: none;">
                         <?php endif; ?>
                     </div>

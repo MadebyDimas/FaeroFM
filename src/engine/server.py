@@ -2130,6 +2130,18 @@ async def handle_nowplaying(request):
     duration = cache.get("duration", 180)
     remaining = cache.get("remaining", max(0, duration - elapsed))
 
+    if request.query.get("studio") == "1":
+        upcoming = radio.queue[0] if radio.queue else None
+        return web.json_response({
+            "listeners": {"current": radio.listeners},
+            "track_count": len(radio.library),
+            "next_track": {key: upcoming.get(key) for key in ("artist", "title")} if upcoming else None,
+            "now_playing": {
+                "song": {key: song.get(key) for key in ("id", "artist", "title", "album", "art")},
+                "elapsed": elapsed, "duration": duration,
+            },
+        }, headers={"Cache-Control": "no-store"})
+
     resp = {
         "station": {
             "id": 1,
@@ -2149,7 +2161,6 @@ async def handle_nowplaying(request):
             "duration": duration,
             "remaining": remaining
         },
-        # Полная история отдельно: /api/station/1/history (панель тянет этот эндпоинт 149 раз в час)
         "song_history": radio.history[:30]
     }
     return web.json_response(resp)

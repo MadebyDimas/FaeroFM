@@ -762,6 +762,8 @@ if (function_exists('get_fm_status')) {
         var currentNowRating = <?php echo (float)$initRating; ?>;
         var currentNowVotes = <?php echo (int)$initVotes; ?>;
         var currentNowHasVoted = <?php echo $initHasVoted ? 'true' : 'false'; ?>;
+        var hoveredNowStars = 0;
+        var pendingNowVote = '';
 
         function setNowStarVisual(starSpan, isGold) {
             starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
@@ -778,6 +780,7 @@ if (function_exists('get_fm_status')) {
         function hoverNowStars(val) {
             var widget = document.getElementById('fm-now-star-widget');
             if (!widget || widget.getAttribute('data-voted') === '1' || currentNowHasVoted) return;
+            hoveredNowStars = val;
             var spans = widget.getElementsByTagName('span');
             for (var i = 0; i < spans.length; i++) {
                 if (spans[i].className && spans[i].className.indexOf('req-star') !== -1 && spans[i].className.indexOf('req-star-score') === -1) {
@@ -790,6 +793,7 @@ if (function_exists('get_fm_status')) {
         }
 
         function resetNowStars() {
+            hoveredNowStars = 0;
             var widget = document.getElementById('fm-now-star-widget');
             if (!widget) return;
             var rating = parseFloat(widget.getAttribute('data-rating')) || currentNowRating || 0;
@@ -810,6 +814,8 @@ if (function_exists('get_fm_status')) {
         }
 
         function renderNowPlayingStars(reqId, rating, votes, hasVoted) {
+            if (reqId && pendingNowVote === reqId) return;
+            if (reqId !== currentNowPlayingReqId || hasVoted) hoveredNowStars = 0;
             currentNowPlayingReqId = reqId || "";
             currentNowRating = parseFloat(rating) || 0;
             currentNowVotes = parseInt(votes, 10) || 0;
@@ -843,7 +849,7 @@ if (function_exists('get_fm_status')) {
                     if (spans[i].className && spans[i].className.indexOf('req-star') !== -1 && spans[i].className.indexOf('req-star-score') === -1) {
                         var sVal = parseInt(spans[i].getAttribute('data-val'), 10);
                         if (sVal) {
-                            setNowStarVisual(spans[i], currentNowVotes > 0 && sVal <= activeStars);
+                            setNowStarVisual(spans[i], sVal <= (hoveredNowStars || activeStars));
                             if (currentNowHasVoted) {
                                 spans[i].onclick = null;
                                 spans[i].onmouseover = null;
@@ -886,6 +892,8 @@ if (function_exists('get_fm_status')) {
             if (!xhr) return;
 
             // Optimistically lock widget to prevent double click
+            pendingNowVote = reqId;
+            hoveredNowStars = 0;
             currentNowHasVoted = true;
             widget.setAttribute('data-voted', '1');
             if (widget.className.indexOf('req-voted') === -1) {
@@ -895,22 +903,17 @@ if (function_exists('get_fm_status')) {
             xhr.open("POST", "/api/requests.php?action=rate", true);
             xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
             xhr.onreadystatechange = function() {
-                if (xhr.readyState === 4 && xhr.status === 200) {
-                    try {
-                        var data = window.JSON && window.JSON.parse ? JSON.parse(xhr.responseText) : eval("(" + xhr.responseText + ")");
-                        if (data && data.success) {
-                            renderNowPlayingStars(reqId, data.rating, data.votes, true);
-                        } else if (data && data.already_voted) {
-                            renderNowPlayingStars(reqId, currentNowRating, currentNowVotes, true);
-                        } else {
-                            currentNowHasVoted = false;
-                            widget.setAttribute('data-voted', '0');
-                            widget.className = widget.className.replace(/\s*req-voted/g, '');
-                            resetNowStars();
-                        }
-                    } catch(e) {
-                        resetNowStars();
-                    }
+                if (xhr.readyState !== 4 || pendingNowVote !== reqId) return;
+                pendingNowVote = '';
+                if (currentNowPlayingReqId !== reqId) return;
+                var data = null;
+                try {
+                    data = window.JSON && window.JSON.parse ? JSON.parse(xhr.responseText) : eval("(" + xhr.responseText + ")");
+                } catch(e) {}
+                if (xhr.status === 200 && data && data.success) {
+                    renderNowPlayingStars(reqId, data.rating, data.votes, true);
+                } else {
+                    renderNowPlayingStars(reqId, currentNowRating, currentNowVotes, !!(data && data.already_voted));
                 }
             };
             xhr.send("request_id=" + encodeURIComponent(reqId) + "&rating=" + encodeURIComponent(ratingVal));

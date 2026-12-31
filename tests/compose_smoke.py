@@ -28,6 +28,15 @@ def check(site, studio):
         assert b'/logout' in response.read()
     with client.open(address, timeout=8) as response:
         services = json.load(response)['services']
+    def studio_json(path):
+        with client.open(studio + path, timeout=8) as response:
+            return json.load(response)
+    summary = studio_json('/api/nowplaying/1?studio=1')
+    assert 'song_history' not in summary
+    assert 'song_history' in studio_json('/api/nowplaying/1')
+    assert summary['track_count'] == len(studio_json('/api/station/1/requests'))
+    assert set(summary['now_playing']['song']) == {'id', 'artist', 'title', 'album', 'art'}
+    assert summary['next_track'] is None or set(summary['next_track']) == {'artist', 'title'}
     client.open(Request(studio+'/logout', data=b'', headers={'Origin': studio}), timeout=8).close()
     try:
         client.open(address, timeout=8)
