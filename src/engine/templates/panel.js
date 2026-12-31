@@ -200,19 +200,11 @@
       if (loaders[tabId]) return loaders[tabId]();
     }
 
-    const listenIcons = {
-      play:'<path d="M6 3v18l15-9z"/>',
-      pause:'<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>',
-      speaker:'<path d="M3 9h4l5-5v16l-5-5H3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
-      muted:'<path d="M3 9h4l5-5v16l-5-5H3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="m15 9 6 6m0-6-6 6"/>'
-    };
-    function listenIcon(name) {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true">${listenIcons[name]}</svg>`;
+    function studioIcon(name) {
+      return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
     }
     function jumpIcon(forward) {
-      return `<svg viewBox="0 0 24 24" aria-hidden="true">
-        <path transform="${forward ? 'translate(24 0) scale(-1 1)' : ''}" d="M4 8a10 10 0 1 1-1 9M4 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <text x="12" y="17" text-anchor="middle" font-size="11" font-weight="bold">10</text></svg>`;
+      return `<span class="jump-icon" aria-hidden="true">${studioIcon(forward ? 'rotate-cw' : 'rotate-ccw')}<span>10</span></span>`;
     }
     document.addEventListener('play', event => {
       if (event.target.tagName === 'AUDIO') document.querySelectorAll('audio').forEach(other => {
@@ -224,10 +216,10 @@
         const pair = this.closest('.compare-pair');
         this.innerHTML = `<div class="listen-bar">
           <button type="button" title="Назад на 10 секунд">${jumpIcon(false)}</button>
-          <button type="button" class="listen-play" title="Воспроизвести">${listenIcon('play')}</button>
+          <button type="button" class="listen-play" title="Воспроизвести">${studioIcon('play')}</button>
           <button type="button" title="Вперёд на 10 секунд">${jumpIcon(true)}</button>
           <div class="listen-clock"><span>00:00</span><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Позиция"><span>--:--</span></div>
-          <button type="button" title="Выключить звук">${listenIcon('speaker')}</button>
+          <button type="button" title="Выключить звук">${studioIcon('volume-2')}</button>
           <input class="listen-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость">
           ${pair ? '' : '<button type="button" class="listen-speed" title="Скорость воспроизведения">1×</button>'}
         </div><div class="listen-error" role="status"></div>`;
@@ -235,7 +227,7 @@
         const [seek, volume] = this.querySelectorAll('input');
         volume.hidden = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const [elapsed, total] = this.querySelectorAll('span');
+        const [elapsed, total] = this.querySelectorAll('.listen-clock > span');
         const error = this.querySelector('.listen-error');
         const options = pair ? [...pair.querySelectorAll('[data-src]:not(:disabled)')] : [this];
         const tracks = options.map(option => {
@@ -285,13 +277,13 @@
         }
         function update() {
           play.title = active.paused ? 'Воспроизвести' : 'Пауза';
-          play.innerHTML = listenIcon(active.paused ? 'play' : 'pause');
+          play.innerHTML = studioIcon(active.paused ? 'play' : 'pause');
           tick();
         }
         function sound() {
           const silent = active.muted || !active.volume;
           mute.title = silent ? 'Включить звук' : 'Выключить звук';
-          mute.innerHTML = listenIcon(silent ? 'muted' : 'speaker');
+          mute.innerHTML = studioIcon(silent ? 'volume-x' : 'volume-2');
           volume.value = silent ? 0 : active.volume;
           paint(volume);
         }
@@ -905,10 +897,10 @@
               ondrop="queueDrop(event, ${idx});"
               ondragend="queueDragEnd(event);">
             <td style="text-align: center; white-space: nowrap;">
-              <span class="drag-handle" title="Зажмите и перетащите для смены порядка">⋮⋮</span>
+              <span class="drag-handle" title="Зажмите и перетащите для смены порядка">${studioIcon('grip-vertical')}</span>
               <div class="move-btn-group">
-                <button type="button" class="move-btn" title="Переместить выше" ${isFirst ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'up');">Выше</button>
-                <button type="button" class="move-btn" title="Переместить ниже" ${isLast ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'down');">Ниже</button>
+                <button type="button" class="move-btn" title="Переместить выше" ${isFirst ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'up');">${studioIcon('arrow-up')}</button>
+                <button type="button" class="move-btn" title="Переместить ниже" ${isLast ? 'disabled' : ''} onclick="queueMoveItem(${htmlJsArg(item.id)}, 'down');">${studioIcon('arrow-down')}</button>
               </div>
               <span style="font-weight: 500; color: var(--muted); font-size: 12px;">${idx + 1}</span>
             </td>
@@ -1094,7 +1086,7 @@
             <td style="font-weight: 500;">${escapeHtml(j.filename || j.title)}</td>
             <td style="color: var(--muted);">${escapeHtml(j.size_mb || 0)} МБ</td>
             <td style="text-align: right; white-space: nowrap;">
-              <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с джинглом" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'jingle', ${htmlJsArg(j.id)});">⋯</button>
+              <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с джинглом" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'jingle', ${htmlJsArg(j.id)});">${studioIcon('ellipsis')}</button>
             </td>
           </tr>`;
         });
@@ -1316,7 +1308,7 @@
           <td style="color: var(--muted);">${escapeHtml(item.album || '')}</td>
           <td style="color: var(--muted);">${formatTime(item.duration)}</td>
           <td style="text-align: right; white-space: nowrap;">
-            <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с треком" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'track', ${htmlJsArg(item.request_id || item.id)});">⋯</button>
+            <button class="btn btn-outline row-actions-trigger" type="button" aria-label="Действия с треком" aria-haspopup="menu" aria-expanded="false" onclick="openRowActions(event, 'track', ${htmlJsArg(item.request_id || item.id)});">${studioIcon('ellipsis')}</button>
           </td>
         </tr>`;
       });
@@ -1330,8 +1322,8 @@
       if (pageControls) {
         let btnsHtml = '';
 
-        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(1);" title="Первая страница">«</button>`;
-        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage - 1});" title="Предыдущая страница">‹</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(1);" title="Первая страница">${studioIcon('chevrons-left')}</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === 1 ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage - 1});" title="Предыдущая страница">${studioIcon('chevron-left')}</button>`;
 
         const maxButtons = 5;
         let startPage = Math.max(1, libraryCurrentPage - Math.floor(maxButtons / 2));
@@ -1358,8 +1350,8 @@
           btnsHtml += `<button type="button" class="page-btn" onclick="goToLibraryPage(${totalPages});">${totalPages}</button>`;
         }
 
-        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage + 1});" title="Следующая страница">›</button>`;
-        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${totalPages});" title="Последняя страница">»</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${libraryCurrentPage + 1});" title="Следующая страница">${studioIcon('chevron-right')}</button>`;
+        btnsHtml += `<button type="button" class="page-btn" ${libraryCurrentPage === totalPages ? 'disabled' : ''} onclick="goToLibraryPage(${totalPages});" title="Последняя страница">${studioIcon('chevrons-right')}</button>`;
 
         pageControls.innerHTML = btnsHtml;
       }

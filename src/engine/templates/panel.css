@@ -1,3 +1,18 @@
+    .icon {
+      width:18px;
+      height:18px;
+      display:block;
+      flex:none;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:2;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      pointer-events:none;
+    }
+    .move-btn .icon, .page-btn .icon { width:14px; height:14px; }
+    .stat-label { display:flex; align-items:center; gap:6px; }
+    .stat-label .icon { width:15px; height:15px; }
     .app-bar {
       min-height: 64px;
       display: flex;
@@ -445,7 +460,11 @@
     .listen-bar button { display:grid; place-items:center; width:34px; height:36px; background:transparent; border:0; color:var(--text); cursor:pointer; font:inherit; }
     .listen-bar .listen-volume[hidden] { display:none; }
     .listen-bar button:hover { color:var(--accent); }
-    .listen-bar svg { width:21px; height:21px; fill:currentColor; }
+    .listen-bar svg { width:21px; height:21px; }
+    .listen-play svg { fill:currentColor; }
+    .jump-icon { display:grid; place-items:center; }
+    .jump-icon > * { grid-area:1/1; }
+    .jump-icon span { font:bold 9px 'Fira Sans Condensed',sans-serif; }
     .listen-bar .listen-play { background:var(--button); color:#17130a; width:36px; border-radius:50%; }
     .listen-bar .listen-play:hover { background:var(--focus); color:#17130a; }
     .listen-bar .listen-speed { font:inherit; color:var(--accent); width:42px; }
@@ -754,8 +773,7 @@
       .queue-row .btn { padding:4px; margin:0 !important; }
       .move-btn-group { margin:0; }
       .move-btn { min-width:30px; height:30px; padding:0; font-size:0; }
-      .move-btn::before { content:'↑'; font-size:17px; }
-      .move-btn + .move-btn::before { content:'↓'; }
+      .move-btn .icon { width:17px; height:17px; }
       .pagination-bar, .pagination-info, .pagination-controls { gap:5px; flex-wrap:wrap; }
       .pagination-bar { margin-top:6px; padding:8px 0 0; }
       .page-btn, .pagination-select { min-width:32px; height:32px; }
@@ -774,7 +792,8 @@
       }
       .stat-card { grid-column:span 2; padding:9px 4px; border:0; border-radius:0; text-align:center; }
       .stat-card:nth-child(n+4) { grid-column:span 3; }
-      .stat-label { font-size:12px; }
+      .stat-label { font-size:12px; justify-content:center; gap:4px; }
+      .stat-label .icon { width:13px; height:13px; }
       .stat-value { font-size:18px; margin-top:2px; font-variant-numeric:tabular-nums; }
       #tab-ipstats .card-header { margin-bottom:0; }
       #ipstats-table-body tr {
