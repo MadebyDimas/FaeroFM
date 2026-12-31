@@ -49,28 +49,23 @@
 }
 .client-actions .client-proxy:hover { color: #fcc42e !important; }
 @media screen and (max-width: 849px) {
-    .fm-info { font-size: 17px; line-height: 1.55; }
+    .fm-info { font-size: 13.5px; line-height: 1.55; }
     .fm-info p, .fm-info .fm-content-text, .fm-info .fm-content-list {
-        font-size: 17px !important;
+        font-size: 13.5px !important;
         line-height: 1.55 !important;
-        margin-bottom: 16px;
     }
-    .fm-info .fm-content-list li { margin-bottom: 10px; }
-    .fm-info .fm-page-title { font-size: 24px !important; margin-bottom: 18px !important; }
-    .fm-info .fm-section-title { font-size: 20px !important; margin: 28px 0 10px; }
-    .fm-info .cta-btn { font-size: 15px !important; }
-    .client-row { padding: 14px 0; }
-    .fm-info .client-row .fm-content-text { font-size: 15px !important; line-height: 1.4 !important; margin: 0; }
-    .fm-info .client-row .fm-section-title { font-size: 18px !important; margin: 0 0 4px; }
-    .client-actions .client-proxy { padding: 6px 0; font-size: 15px; }
-    .client-actions { width: 130px; }
-    .client-actions .cta-btn { font-size: 14px !important; padding: 11px 4px !important; }
+    .fm-info .fm-page-title { font-size: 19px !important; margin-bottom: 10px !important; }
+    .fm-info .fm-section-title { font-size: 16px !important; margin: 16px 0 5px; }
+    .fm-info .cta-btn { font-size: 12px !important; line-height: 20px !important; }
+    .client-row { padding: 8px 0; }
+    .fm-info .client-row .fm-content-text { font-size: 13px !important; line-height: 1.4 !important; }
+    .fm-info .client-row .fm-section-title { font-size: 15px !important; margin: 0 0 2px; }
+    .client-actions .client-proxy { font-size: 12px; }
+    .client-actions { width: 110px; }
+    .client-actions .cta-btn { padding: 5px 2px !important; }
     .client-author { display: block; }
     .client-separator { display: none; }
     .client-list { padding-bottom: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-}
-@media screen and (max-width: 360px) {
-    .client-actions { width: 110px; }
 }
 @media screen and (max-width: 319px) {
     .client-row { display: block; }
