@@ -763,24 +763,55 @@
       .search-input { height:35px; font-size:14px; padding:0 8px; }
       .search-input:focus, .pagination-select:focus { font-size:16px; }
 
-      .stats-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; margin-bottom:11px; }
-      .stat-card { grid-column:span 2; padding:9px; }
+      .stats-grid {
+        grid-template-columns:repeat(6,minmax(0,1fr));
+        gap:1px;
+        margin-bottom:11px;
+        background:var(--line);
+        border:1px solid var(--line);
+        border-radius:3px;
+        overflow:hidden;
+      }
+      .stat-card { grid-column:span 2; padding:9px 4px; border:0; border-radius:0; text-align:center; }
       .stat-card:nth-child(n+4) { grid-column:span 3; }
-      .stat-label { font-size:11px; }
-      .stat-value { font-size:17px; margin-top:1px; }
-      #ipstats-table-body tr { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; row-gap:5px; padding:12px 0; }
-      #ipstats-table-body td { font-size:12px !important; text-align:left !important; }
-      #ipstats-table-body td:first-child:not([colspan]) { min-width:0; grid-area:1/1/2/3; font-size:13px !important; }
-      #ipstats-table-body td:nth-child(2) { grid-area:2/1; }
-      #ipstats-table-body td:nth-child(3) { grid-area:2/2/3/4; max-width:none; text-align:right !important; }
-      #ipstats-table-body td:nth-child(4) { grid-area:3/1; }
-      #ipstats-table-body td:nth-child(4)::before { content:'Подкл.: '; }
-      #ipstats-table-body td:nth-child(5) { grid-area:3/2; }
-      #ipstats-table-body td:nth-child(6) { grid-area:3/3; justify-self:end; }
-      #ipstats-table-body td:nth-child(7) { grid-area:4/1/5/3; }
-      #ipstats-table-body td:nth-child(7)::before { content:'Сеанс: '; }
-      #ipstats-table-body td:nth-child(8) { grid-area:1/3; justify-self:end; }
-      #ipstats-table-body td:nth-child(9) { grid-area:4/3; justify-self:end; max-width:90px; }
+      .stat-label { font-size:12px; }
+      .stat-value { font-size:18px; margin-top:2px; font-variant-numeric:tabular-nums; }
+      #tab-ipstats .card-header { margin-bottom:0; }
+      #ipstats-table-body tr {
+        grid-template-columns:repeat(6,minmax(0,1fr));
+        gap:5px 0;
+        padding:13px 0;
+        font-variant-numeric:tabular-nums;
+      }
+      #ipstats-table-body tr:last-child { padding-bottom:0; }
+      #ipstats-table-body td { font-size:12px !important; }
+      #ipstats-table-body td:first-child:not([colspan]) { min-width:0; grid-area:1/1/2/5; font-size:13px !important; }
+      #ipstats-table-body td:nth-child(2) { grid-area:2/1/3/4; padding-right:6px; }
+      #ipstats-table-body td:nth-child(3) { grid-area:2/4/3/7; max-width:none; text-align:right; }
+      #ipstats-table-body td:nth-child(n+4):nth-child(-n+6) {
+        background:var(--input);
+        padding:5px 2px;
+        margin:2px 0;
+        align-self:stretch;
+        font-size:14px !important;
+        font-weight:500;
+        color:var(--text) !important;
+      }
+      #ipstats-table-body td:nth-child(n+4):nth-child(-n+6)::before {
+        content:attr(data-label);
+        display:block;
+        font-size:11px;
+        font-weight:400;
+        color:var(--muted);
+      }
+      #ipstats-table-body td:nth-child(4) { grid-area:3/1/4/3; }
+      #ipstats-table-body td:nth-child(5) { grid-area:3/3/4/5; border-inline:1px solid var(--line); }
+      #ipstats-table-body td:nth-child(6) { grid-area:3/5/4/7; }
+      #ipstats-table-body td:nth-child(7) { grid-area:4/1/5/5; }
+      #ipstats-table-body td:nth-child(7)::before { content:'Последний сеанс: '; }
+      #ipstats-table-body td:nth-child(8) { grid-area:1/5/2/7; justify-self:end; }
+      #ipstats-table-body td:nth-child(9) { grid-area:4/5/5/7; justify-self:end; }
+      #ipstats-table-body tr:not(:has(button,span[title])) td:nth-child(7) { grid-column:1/-1; }
       #ipstats-table-body td:nth-child(9):not(:has(button,span[title])) { display:none; }
       .listener-status { font-size:11px; padding:2px 5px; }
 
@@ -833,5 +864,5 @@
       .app-title .studio-logo { width:75px; }
       .md-card { padding:10px; }
       .podcast-item { grid-template-columns:78px minmax(0,1fr); padding:8px; }
-      .stat-card { padding:7px; }
+      .stat-label { font-size:11px; }
     }
