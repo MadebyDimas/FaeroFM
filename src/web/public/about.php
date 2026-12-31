@@ -27,7 +27,7 @@ header("Expires: 0");
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
-    <link rel="stylesheet" type="text/css" href="/files/css/info.css?v=3">
+    <link rel="stylesheet" type="text/css" href="/files/css/info.css?v=4">
     <style>
         button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {
             -webkit-appearance: none !important;
