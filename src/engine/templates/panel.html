@@ -563,6 +563,7 @@
     .podcast-item-title { color: #f6f1e6; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
     .podcast-item-meta { color: var(--muted); font-size: 13px; margin-top: 5px; overflow-wrap: anywhere; }
     .podcast-status { color: var(--accent); background: #302819; border: 1px solid #66542c; padding: 5px 9px; font-size: 12px; }
+    .podcast-played { color: var(--positive); background: #253b29; border-color: #365937; }
     .podcast-controls { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 16px; }
     .podcast-controls label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
     .podcast-date {
@@ -1456,10 +1457,14 @@
       } finally { button.disabled = false; }
     }
 
-    async function loadPodcasts() {
+    let podcastRequestId = 0;
+    async function loadPodcasts(background = false) {
+      const requestId = ++podcastRequestId;
       const target = document.getElementById('podcast-list');
       try {
         const data = await podcastRequest('/api/podcasts');
+        if (requestId !== podcastRequestId) return;
+        const previous = new Map(episodes.map(item => [item.id, item]));
         episodes = data.items;
         const statuses = {draft:'Не запланирован', scheduled:'Ожидает эфира', dispatching:'Передаётся в эфир',
                           queued:'Ожидает начала', played:'Вышел в эфир', missed:'Пропущен — проверьте файл и время',
@@ -1468,29 +1473,42 @@
           target.innerHTML = '<div class="podcast-empty"><strong>Нет выпусков</strong><span>Загрузите первый аудиофайл, чтобы настроить его эфир.</span></div>';
           return;
         }
-        target.innerHTML = data.items.map(item => {
+        const cards = data.items.map(item => {
           const id = escapeHtml(item.id);
-          const when = item.scheduled_at ? new Date(item.scheduled_at * 1000).toLocaleString() : '';
+          const upcoming = item.status === 'scheduled' && item.scheduled_at * 1000 > Date.now();
+          const when = upcoming ? new Date(item.scheduled_at * 1000).toLocaleString('ru-RU', {
+            day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
+          }) : '';
+          const status = item.status === 'scheduled' && !upcoming ? 'Ожидает начала' : statuses[item.status] || item.status;
+          const canSchedule = upcoming || item.status === 'draft' || item.status === 'missed';
           const editable = ['draft','scheduled','played','missed'].includes(item.status);
           const info = [item.artist, item.album, item.season && 'Сезон ' + item.season,
             item.episode && 'Выпуск ' + item.episode, item.year, item.genre].filter(Boolean).join(' · ');
-          return `<div class="podcast-item">
+          return `<div class="podcast-item" id="episode-${id}">
             <div class="podcast-item-head">
               <div><div class="podcast-item-title">${escapeHtml(item.title)}</div>
                 <div class="podcast-item-meta">${escapeHtml(info)}</div></div>
-              <div class="podcast-status">${escapeHtml(statuses[item.status] || item.status)}${when ? ' · ' + escapeHtml(when) : ''}</div>
+              <div class="podcast-status${item.status === 'played' ? ' podcast-played' : ''}">${escapeHtml(status)}${when ? ' · ' + escapeHtml(when) : ''}</div>
             </div>
             <div class="podcast-controls">
               ${editable ? `<button type="button" class="btn btn-outline btn-sm" onclick="editEpisode('${id}')">Метаданные</button>` : ''}
               <input type="file" accept="image/*" id="cover-${id}" hidden onchange="uploadPodcastCover('${id}')">
               <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cover-${id}').click()">Загрузить обложку</button>
-              ${editable ? `<div><label for="date-${id}">Дата и время эфира</label><input class="podcast-date" type="datetime-local" id="date-${id}"></div>
-              <button type="button" class="btn btn-raised btn-sm" onclick="schedulePodcast('${id}')">Запланировать</button>
-              ${item.status === 'scheduled' ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelPodcast('${id}')">Отменить эфир</button>` : ''}` : ''}
+              ${canSchedule ? `<div><label for="date-${id}">Дата и время эфира</label><input class="podcast-date" type="datetime-local" id="date-${id}"></div>
+              <button type="button" class="btn btn-raised btn-sm" onclick="schedulePodcast('${id}')">${upcoming ? 'Перенести' : 'Запланировать'}</button>` : ''}
+              ${item.status === 'scheduled' ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelPodcast('${id}')">Отменить эфир</button>` : ''}
             </div>
           </div>`;
-        }).join('');
-      } catch (e) { target.textContent = e.message; }
+        });
+        if (!background) target.innerHTML = cards.join('');
+        else episodes.forEach((item, i) => {
+          const card = document.getElementById('episode-' + item.id);
+          const old = previous.get(item.id);
+          if (card && old && (old.status !== item.status || old.scheduled_at !== item.scheduled_at ||
+            (item.status === 'scheduled' && item.scheduled_at * 1000 <= Date.now() && card.querySelector('.podcast-date'))))
+            card.outerHTML = cards[i];
+        });
+      } catch (e) { if (!background && requestId === podcastRequestId) target.textContent = e.message; }
     }
     async function schedulePodcast(id) {
       const value = document.getElementById('date-' + id).value;
@@ -2644,6 +2662,10 @@
       setInterval(() => { if (!document.hidden && !sessionDialog.open) task(); }, delay);
     }
     pollWhenActive(updateStudioHealth, 30000);
+    pollWhenActive(() => {
+      if (document.querySelector('#tab-podcasts.active') &&
+          episodes.some(item => ['scheduled','dispatching','queued'].includes(item.status))) loadPodcasts(true);
+    }, 10000);
     pollWhenActive(() => {
       if (document.querySelector('#tab-ipstats.active')) loadIpStats(true);
     }, 15000);
