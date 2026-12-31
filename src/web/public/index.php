@@ -113,7 +113,7 @@ if (function_exists('get_fm_status')) {
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (fmSystemVolumeOnly) document.documentElement.className += ' fm-system-volume';
     </script>
-    <link rel="stylesheet" href="/files/css/ratings.css?v=1">
+    <link rel="stylesheet" href="/files/css/ratings.css?v=2">
     <style>
         .fm-system-volume #fm-controls-box td.fm-volume-cell {
             display: none !important;

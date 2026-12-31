@@ -1,4 +1,14 @@
     const stationName = document.body.dataset.name;
+    // Keep a single logout form and site link across orientation changes.
+    const narrowPanel = window.matchMedia('(max-width: 800px)');
+    const barActions = document.querySelector('.app-bar-actions');
+    const stationLinks = barActions.querySelectorAll('a, form');
+    function placeStationLinks() {
+      const parent = narrowPanel.matches ? document.getElementById('sidebar') : barActions;
+      stationLinks.forEach(link => parent.appendChild(link));
+    }
+    placeStationLinks();
+    narrowPanel.addEventListener('change', placeStationLinks);
     const sessionDialog = document.getElementById('session-expired');
     sessionDialog.addEventListener('cancel', event => event.preventDefault());
     async function studioFetch(url, options) {
