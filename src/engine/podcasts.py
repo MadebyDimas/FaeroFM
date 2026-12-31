@@ -1,5 +1,8 @@
 """Storage and scheduling decisions for one-off podcast broadcasts."""
+import asyncio
 import hashlib
+import logging
+import subprocess
 import json
 import re
 import time
@@ -64,20 +67,127 @@ class Podcasts:
         self.write_json(self.state_file, [updated if row is item else row for row in self.items])
         item.update(updated)
 
+    def audio_path(self, item):
+        path = Path(item["path"])
+        if (path.parent.resolve() != self.media_dir.resolve() or path.is_symlink()
+                or path.suffix.lower() not in (".mp3", ".ogg", ".m4a", ".wav", ".flac")):
+            raise ValueError("Недопустимый путь к выпуску")
+        return path
+
+    def cover_path(self, item, embedded=False):
+        if not re.fullmatch("[0-9a-f]{32}", item["id"]):
+            raise ValueError("Недопустимый идентификатор")
+        return self.media_dir / (item["id"] + (".embedded.jpg" if embedded else ".jpg"))
+
+    @staticmethod
+    def extract_image(path):
+        # Only attached artwork, never a random video frame from the recording.
+        probe = subprocess.run(["ffprobe", "-v", "error", "-protocol_whitelist", "file",
+                                "-select_streams", "v", "-show_entries", "stream=index:stream_disposition=attached_pic",
+                                "-of", "json", str(path)], capture_output=True, timeout=15)
+        if probe.returncode:
+            return None
+        streams = json.loads(probe.stdout).get("streams", [])
+        index = next((s["index"] for s in streams if s.get("disposition", {}).get("attached_pic")), None)
+        if index is None:
+            return None
+        result = subprocess.run(["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-i", str(path),
+                                 "-map", f"0:{index}", "-frames:v", "1", "-vf",
+                                 "scale=600:600:force_original_aspect_ratio=decrease", "-c:v", "mjpeg",
+                                 "-f", "image2pipe", "pipe:1"], capture_output=True, timeout=20)
+        return result.stdout if not result.returncode and result.stdout.startswith(b"\xff\xd8") else None
+
+    async def import_cover(self, item, directory):
+        try:
+            target = self.cover_path(item, True)
+            if target.is_file() or item.get("cover_checked"):
+                return
+            image = await asyncio.to_thread(self.extract_image, self.audio_path(item))
+            if self.get(item["id"]) is not item:
+                return
+            if image:
+                target.write_bytes(image)
+                if not self.cover_path(item).exists():
+                    self.publish_cover(item, directory)
+            item["cover_checked"] = True
+            self.save()
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            logging.exception("Podcast artwork unavailable: %s", item["id"])
+
     def publish_cover(self, item, directory, image=None):
-        original = self.media_dir / (item["id"] + ".jpg")
+        original = self.cover_path(item)
         if image is not None:
             original.write_bytes(image)
-        elif original.is_file():
-            image = original.read_bytes()
         else:
-            return
+            if not original.is_file():
+                original = self.cover_path(item, True)
+            if not original.is_file():
+                return
+            image = original.read_bytes()
         directory.mkdir(parents=True, exist_ok=True)
+        for path in self.public_covers(item, directory):
+            path.write_bytes(image)
+
+    @staticmethod
+    def public_covers(item, directory):
         artists = {item["artist"], re.split(r"[,;]", item["artist"], maxsplit=1)[0].strip()}
         for artist in artists:
             if artist:
                 key = hashlib.md5(f"{artist} - {item['title']}".lower().encode("utf-8")).hexdigest()
-                (directory / (key + ".jpg")).write_bytes(image)
+                yield directory / (key + ".jpg")
+
+    def clear_public_covers(self, item, directory):
+        # Artist/title cache keys may also belong to other recordings.
+        originals = [self.cover_path(item, embedded) for embedded in (False, True)]
+        for path in self.public_covers(item, directory):
+            if path.is_file() and not path.is_symlink() and any(
+                    p.is_file() and not p.is_symlink() and p.read_bytes() == path.read_bytes()
+                    for p in originals):
+                path.unlink()
+
+    def remove(self, item, directory):
+        if item["status"] not in ("draft", "played", "scheduled", "missed"):
+            raise ValueError("Выпуск уже передан на воспроизведение")
+        audio = self.audio_path(item)
+        if any(row is not item and row["path"] == item["path"] for row in self.items):
+            raise ValueError("Аудиофайл используется другим выпуском")
+        self.clear_public_covers(item, directory)
+        for path in (self.cover_path(item), self.cover_path(item, True), audio):
+            path.unlink(missing_ok=True)
+        remaining = [row for row in self.items if row is not item]
+        self.write_json(self.state_file, remaining)
+        self.items = remaining
+
+    def play_now(self, item, controller):
+        if (item["status"] not in ("draft", "scheduled", "played", "missed")
+                or controller.current_on_air_path == item["path"]
+                or any(row["status"] in ("dispatching", "queued", "uncertain") for row in self.items)
+                or controller.has_pending_priority() or controller.has_pending_jingle()):
+            raise ValueError("Уже есть выпуск или вставка на воспроизведение")
+        if not self.audio_path(item).is_file():
+            raise ValueError("Файл выпуска не найден")
+        before = item.copy()
+        item.update(status="dispatching", scheduled_at=None)
+        self.save()
+        rid = controller.push_priority(item["path"], artist=item["artist"], title=item["title"],
+                                       album=item["album"], wait_ready=True)
+        if not rid:
+            if controller.track_delete_guard(item["path"]) is True:
+                item.update(before)
+            else:
+                item["status"] = "uncertain"
+            self.save()
+            raise ValueError("Не удалось подтвердить запуск. Проверьте эфир")
+        item["status"] = "queued"
+        self.save()
+        active = controller.send_telnet("request.on_air")
+        if rid in active.split():
+            return True
+        if active.startswith("ERROR") or active.splitlines()[-1:] != ["END"]:
+            return False
+        if 'status="ready"' not in controller.send_telnet(f"request.metadata {rid}"):
+            return False
+        return controller.skip()
 
     def schedule(self, item_id, timestamp, now=None):
         item = self.get(item_id)
@@ -87,6 +197,8 @@ class Podcasts:
         timestamp = float(timestamp)
         if not now + 10 <= timestamp <= now + 3 * 366 * 86400:
             raise ValueError("Выберите дату и время в будущем")
+        if item["status"] == "played" and not item.get("played_at"):
+            item["played_at"] = item.get("scheduled_at")
         item.update(status="scheduled", scheduled_at=timestamp)
         self.save()
 
@@ -94,14 +206,14 @@ class Podcasts:
         item = self.get(item_id)
         if not item or item["status"] != "scheduled":
             raise ValueError("Расписание уже нельзя отменить")
-        item.update(status="draft", scheduled_at=None)
+        item.update(status="played" if item.get("played_at") else "draft", scheduled_at=None)
         self.save()
 
     def dispatch_due(self, controller, current_path, now=None):
         now = time.time() if now is None else now
         for item in self.items:
             if item["status"] == "queued" and current_path == item["path"]:
-                item["status"] = "played"
+                item.update(status="played", played_at=now, scheduled_at=None)
                 self.save()
         if any(item["status"] in ("dispatching", "queued", "uncertain") for item in self.items):
             return

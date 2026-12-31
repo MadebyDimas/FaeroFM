@@ -2278,6 +2278,8 @@ async def handle_queue_shuffle(request):
     return web.json_response({"success": True, "message": "Ротация в очереди перемешана"})
 
 async def handle_queue_clear(request):
+    if any(row["status"] in ("dispatching", "queued") for row in podcasts.items):
+        return web.json_response({"success": False, "message": "Подкаст уже передан в эфир"}, status=409)
     success = radio.clear_queue()
     message = ("Очередь пересоздана"
                if success else "Не удалось пересоздать очередь. Проверьте движок и медиатеку.")
@@ -2456,7 +2458,54 @@ async def handle_library_upload(request):
     return web.json_response({"success": True, "message": "Загружено: " + ", ".join(names), "files": names})
 
 async def handle_podcasts_list(request):
-    return web.json_response({"items": [{k: v for k, v in item.items() if k != "path"} for item in podcasts.items]})
+    items = []
+    for item in podcasts.items:
+        row = {k: v for k, v in item.items() if k not in ("path", "cover_checked")}
+        custom = podcasts.cover_path(item)
+        embedded = podcasts.cover_path(item, True)
+        cover = custom if custom.is_file() else embedded
+        row.update(live=item["path"] == radio.current_on_air_path, custom=custom.is_file(),
+                   embedded=embedded.is_file(), cover=str(cover.stat().st_mtime_ns) if cover.is_file() else None)
+        items.append(row)
+    return web.json_response({"items": items}, headers={"Cache-Control": "no-store"})
+
+
+async def handle_podcast_file(request):
+    item = podcasts.get(request.match_info["id"])
+    if not item:
+        raise web.HTTPNotFound()
+    if request.match_info["kind"] == "preview":
+        path = podcasts.audio_path(item)
+    else:
+        path = podcasts.cover_path(item)
+        if not path.is_file():
+            path = podcasts.cover_path(item, True)
+    if not path.is_file() or path.is_symlink():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={"Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff"})
+
+
+async def handle_podcast_action(request):
+    item = podcasts.get(request.match_info["id"])
+    if not item:
+        return web.json_response({"error": "Выпуск не найден"}, status=404)
+    action = request.match_info["action"]
+    try:
+        if action == "play":
+            started = podcasts.play_now(item, radio)
+            return web.json_response({"success": True, "started": started})
+        if action == "delete":
+            if radio.track_delete_guard(item["path"]) is not True:
+                raise ValueError("Выпуск занят или движок недоступен")
+            podcasts.remove(item, SITE_COVERS_DIR)
+        elif action == "restore-cover":
+            if not podcasts.cover_path(item, True).is_file():
+                raise ValueError("В аудиофайле нет обложки")
+            podcasts.cover_path(item).unlink(missing_ok=True)
+            podcasts.publish_cover(item, SITE_COVERS_DIR)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=409)
+    return web.json_response({"success": True})
 
 async def handle_podcast_metadata(request):
     changes = await request.json()
@@ -2471,6 +2520,7 @@ async def handle_podcast_metadata(request):
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=400)
     if previous != (item["artist"], item["title"]):
+        podcasts.clear_public_covers(dict(item, artist=previous[0], title=previous[1]), SITE_COVERS_DIR)
         podcasts.publish_cover(item, SITE_COVERS_DIR)
     return web.json_response({"success": True})
 
@@ -2502,14 +2552,21 @@ async def handle_podcast_upload(request):
         path.rename(new_path)
         path = new_path
         item = podcasts.add(path, meta)
-        return web.json_response({"success": True, "id": item["id"]})
     except Exception:
         path.unlink(missing_ok=True)
         raise
+    await podcasts.import_cover(item, SITE_COVERS_DIR)
+    return web.json_response({"success": True, "id": item["id"]})
 
 async def handle_podcast_schedule(request):
     data = await request.json()
-    podcasts.schedule(data.get("id"), data.get("scheduled_at"))
+    item = podcasts.get(data.get("id"))
+    if item and item["path"] == radio.current_on_air_path:
+        return web.json_response({"error": "Выпуск уже в эфире"}, status=409)
+    try:
+        podcasts.schedule(data.get("id"), data.get("scheduled_at"))
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
     return web.json_response({"success": True})
 
 async def handle_podcast_cancel(request):
@@ -2534,10 +2591,13 @@ async def handle_podcast_cover(request):
         if len(data) > 8 * 1024 * 1024:
             raise ValueError("Обложка больше 8 МБ")
     PODCASTS_DIR.mkdir(parents=True, exist_ok=True)
+    if podcasts.get(item["id"]) is not item:
+        raise web.HTTPNotFound()
     with tempfile.TemporaryDirectory(dir=PODCASTS_DIR) as tmp:
         source, output = Path(tmp) / "input", Path(tmp) / "cover.jpg"
         source.write_bytes(data)
-        result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-frames:v", "1",
+        result = subprocess.run(["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-f", "image2",
+                                 "-pattern_type", "none", "-i", str(source), "-frames:v", "1",
                                  "-vf", "scale=600:600:force_original_aspect_ratio=decrease",
                                  "-y", str(output)], capture_output=True, timeout=20)
         if result.returncode or not output.exists():
@@ -3291,6 +3351,8 @@ def make_app():
     app.router.add_post("/api/podcasts/schedule", handle_podcast_schedule)
     app.router.add_post("/api/podcasts/cancel", handle_podcast_cancel)
     app.router.add_post("/api/podcasts/{id}/cover", handle_podcast_cover)
+    app.router.add_get("/api/podcasts/{id}/{kind:cover|preview}", handle_podcast_file)
+    app.router.add_post("/api/podcasts/{id}/{action:play|delete|restore-cover}", handle_podcast_action)
     app.router.add_post("/api/podcasts/{id}/metadata", handle_podcast_metadata)
 
     # Audio Studio Editor
@@ -3342,12 +3404,19 @@ def make_app():
 
     return app
 
+async def import_podcast_art():
+    for item in list(podcasts.items):
+        await podcasts.import_cover(item, SITE_COVERS_DIR)
+
 async def start_background_tasks(app):
+    app["podcast_art_task"] = asyncio.create_task(import_podcast_art())
     app["poll_task"] = asyncio.create_task(radio.poll_status_loop())
     app["music_watch_task"] = asyncio.create_task(radio.watch_music_library())
     app["playlist_sync_task"] = asyncio.create_task(playlist_sync.scheduler())
 
 async def cleanup_background_tasks(app):
+    app["podcast_art_task"].cancel()
+    await asyncio.gather(app["podcast_art_task"], return_exceptions=True)
     app["poll_task"].cancel()
     app["music_watch_task"].cancel()
     app["playlist_sync_task"].cancel()

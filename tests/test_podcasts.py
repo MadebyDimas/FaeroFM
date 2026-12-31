@@ -45,6 +45,38 @@ class PodcastTests(unittest.TestCase):
         self.assertEqual(self.episode["status"], "queued")
         self.store.dispatch_due(controller, str(self.path), now=2002)
         self.assertEqual(self.episode["status"], "played")
+        self.assertIsNone(self.episode["scheduled_at"])
+        self.store.schedule(self.episode["id"], 3000, now=2100)
+        self.store.cancel(self.episode["id"])
+        self.assertEqual(self.episode["status"], "played")
+
+    def test_immediate_play_is_not_submitted_twice(self):
+        controller = Mock(current_on_air_path="song")
+        controller.has_pending_priority.return_value = False
+        controller.has_pending_jingle.return_value = False
+        controller.push_priority.return_value = "42"
+        controller.send_telnet.side_effect = ["12\nEND\n", 'status="ready"\nEND\n']
+        controller.skip.return_value = True
+        self.store.schedule(self.episode["id"], 2000, now=1000)
+        self.assertTrue(self.store.play_now(self.episode, controller))
+        self.assertIsNone(self.episode["scheduled_at"])
+        with self.assertRaises(ValueError):
+            self.store.play_now(self.episode, controller)
+        with self.assertRaises(ValueError):
+            self.store.remove(self.episode, self.root / "covers")
+        controller.push_priority.assert_called_once()
+        controller.skip.assert_called_once()
+
+    def test_remove_permanently_deletes_audio_and_both_covers(self):
+        for embedded in [True, False]:
+            self.store.cover_path(self.episode, embedded).write_bytes(b'cover')
+        directory = self.root / "covers"
+        self.store.publish_cover(self.episode, directory)
+        self.store.remove(self.episode, directory)
+        self.assertFalse((self.root / '.trash').exists())
+        self.assertFalse(list(self.root.rglob("*.jpg")))
+        self.assertFalse(self.path.exists())
+        self.assertEqual(json.loads(self.store.state_file.read_text()), [])
 
     def test_ambiguous_dispatch_is_never_repeated(self):
         self.store.schedule(self.episode["id"], 2000, now=1000)
@@ -80,6 +112,11 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
                             "-metadata", "title=Episode", "-metadata", "artist=Presenter", str(audio)], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=64x64",
                             "-frames:v", "1", "-threads", "1", str(image)], check=True)
+            self.assertIsNone(Podcasts.extract_image(audio))
+            tagged = root / "tagged.mp3"
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-i", str(image),
+                            "-map", "0:a", "-map", "1:v", "-c", "copy", "-disposition:v",
+                            "attached_pic", str(tagged)], check=True)
             podcasts = Podcasts(root / "state.json", root / "media", PodcastTests.write)
             tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             names = {"receive_audio_upload", "handle_podcast_upload", "handle_podcast_cover",
@@ -98,18 +135,23 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
             app.router.add_post("/metadata/{id}", namespace["handle_podcast_metadata"])
             async with TestClient(TestServer(app)) as client:
                 body = FormData()
-                body.add_field("file", audio.read_bytes(), filename="episode.mp3")
+                body.add_field("file", tagged.read_bytes(), filename="episode.mp3")
                 response = await client.post("/upload", data=body)
                 self.assertEqual(response.status, 200)
                 item_id = (await response.json())["id"]
                 item = podcasts.get(item_id)
                 self.assertEqual((item["artist"], item["title"]), ("Presenter", "Episode"))
                 self.assertGreater(item["duration"], 0)
+                embedded = podcasts.cover_path(item, True).read_bytes()
+                self.assertTrue(embedded.startswith(b"\xff\xd8"))
+                self.assertFalse(podcasts.cover_path(item).exists())
+                self.assertEqual(next((root / "covers").glob("*.jpg")).read_bytes(), embedded)
                 body = FormData()
                 body.add_field("file", image.read_bytes(), filename="picture.png")
                 response = await client.post("/cover/" + item_id, data=body)
                 self.assertEqual(response.status, 200)
                 self.assertTrue(list((root / "covers").glob("*.jpg")))
+                self.assertEqual(podcasts.cover_path(item, True).read_bytes(), embedded)
                 response = await client.post("/schedule", json={"id": item_id, "scheduled_at": time.time() + 120})
                 self.assertEqual(response.status, 200)
                 self.assertEqual(item["status"], "scheduled")

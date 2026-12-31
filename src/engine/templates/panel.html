@@ -551,28 +551,36 @@
     .podcast-empty { padding: 38px 16px; text-align: center; border: 1px dashed #504634; background: #171612; }
     .podcast-empty strong { display: block; color: #e9dfcc; font-size: 15px; font-weight: 500; }
     .podcast-empty span { display: block; margin-top: 7px; color: #a99e89; font-size: 13px; line-height: 1.5; }
-    .podcast-item { padding: 18px; margin-top: 12px; background: #171612; border: 1px solid #3b3527; }
+    #podcast-list { container-type: inline-size; }
+    .podcast-item { padding: 18px; margin-top: 12px; background: #171612; border: 1px solid #3b3527; display:grid; grid-template-columns:176px minmax(0,1fr); gap:22px; }
     .podcast-item:first-child { margin-top: 0; }
-    .podcast-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .podcast-item-title { color: #f6f1e6; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
-    .podcast-item-meta { color: var(--muted); font-size: 13px; margin-top: 5px; overflow-wrap: anywhere; }
-    .podcast-status { color: var(--accent); background: #302819; border: 1px solid #66542c; padding: 5px 9px; font-size: 12px; }
+    .episode-art { align-self:start; text-align:center; }
+    .episode-art button { cursor:pointer; font:inherit; border:0; color:var(--accent); background:none; }
+    .episode-cover { position:relative; display:block; width:100%; aspect-ratio:1; overflow:hidden; }
+    .episode-cover img { display:block; width:100%; height:100%; object-fit:contain; background:#0d0d0d; }
+    .episode-cover span { position:absolute; inset:auto 0 0; background:rgba(10,9,7,.82); padding:7px 3px; color:#fff; }
+    .episode-cover:hover span { color:var(--accent); }
+    .episode-art .restore-cover { margin-top:6px; padding:4px; font-size:13px; }
+    .podcast-item-head { display:flex; align-items:flex-start; gap:12px; justify-content:space-between; flex-wrap:wrap-reverse; }
+    .podcast-item-title { font-size:21px; font-weight:500; line-height:1.25; overflow-wrap:anywhere; flex:1 1 240px; }
+    .episode-author { color:var(--accent); font-size:17px; margin:4px 0; overflow-wrap:anywhere; }
+    .podcast-item-meta, .episode-description { color:var(--muted); overflow-wrap:anywhere; white-space:pre-line; }
+    .episode-description { margin-top:8px; max-height:100px; overflow:auto; }
+    .podcast-status { color:var(--accent); background:#302819; border:1px solid #66542c; padding:4px 9px; font-size:13px; }
     .podcast-played { color: var(--positive); background: #253b29; border-color: #365937; }
-    .podcast-controls { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 16px; }
-    .podcast-controls label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-    .podcast-date {
-      min-height: 40px;
-      padding: 0 10px;
-      border: 1px solid #554b39;
-      border-radius: 2px;
-      font: inherit;
-      color-scheme: dark;
+    .episode-preview { display:block; width:100%; height:36px; margin-top:14px; }
+    .podcast-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+    .podcast-controls .btn-outline-danger { margin-left:auto; }
+    #schedule-dialog { width:min(380px,calc(100% - 32px)); }
+    #schedule-date { color-scheme:dark; min-width:0; }
+    #schedule-title { overflow-wrap:anywhere; }
+    @container (max-width:660px) {
+      .podcast-item { grid-template-columns:minmax(0,1fr); gap:12px; padding:14px; }
+      .episode-art { width:min(176px,100%); justify-self:center; }
+      .podcast-item-head { flex-direction:column-reverse; flex-wrap:nowrap; gap:8px; }
+      .podcast-item-title { flex:auto; font-size:19px; }
+      .podcast-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr)); }
+      .podcast-controls .btn { width:100%; min-height:44px; }
     }
     .sync-history-details { margin-top: 12px; }
     .sync-history-details summary {
@@ -878,7 +886,7 @@
         <div class="podcast-upload">
           <div class="podcast-upload-copy">
             <h2 class="card-title">Загрузка подкаста</h2>
-            <div class="card-subtitle">Название и исполнитель берутся из тегов файла.</div>
+            <div class="card-subtitle">Название, автор и обложка берутся из аудиофайла.</div>
           </div>
           <div class="podcast-upload-actions">
             <input id="podcast-file" type="file" accept=".mp3,.flac,.m4a,.ogg,.wav,audio/*" hidden onchange="podcastFileSelected(this)">
@@ -1140,6 +1148,17 @@
     </section>
 
   </main>
+  <dialog id="schedule-dialog" class="metadata-dialog" aria-labelledby="schedule-title">
+    <form id="schedule-form" onsubmit="schedulePodcast(event)">
+      <h2 id="schedule-title" class="card-title"></h2>
+      <label>Дата и время эфира<input class="search-input" id="schedule-date" type="datetime-local" required></label>
+      <div id="schedule-error" class="metadata-error" role="alert"></div>
+      <div class="sync-actions">
+        <button type="submit" class="btn btn-raised">Запланировать</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('schedule-dialog').close()">Отмена</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="episode-dialog" class="metadata-dialog" aria-labelledby="episode-heading">
     <form id="episode-form" onsubmit="saveEpisode(event)">
       <h2 class="card-title" id="episode-heading">Метаданные выпуска</h2>
@@ -1353,6 +1372,7 @@
     function switchTab(tabId) {
       const targetPanel = document.getElementById('tab-' + tabId);
       if (!targetPanel?.classList.contains('tab-panel')) return;
+      if (tabId !== 'podcasts') document.querySelectorAll('.episode-preview').forEach(audio => audio.pause());
       toggleMenu(false);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const selected = btn.getAttribute('onclick') === `switchTab('${tabId}')`;
@@ -1391,6 +1411,11 @@
       if (loaders[tabId]) return loaders[tabId]();
     }
 
+    document.getElementById('podcast-list').addEventListener('play', event => {
+      document.querySelectorAll('.episode-preview').forEach(audio => {
+        if (audio !== event.target) audio.pause();
+      });
+    }, true);
     async function podcastRequest(url, options) {
       const response = await studioFetch(url, options);
       const data = await response.json();
@@ -1477,46 +1502,87 @@
           const when = upcoming ? new Date(item.scheduled_at * 1000).toLocaleString('ru-RU', {
             day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
           }) : '';
-          const status = item.status === 'scheduled' && !upcoming ? 'Ожидает начала' : statuses[item.status] || item.status;
-          const canSchedule = upcoming || item.status === 'draft' || item.status === 'missed';
-          const editable = ['draft','scheduled','played','missed'].includes(item.status);
-          const info = [item.artist, item.album, item.season && 'Сезон ' + item.season,
-            item.episode && 'Выпуск ' + item.episode, item.year, item.genre].filter(Boolean).join(' · ');
-          return `<div class="podcast-item" id="episode-${id}">
-            <div class="podcast-item-head">
-              <div><div class="podcast-item-title">${escapeHtml(item.title)}</div>
-                <div class="podcast-item-meta">${escapeHtml(info)}</div></div>
-              <div class="podcast-status${item.status === 'played' ? ' podcast-played' : ''}">${escapeHtml(status)}${when ? ' · ' + escapeHtml(when) : ''}</div>
+          const status = item.live ? 'Сейчас в эфире' : item.status === 'scheduled' && !upcoming ? 'Ожидает начала' : statuses[item.status] || item.status;
+          const editable = !item.live && ['draft','scheduled','played','missed'].includes(item.status);
+          const info = [item.album, item.season && 'Сезон ' + item.season, item.episode && 'Выпуск ' + item.episode,
+            item.year, item.genre, formatTime(item.duration)].filter(Boolean).join(' · ');
+          const cover = item.cover ? `/api/podcasts/${id}/cover?v=${item.cover}` : '/files/Cover.png';
+          return `<article class="podcast-item" id="episode-${id}">
+            <div class="episode-art">
+              <input type="file" accept="image/jpeg,image/png,image/webp" id="cover-${id}" hidden onchange="uploadPodcastCover('${id}')">
+              <button class="episode-cover" type="button" onclick="document.getElementById('cover-${id}').click()">
+                <img src="${cover}" loading="lazy" alt=""><span>${item.cover ? 'Сменить обложку' : 'Добавить обложку'}</span>
+              </button>
+              ${item.custom && item.embedded ? `<button class="restore-cover" onclick="episodeAction('${id}','restore-cover',this)">Вернуть из аудио</button>` : ''}
             </div>
-            <div class="podcast-controls">
-              ${editable ? `<button type="button" class="btn btn-outline btn-sm" onclick="editEpisode('${id}')">Метаданные</button>` : ''}
-              <input type="file" accept="image/*" id="cover-${id}" hidden onchange="uploadPodcastCover('${id}')">
-              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cover-${id}').click()">Загрузить обложку</button>
-              ${canSchedule ? `<div><label for="date-${id}">Дата и время эфира</label><input class="podcast-date" type="datetime-local" id="date-${id}"></div>
-              <button type="button" class="btn btn-raised btn-sm" onclick="schedulePodcast('${id}')">${upcoming ? 'Перенести' : 'Запланировать'}</button>` : ''}
-              ${item.status === 'scheduled' ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelPodcast('${id}')">Отменить эфир</button>` : ''}
+            <div>
+              <div class="podcast-item-head">
+                <h3 class="podcast-item-title">${escapeHtml(item.title)}</h3>
+                <div class="podcast-status${item.status === 'played' ? ' podcast-played' : ''}">${escapeHtml(status)}${when ? ' · ' + escapeHtml(when) : ''}</div>
+              </div>
+              <div class="episode-author">${escapeHtml(item.artist)}</div>
+              <div class="podcast-item-meta">${escapeHtml(info)}</div>
+              ${item.description ? `<div class="episode-description">${escapeHtml(item.description)}</div>` : ''}
+              <audio class="episode-preview" aria-label="Прослушать выпуск" controls preload="none" src="/api/podcasts/${id}/preview"></audio>
+              ${editable ? `<div class="podcast-controls">
+                <button class="btn btn-raised" onclick="episodeAction('${id}','play',this)">В эфир сейчас</button>
+                <button class="btn btn-outline" onclick="openSchedule('${id}')">${upcoming ? 'Перенести' : item.status === 'played' ? 'Запланировать повтор' : 'Запланировать'}</button>
+                ${item.status === 'scheduled' ? `<button class="btn btn-flat" onclick="cancelPodcast('${id}')">Отменить эфир</button>` : ''}
+                <button class="btn btn-outline" onclick="editEpisode('${id}')">Изменить</button>
+                <button class="btn btn-outline-danger" onclick="episodeAction('${id}','delete',this)">Удалить</button>
+              </div>` : ''}
             </div>
-          </div>`;
+          </article>`;
         });
-        if (!background) target.innerHTML = cards.join('');
+        if (!background || previous.size !== episodes.length || episodes.some(item => !previous.has(item.id))) target.innerHTML = cards.join('');
         else episodes.forEach((item, i) => {
           const card = document.getElementById('episode-' + item.id);
           const old = previous.get(item.id);
-          if (card && old && (old.status !== item.status || old.scheduled_at !== item.scheduled_at ||
-            (item.status === 'scheduled' && item.scheduled_at * 1000 <= Date.now() && card.querySelector('.podcast-date'))))
+          if (card && (JSON.stringify(old) !== JSON.stringify(item) ||
+            (item.status === 'scheduled' && item.scheduled_at * 1000 <= Date.now() && card.querySelector('.podcast-status').textContent.includes('·'))))
             card.outerHTML = cards[i];
         });
       } catch (e) { if (!background && requestId === podcastRequestId) target.textContent = e.message; }
     }
-    async function schedulePodcast(id) {
-      const value = document.getElementById('date-' + id).value;
-      const date = new Date(value);
-      if (!value || isNaN(date.getTime())) { showSnackbar('Выберите дату и время'); return; }
+    async function episodeAction(id, action, button) {
+      const item = episodes.find(row => row.id === id);
+      if (!item) return;
+      const scheduled = item.status === 'scheduled' ? ' Запланированный эфир будет отменён.' : '';
+      if (action === 'play' && !confirm(`Прервать текущий эфир и включить «${item.title}»?${scheduled}`)) return;
+      if (action === 'delete' && !confirm(`Безвозвратно удалить «${item.title}» вместе с аудиофайлом и обложками?${scheduled}`)) return;
+      if (action === 'restore-cover' && !confirm('Заменить загруженную обложку встроенной картинкой из аудио?')) return;
+      button.disabled = true;
+      try {
+        const result = await podcastRequest(`/api/podcasts/${id}/${action}`, {method:'POST'});
+        await loadPodcasts(true);
+        showSnackbar(action === 'delete' ? 'Выпуск удалён' : action === 'restore-cover' ? 'Обложка восстановлена' :
+          result.started ? 'Выпуск передан в эфир' : 'Выпуск в очереди. Проверьте начало эфира.');
+      } catch (e) { showSnackbar(e.message); }
+      finally { button.disabled = false; }
+    }
+    function openSchedule(id) {
+      const item = episodes.find(row => row.id === id);
+      if (!item) return;
+      const form = document.getElementById('schedule-form');
+      form.dataset.id = id;
+      const local = date => new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      const input = document.getElementById('schedule-date');
+      input.min = local(new Date(Date.now()+10000));
+      input.value = item.status === 'scheduled' && item.scheduled_at*1000 > Date.now() ? local(new Date(item.scheduled_at*1000)) : '';
+      document.getElementById('schedule-title').textContent = item.title;
+      document.getElementById('schedule-error').textContent = '';
+      document.getElementById('schedule-dialog').showModal();
+    }
+    async function schedulePodcast(event) {
+      event.preventDefault();
+      const id = event.currentTarget.dataset.id;
+      const date = new Date(document.getElementById('schedule-date').value);
       try {
         await podcastRequest('/api/podcasts/schedule', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({id, scheduled_at:date.getTime()/1000})});
-        await loadPodcasts();
-      } catch(e) { showSnackbar(e.message); }
+        document.getElementById('schedule-dialog').close();
+        await loadPodcasts(true);
+      } catch(e) { document.getElementById('schedule-error').textContent = e.message; }
     }
     async function cancelPodcast(id) {
       try {
@@ -1528,7 +1594,7 @@
       const input = document.getElementById('cover-' + id);
       if (!input.files.length) { showSnackbar('Выберите изображение'); return; }
       const body = new FormData(); body.append('file', input.files[0]);
-      try { await podcastRequest('/api/podcasts/' + id + '/cover', {method:'POST', body}); showSnackbar('Обложка загружена'); }
+      try { await podcastRequest('/api/podcasts/' + id + '/cover', {method:'POST', body}); await loadPodcasts(true); showSnackbar('Обложка загружена'); }
       catch(e) { showSnackbar(e.message); }
       finally { input.value = ''; }
     }
@@ -2651,9 +2717,8 @@
     }
     pollWhenActive(updateStudioHealth, 30000);
     pollWhenActive(() => {
-      if (document.querySelector('#tab-podcasts.active') &&
-          episodes.some(item => ['scheduled','dispatching','queued'].includes(item.status))) loadPodcasts(true);
-    }, 10000);
+      if (document.querySelector('#tab-podcasts.active')) loadPodcasts(true);
+    }, 5000);
     pollWhenActive(() => {
       if (document.querySelector('#tab-ipstats.active')) loadIpStats(true);
     }, 15000);
