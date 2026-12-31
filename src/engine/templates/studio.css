@@ -62,7 +62,6 @@
     }
     .btn-raised { background: var(--button); color: #17130a; box-shadow: none; }
     .btn-raised:hover, .btn-amber:hover { background: #f5c550; box-shadow: none; }
-    .studio-mark { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; color:var(--accent); overflow-wrap:anywhere; }
-    .studio-mark img { display:block; width:128px; max-width:68%; height:auto; }
-    .studio-label { font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:1.6px; color:var(--accent); border-left:1px solid #67532c; padding-left:10px; }
+    .studio-mark { display:flex; align-items:center; justify-content:center; min-width:0; color:var(--accent); overflow-wrap:anywhere; }
+    .studio-mark img { display:block; max-width:100%; height:auto; }
     :focus-visible { outline:2px solid var(--focus); outline-offset:3px; }

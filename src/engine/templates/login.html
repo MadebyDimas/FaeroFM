@@ -10,9 +10,8 @@
     @font-face { font-family:'Fira Sans Condensed'; src:url('/login?asset=medium') format('woff2'); font-weight:500; font-display:swap; }
     body { min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:24px 16px; font-size:16px; }
     main { width:min(100%,380px); min-width:0; }
-    .studio-mark { font-size:24px; margin:0 auto 24px; gap:14px; }
+    .studio-mark { font-size:24px; margin:0 auto 24px; }
     .studio-mark img { width:172px; max-height:90px; object-fit:contain; }
-    .studio-label { font-size:16px; padding-left:14px; }
     .md-card { margin:0; padding:clamp(20px,6vw,30px); border-top:2px solid var(--button); }
     .card-title { font-size:22px; }
     label { display:block; margin:16px 0 6px; color:var(--muted); }
@@ -30,7 +29,7 @@
 </head>
 <body>
   <main>
-    <div class="studio-mark">@@BRAND@@<span class="studio-label">Studio</span></div>
+    <div class="studio-mark">@@BRAND@@</div>
     <form class="md-card" action="/login" method="post">
       <header class="card-header"><h1 class="card-title">Вход в студию</h1></header>
       <label for="username">Логин</label>
