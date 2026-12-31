@@ -26,7 +26,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
     <link rel="shortcut icon" href="/icons/radio.gif?v=2" type="image/gif">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
-    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <style type="text/css">
         html, body { height: 100%; background: #242424 !important; background-image: none !important; }
         .song-card { padding: 26px; color: #dedbd2; text-align: left; }

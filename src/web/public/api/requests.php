@@ -57,6 +57,7 @@ if (!in_array($action, $knownActions, true)) {
 
 // 1. Album art handler (shared with player status.php)
 if ($action === 'art') {
+    $thumbnail = ($requestParams['thumb'] ?? '') === '1';
     $hash = isset($requestParams['h']) ? preg_replace('/[^a-f0-9]/', '', strtolower($requestParams['h'])) : '';
     $artist = isset($requestParams['artist']) ? trim($requestParams['artist']) : '';
     $title = isset($requestParams['title']) ? trim($requestParams['title']) : '';
@@ -69,10 +70,7 @@ if ($action === 'art') {
     if (!empty($hash)) {
         $localCoverFile = $coverDir . '/' . $hash . '.jpg';
         if (file_exists($localCoverFile) && filesize($localCoverFile) > 500) {
-            header("Content-Type: image/jpeg");
-            header("Cache-Control: public, max-age=604800");
-            readfile($localCoverFile);
-            exit;
+            serve_cover($localCoverFile, $thumbnail);
         }
     }
 
@@ -126,10 +124,7 @@ if ($action === 'art') {
             }
 
             if ($downloaded && file_exists($localFile) && filesize($localFile) > 500) {
-                header("Content-Type: image/jpeg");
-                header("Cache-Control: public, max-age=604800");
-                readfile($localFile);
-                exit;
+                serve_cover($localFile, $thumbnail);
             }
         }
     }

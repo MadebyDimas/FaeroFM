@@ -3,7 +3,7 @@ const vm = require('vm');
 const source = require('fs').readFileSync(__dirname + '/../src/web/public/index.php', 'utf8');
 const stars = [1,2,3,4,5].map(value => ({
   className: 'req-star grey', style: {}, getAttribute: () => value,
-  getElementsByTagName: () => [{ getAttribute() {}, setAttribute() {} }]
+  getElementsByTagName: () => [{ className: 'req-star-img', getAttribute() {}, setAttribute() {} }]
 }));
 const widget = {
   style: {}, getElementsByTagName: () => stars,
@@ -12,7 +12,8 @@ const widget = {
 };
 const ctx = vm.createContext({document: {getElementById: () => widget},
   currentNowPlayingReqId: '', pendingNowVote: '', hoveredNowStars: 0});
-vm.runInContext(source.slice(source.indexOf('function setNowStarVisual'), source.indexOf('function rateNowPlaying')), ctx);
+vm.runInContext(require('fs').readFileSync(__dirname + '/../src/web/public/files/js/ratings.js','utf8'), ctx);
+vm.runInContext(source.slice(source.indexOf('function hoverNowStars'), source.indexOf('function rateNowPlaying')), ctx);
 const gold = () => stars.filter(s => s.className === 'req-star gold').length;
 ctx.renderNowPlayingStars('a', 1, 1, false);
 ctx.hoverNowStars(4);

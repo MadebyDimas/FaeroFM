@@ -3,7 +3,8 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../src/engine/templates/panel.html'), 'utf8');
+const template = name => fs.readFileSync(path.join(__dirname, '../src/engine/templates', name), 'utf8');
+const source = template('panel.html') + template('panel.js');
 
 function extract(start, end) {
   const from = source.indexOf(start);
@@ -82,7 +83,7 @@ async function main() {
     document: {getElementById: id => trimElements[id]},
     formatTime: value => String(Math.floor(value))
   });
-  vm.runInContext(extract('    let trimmingTrackId = null;', '    function openMetadataEditor(id)'), trimCtx);
+  vm.runInContext(template('trim.js'), trimCtx);
   vm.runInContext('trimDuration = 200', trimCtx);
   trimCtx.updateTrimSelection('start');
   assert.strictEqual(trimElements['trim-selected'].style.left, '25%');

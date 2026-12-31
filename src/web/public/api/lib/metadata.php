@@ -2,6 +2,54 @@
 // Метаданные и обложки: iTunes, скачивание.
 require_once __DIR__ . '/common.php';
 
+// Reuse the existing static JPEG location. Only local, hash-named covers qualify.
+function catalog_cover($url) {
+    if (preg_match('~^/cache/covers/([a-f0-9]{32})\.jpg$~D', $url, $m)) {
+        $source = dirname(__DIR__, 2) . $url;
+        if (!is_file($source) || is_link($source)) return '/files/Cover.png';
+        $small = thumbnail_path($source);
+        if (is_file($small)) return '/cache/covers/' . basename($small);
+        return '/api/requests.php?action=art&thumb=1&h=' . $m[1];
+    }
+    if (str_starts_with($url, '/api/requests.php?action=art&')) return $url . '&thumb=1';
+    return '/files/Cover.png';
+}
+
+function thumbnail_path($source) {
+    $key = md5('96:' . basename($source) . ':' . filemtime($source) . ':' . filesize($source));
+    return dirname($source) . '/' . $key . '.jpg';
+}
+
+function serve_cover($source, $thumbnail) {
+    $file = $source;
+    if ($thumbnail && function_exists('imagecreatefromstring') && filesize($source) <= 8*1024*1024) {
+        $small = thumbnail_path($source);
+        if (!is_file($small)) {
+            $size = @getimagesize($source);
+            if ($size && max($size[0], $size[1]) > 96 && $size[0] * $size[1] <= 12000000 && min($size[0], $size[1]) > 0) {
+                $image = @imagecreatefromstring(file_get_contents($source));
+                if ($image) {
+                    $edge = min($size[0], $size[1]);
+                    $dst = imagecreatetruecolor(96, 96);
+                    imagecopyresampled($dst, $image, 0, 0, intdiv($size[0]-$edge, 2),
+                        intdiv($size[1]-$edge, 2), 96, 96, $edge, $edge);
+                    $tmp = tempnam(dirname($small), '.thumb-');
+                    if ($tmp !== false) {
+                        if (!imagejpeg($dst, $tmp, 80) || !chmod($tmp, 0644) || !rename($tmp, $small)) {
+                            @unlink($tmp);
+                        }
+                    }
+                }
+            }
+        }
+        if (is_file($small)) $file = $small;
+    }
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: public, max-age=604800');
+    readfile($file);
+    exit;
+}
+
 function primary_artist($artist) {
     $artist = trim((string)$artist);
     $parts = preg_split('/\s*[,;]\s*/u', $artist, 2);

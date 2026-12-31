@@ -142,6 +142,18 @@ function render_star_rating_widget($reqId, $rating = 0.0, $votes = 0, $hasVoted 
 
 // 6. Fetch Upcoming Requests Queue (songs that will play next)
 $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_requests_queue() : [];
+function request_wait_label($seconds) {
+    if ($seconds < 60) return 'меньше минуты.';
+    return 'около ' . (int)round($seconds / 60) . ' мин.';
+}
+if (!empty($orderStatus['success'])) {
+    foreach ($upcomingQueue as $entry) {
+        if ($entry['request_id'] === trim($_POST['request_id']) && isset($entry['estimated_wait_seconds']) && empty($entry['is_playing_now'])) {
+            $orderStatus['message'] .= ' До эфира ' . request_wait_label($entry['estimated_wait_seconds']);
+            break;
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <!--[if lt IE 7]><html class="ua-ie ua-ie6 lt-ie7" lang="ru"><![endif]-->
@@ -159,712 +171,10 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
     <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
-    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
-    <style>
-        /* верхние кнопки страницы: десктопные отступы (мобильные перебивают их в mobile.css) */
-        .req-top-nav-table a.cta-btn {
-            padding: 5px 16px !important;
-        }
-
-        .req-info-box {
-            background: #111111;
-            border: 1px solid #333333;
-            line-height: 1.45;
-            font-size: 13px;
-            color: #dedbd2;
-        }
-        .req-info-how {
-            min-height: 150px;
-            box-sizing: border-box;
-        }
-        .req-queue-box {
-            min-height: 150px;
-            box-sizing: border-box;
-        }
-        /* IE6–8 do not support box-sizing: compensate for padding and borders. */
-        .ua-ie .req-info-how { min-height: 0; height: 128px; }
-        .ua-ie .req-queue-box { min-height: 0; height: 148px; }
-        .req-queue-scroll {
-            height: 94px;
-            overflow-y: auto;
-            padding-right: 2px;
-            scrollbar-width: thin;
-            scrollbar-color: #d49f05 #111111;
-            scrollbar-face-color: #d49f05;
-            scrollbar-track-color: #111111;
-            scrollbar-arrow-color: #111111;
-            scrollbar-highlight-color: #fcc42e;
-            scrollbar-3dlight-color: #333333;
-            scrollbar-shadow-color: #996e00;
-            scrollbar-darkshadow-color: #111111;
-        }
-        .req-queue-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-        .req-queue-scroll::-webkit-scrollbar-track {
-            background: #111111;
-        }
-        .req-queue-scroll::-webkit-scrollbar-thumb {
-            background: #d49f05;
-            border-radius: 2px;
-        }
-        .req-search-wrapper {
-            margin-bottom: 16px;
-            width: 100%;
-        }
-        .req-search-table {
-            width: 100%;
-            table-layout: fixed;
-            border-collapse: collapse;
-            margin: 0;
-            padding: 0;
-        }
-        .req-search-input-box {
-            background: #000000;
-            border: 1px solid #d49f05;
-            height: 28px;
-            line-height: 28px;
-            padding: 0 8px;
-            margin-right: 8px;
-        }
-        .req-search-input {
-            width: 100%;
-            height: 28px;
-            line-height: 28px;
-            background: transparent !important;
-            border: 0 none !important;
-            color: #fcc42e !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            font-size: 13px !important;
-            outline: none;
-            display: block;
-            font-family: 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
-        }
-        .req-search-input:focus {
-            color: #ffde40 !important;
-        }
-        .req-search-input::-webkit-input-placeholder { color: #888888; }
-        .req-search-input:-moz-placeholder { color: #888888; }
-        .req-search-input::-moz-placeholder { color: #888888; }
-        .req-search-input:-ms-input-placeholder { color: #888888; }
-        .req-btn,
-        .req-search-btn {
-            height: 29px;
-            line-height: 27px !important;
-            padding: 0 14px !important;
-            font-size: 12px !important;
-            font-weight: bold;
-            box-sizing: border-box;
-            vertical-align: middle;
-            cursor: pointer;
-            text-align: center;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            *overflow: visible;
-            min-width: 84px;
-        }
-        .req-reset-btn {
-            height: 30px;
-            line-height: 28px !important;
-            padding: 0 12px !important;
-            font-size: 12px !important;
-            margin-left: 6px;
-            -webkit-box-sizing: border-box;
-            box-sizing: border-box;
-            vertical-align: middle;
-            text-decoration: none !important;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-        }
-        .req-search-btn {
-            height: 30px;
-            line-height: 28px !important;
-            -webkit-box-sizing: border-box;
-            box-sizing: border-box;
-        }
-        .req-status-msg {
-            padding: 12px 16px;
-            margin-bottom: 16px;
-            font-size: 13px;
-            font-weight: bold;
-            box-sizing: border-box;
-        }
-        .req-status-success {
-            background: #142e12;
-            border: 1px solid #2e7d32;
-            color: #a5d6a7;
-        }
-        .req-status-error {
-            background: #331d0d;
-            border: 1px solid #e65100;
-            color: #ffcc80;
-        }
-        .req-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 18px;
-        }
-        .req-table th {
-            text-align: left;
-            padding: 8px 10px;
-            background: #181818;
-            border-bottom: 1px solid #333333;
-            color: #fcc42e;
-            font-size: 13px;
-        }
-        .req-row {
-            border-bottom: 1px dashed #292929;
-        }
-        .req-cover-cell {
-            width: 44px;
-            padding: 6px 8px 6px 0;
-            vertical-align: middle;
-        }
-        .req-cover-img {
-            width: 44px;
-            height: 44px;
-            border: 1px solid #d49f05;
-            background: #000000;
-            display: block;
-            object-fit: cover;
-        }
-        .req-track-cell {
-            padding: 6px 10px;
-            vertical-align: middle;
-        }
-        .req-track-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #fcc42e;
-            margin-bottom: 2px;
-            line-height: 1.3;
-        }
-        .req-track-artist {
-            font-size: 13px;
-            color: #dedbd2;
-            line-height: 1.2;
-        }
-        .req-track-album {
-            font-size: 11px;
-            color: #888888;
-            margin-top: 1px;
-        }
-        .req-action-cell {
-            text-align: right;
-            padding: 6px 0;
-            vertical-align: middle;
-            white-space: nowrap;
-            width: 310px;
-        }
-        .req-track-stars-mobile {
-            display: none;
-        }
-        .req-track-stars-desktop {
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            vertical-align: middle;
-            margin-right: 10px;
-        }
-        .req-top-stars-mobile {
-            display: none;
-        }
-        .req-top-col-stars-desktop {
-            display: table-cell;
-        }
-        .req-pagination {
-            text-align: center;
-            margin: 18px 0;
-            font-size: 13px;
-            color: #dedbd2;
-        }
-        .req-page-btn {
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            margin: 0 3px;
-            padding: 4px 10px;
-            background: #111111;
-            border: 1px solid #444444;
-            color: #dedbd2 !important;
-            text-decoration: none !important;
-            font-size: 12px;
-            line-height: 1.4;
-            vertical-align: middle;
-        }
-        .req-page-btn:hover {
-            border-color: #d49f05;
-            color: #fcc42e !important;
-        }
-        .req-page-btn.active {
-            background: #d49f05;
-            color: #000000 !important;
-            font-weight: bold;
-            border-color: #d49f05;
-        }
-        .req-empty {
-            text-align: center;
-            padding: 30px 0;
-            color: #888888;
-            font-size: 14px;
-        }
-
-        /* Star rating */
-        .req-star-widget {
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            vertical-align: middle;
-            line-height: 1;
-        }
-        .req-stars-row {
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            vertical-align: middle;
-            line-height: 1;
-            white-space: nowrap;
-        }
-        .req-star {
-            font-size: 15px;
-            line-height: 1;
-            cursor: pointer;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            padding: 0 1px;
-            font-family: 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
-        }
-        .req-star.grey {
-            color: #555555 !important;
-        }
-        .req-star.gold {
-            color: #fcc42e !important;
-        }
-        .req-star img {
-            cursor: pointer;
-            vertical-align: middle;
-            border: 0;
-            display: inline-block;
-        }
-        .req-star-widget.req-voted .req-star,
-        .req-voted .req-star,
-        .req-star-widget.req-voted .req-star img,
-        .req-voted .req-star img {
-            cursor: default !important;
-        }
-        .req-star-score {
-            margin-left: 4px;
-            font-size: 11px;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        .score-val {
-            color: #fcc42e;
-            font-weight: bold;
-            font-size: 12px;
-        }
-        .score-count {
-            color: #888888;
-            font-size: 11px;
-        }
-        .score-none {
-            color: #666666;
-            font-size: 11px;
-        }
-
-        /* TOP-10 WEEKLY REQUESTS */
-        .req-top-box {
-            background: #111111;
-            border: 1px solid #333333;
-            margin-bottom: 20px;
-        }
-        .req-top-header {
-            background: #181818;
-            border-bottom: 1px solid #333333;
-        }
-        .req-top-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-            background: transparent;
-            border: 1px solid #282828;
-        }
-        .req-top-row {
-            border-bottom: 1px solid #222222;
-            height: 48px;
-        }
-        .req-top-row:hover {
-            background: transparent;
-        }
-        .req-top-col-rank {
-            width: 30px;
-            padding: 4px 2px 4px 8px;
-            text-align: left;
-            vertical-align: middle;
-        }
-        .req-top-col-cover {
-            width: 38px;
-            padding: 4px 4px;
-            text-align: center;
-            vertical-align: middle;
-        }
-        .req-top-col-info {
-            padding: 4px 8px;
-            vertical-align: middle;
-            line-height: 1.25;
-            overflow: hidden;
-        }
-        .req-top-col-stars {
-            width: 112px;
-            padding: 4px 8px 4px 2px;
-            text-align: right;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        .req-top-col-btn {
-            width: 86px;
-            padding: 4px 12px 4px 8px;
-            text-align: right;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        .req-rank-badge {
-            width: 20px;
-            height: 20px;
-            line-height: 18px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 11px;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-        }
-        .req-rank-1 {
-            background: #ffe875;
-            color: #000;
-            border: 1px solid #d49f05;
-        }
-        .req-rank-2 {
-            background: #e0e0e0;
-            color: #000;
-            border: 1px solid #cccccc;
-        }
-        .req-rank-3 {
-            background: #c97d44;
-            color: #fff;
-            border: 1px solid #ffbe88;
-        }
-        .req-rank-other {
-            background: #202020;
-            color: #888888;
-            border: 1px solid #333333;
-        }
-        .req-top-img {
-            width: 30px;
-            height: 30px;
-            border: 1px solid #d49f05;
-            background: #000000;
-            display: block;
-            object-fit: cover;
-        }
-        .req-top-track-title {
-            font-size: 12px;
-            font-weight: bold;
-            color: #fcc42e;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            display: block;
-            width: 100%;
-            *zoom: 1;
-            line-height: 1.25;
-        }
-        .req-top-track-artist {
-            font-size: 11px;
-            color: #dedbd2;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            display: block;
-            width: 100%;
-            *zoom: 1;
-            line-height: 1.2;
-            margin-top: 1px;
-        }
-        .req-top-orders {
-            font-size: 10px;
-            color: #fcc42e;
-            background: #241a05;
-            border: 1px solid #6b4d02;
-            padding: 0 4px;
-            line-height: 13px;
-            white-space: nowrap;
-            font-weight: bold;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            margin-top: 2px;
-        }
-        .req-top-tbl .req-star {
-            font-size: 11px !important;
-            padding: 0 !important;
-            font-family: 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
-        }
-        .req-top-tbl .req-star-score {
-            margin-left: 2px !important;
-            font-size: 10px !important;
-        }
-        .req-top-tbl .score-val {
-            font-size: 10px !important;
-        }
-        .req-top-tbl .score-count {
-            font-size: 9px !important;
-        }
-        .req-top-tbl .score-none {
-            font-size: 9px !important;
-            color: #666666 !important;
-        }
-        .req-top-order-btn {
-            height: 24px !important;
-            line-height: 22px !important;
-            padding: 0 10px !important;
-            font-size: 11px !important;
-            min-width: 68px !important;
-            margin: 0 !important;
-            border-radius: 0 !important;
-            -webkit-border-radius: 0 !important;
-            -moz-border-radius: 0 !important;
-            *overflow: visible;
-        }
-        #btn-toggle-top10,
-        #btn-toggle-top10:visited,
-        #btn-toggle-top10:hover,
-        #btn-toggle-top10:active {
-            color: #ffffff !important;
-            border-radius: 0 !important;
-        }
-
-        /* Square buttons */
-        button,
-        input[type="button"],
-        input[type="submit"],
-        input[type="reset"],
-        .cta-btn,
-        button.cta-btn,
-        .y-btn-grad2,
-        .req-btn,
-        .req-top-order-btn,
-        .req-search-btn,
-        .req-reset-btn,
-        .req-page-btn,
-        #btn-toggle-top10 {
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            border-radius: 0 !important;
-            -webkit-border-radius: 0 !important;
-            -moz-border-radius: 0 !important;
-        }
-
-        /* MODERN DESKTOP GRID STYLES */
-        .req-top-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-        }
-        .req-top-card {
-            width: calc(50% - 6px);
-            display: flex;
-            align-items: center;
-            padding: 6px 8px;
-            box-sizing: border-box;
-            background: transparent;
-            border-bottom: 1px solid #222222;
-            margin-bottom: 3px;
-        }
-        .req-top-last {
-            border-bottom: 0;
-        }
-        @media screen and (min-width: 850px) {
-            .req-top-penultimate {
-                border-bottom: 0;
-            }
-        }
-        .req-top-card:hover {
-            background: transparent;
-        }
-        .req-top-rank {
-            flex: 0 0 24px;
-            width: 24px;
-            text-align: center;
-        }
-        .req-top-cover {
-            flex: 0 0 32px;
-            width: 32px;
-            margin: 0 8px;
-        }
-        .req-top-cover .req-top-img {
-            width: 30px;
-            height: 30px;
-        }
-        .req-top-info {
-            flex: 1 1 auto;
-            min-width: 0;
-            overflow: hidden;
-            padding-right: 8px;
-            text-align: left;
-        }
-        .req-top-meta-line {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 2px;
-            line-height: 1;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-        .req-top-action {
-            flex: 0 0 74px;
-            width: 74px;
-            text-align: right;
-            margin-left: auto;
-        }
-
-        /* MODERN DESKTOP CATALOG STYLES */
-        .req-cat-list {
-            width: 100%;
-            margin-bottom: 18px;
-        }
-        .req-cat-card {
-            display: flex;
-            align-items: center;
-            padding: 7px 0;
-            border-bottom: 1px dashed #292929;
-            box-sizing: border-box;
-        }
-        .req-cat-cover {
-            flex: 0 0 44px;
-            width: 44px;
-            margin-right: 12px;
-        }
-        .req-cat-img {
-            width: 44px;
-            height: 44px;
-            border: 1px solid #d49f05;
-            background: #000000;
-            display: block;
-            object-fit: cover;
-        }
-        .req-cat-info {
-            flex: 1 1 auto;
-            min-width: 0;
-            overflow: hidden;
-            padding-right: 16px;
-            text-align: left;
-        }
-        .req-cat-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #fcc42e;
-            margin-bottom: 2px;
-            line-height: 1.3;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .req-cat-artist {
-            font-size: 13px;
-            color: #dedbd2;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .req-cat-stars {
-            display: block;
-            margin-top: 2px;
-            line-height: 1;
-        }
-        .req-cat-action {
-            flex: 0 0 84px;
-            width: 84px;
-            text-align: right;
-            margin-left: auto;
-        }
-
-        /* Табличная раскладка поиска: одинаково работает в IE6+ и современных браузерах */
-        .req-search-flex {
-            display: table;
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
-        .req-search-input-box {
-            display: table-cell;
-            width: 100%;
-            vertical-align: middle;
-            padding: 0 8px;
-            margin: 0;
-        }
-        .req-search-btn-cell {
-            display: table-cell;
-            width: 1%;
-            white-space: nowrap;
-            vertical-align: middle;
-            padding-left: 8px;
-        }
-        /* IE6/7 do not support CSS table-cell or inline-block on forms. */
-        .req-search-legacy { width: 100%; border-collapse: collapse; }
-        .req-search-legacy td { vertical-align: middle; }
-        .req-search-legacy .req-search-input-box { display: block; width: auto; }
-        .req-search-legacy .req-search-btn-cell { display: block; width: auto; }
-        .ua-ie6 .req-action-cell form, .ua-ie7 .req-action-cell form {
-            display: inline !important;
-            zoom: 1;
-        }
-        /* IE6 does not paint borders set on table rows. */
-        .ua-ie .req-row td { border-bottom: 1px solid #49402c; }
-        .ua-ie .req-top-row td { border-bottom: 1px solid #49402c; }
-        .ua-ie .req-top-col-end td { border-bottom: 0; }
-        .ua-ie6 .req-search-legacy .req-search-input-box {
-            height: 28px;
-            line-height: 28px;
-        }
-        .ua-ie .req-search-legacy .req-search-btn {
-            height: 30px;
-            line-height: 28px !important;
-            vertical-align: middle;
-        }
-        .ua-ie6 .req-search-legacy .req-search-btn {
-            height: 30px;
-            width: 84px;
-            line-height: normal !important;
-            padding: 0 !important;
-            margin: 0;
-            vertical-align: middle;
-        }
-        .ua-ie .req-search-legacy .req-reset-btn {
-            height: 28px;
-            line-height: 28px !important;
-            box-sizing: content-box;
-            padding: 0 12px !important;
-            margin: 0 6px 0 0;
-            vertical-align: middle;
-        }
-        .ua-ie7 .req-search-legacy .req-search-btn,
-        .ua-ie7 .req-action-cell .req-btn {
-            width: 84px;
-            height: 30px;
-            line-height: normal !important;
-            padding: 0 !important;
-        }
-
-    </style>
+    <link rel="stylesheet" href="/files/css/ratings.css?v=1">
+    <link rel="stylesheet" href="/files/css/requests.css?v=1">
 </head>
 
 <body>
@@ -895,6 +205,47 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
 
                     <h1 class="fm-page-title">Заказ песен в прямой эфир</h1>
 
+                    <!-- SEARCH FORM (STATIC HTML FORM) -->
+                    <div class="req-search-wrapper">
+                        <form action="/requests" method="GET" style="margin: 0; padding: 0;">
+                            <?php if ($isLegacyIE): ?>
+                            <table class="req-search-legacy" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td><div class="req-search-input-box">
+                                        <input type="text" name="q" id="req-search-field" aria-label="Песня или исполнитель" value="<?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?>" class="req-search-input" placeholder="Поиск песни или исполнителя" autocomplete="off">
+                                    </div></td>
+                                    <td width="1" nowrap="nowrap"><div class="req-search-btn-cell">
+                                        <?php if (!empty($query)): ?>
+                                            <a href="/requests" target="_self" class="cta-btn req-reset-btn">Сброс</a>
+                                        <?php endif; ?>
+                                        <?php if (preg_match('/MSIE [67]\./i', $_SERVER['HTTP_USER_AGENT'] ?? '')): ?>
+                                            <input type="submit" value="Найти" class="cta-btn y-btn-grad2 req-btn req-search-btn">
+                                        <?php else: ?>
+                                            <button type="submit" class="cta-btn y-btn-grad2 req-btn req-search-btn">Найти</button>
+                                        <?php endif; ?>
+                                    </div></td>
+                                </tr>
+                            </table>
+                            <?php else: ?>
+                            <div class="req-search-flex">
+                                <div class="req-search-input-box">
+                                    <input type="text" name="q" id="req-search-field" aria-label="Песня или исполнитель" value="<?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?>" class="req-search-input" placeholder="Поиск песни или исполнителя" autocomplete="off">
+                                </div>
+                                <div class="req-search-btn-cell">
+                                    <button type="submit" class="cta-btn y-btn-grad2 req-btn req-search-btn">
+                                        Найти
+                                    </button>
+                                </div>
+                                <?php if (!empty($query)): ?>
+                                    <a href="/requests" target="_self" class="cta-btn req-reset-btn">
+                                        Сброс
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                            <?php endif; ?>
+                        </form>
+                    </div>
+
                     <!-- TWO-COLUMN TOP INFO & RECENT REQUESTS -->
                     <table cellpadding="0" cellspacing="0" border="0" class="req-two-col-table" style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
                         <tr>
@@ -906,7 +257,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                     </div>
                                     <div style="font-size: 12px; line-height: 1.4; color: #dedbd2;">
                                         • Выберите любую композицию из нашей фонотеки.<br>
-                                        • Нажмите кнопку <strong>«Заказать»</strong> — трек встанет в очередь вещания и заиграет в прямом эфире сразу после завершения текущей песни.<br>
+                                        • Нажмите <strong>«Заказать»</strong>. Трек попадёт в очередь. Время до эфира указано примерно на момент открытия страницы.<br>
                                         <?php if (FM_REQUEST_MINUTES): ?>• Интервал между заказами с одного IP — <strong><?= FM_REQUEST_MINUTES ?> мин.</strong><?php endif; ?>
                                     </div>
                                 </div>
@@ -924,7 +275,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                 <table cellpadding="0" cellspacing="0" border="0" class="req-queue-item" style="width: 100%; border-collapse: collapse; margin-bottom: 4px; <?php if ($qIdx < count($upcomingQueue) - 1) echo 'border-bottom: 1px dashed #222222;'; ?> padding-bottom: 3px; table-layout: fixed;">
                                                     <tr>
                                                         <td style="width: 28px; padding-right: 7px; vertical-align: middle;">
-                                                            <img src="<?php echo htmlspecialchars($uq['art'], ENT_QUOTES, 'UTF-8'); ?>" alt="" style="width: 24px; height: 24px; border: 1px solid #d49f05; display: block; object-fit: cover;" onerror="this.src='/files/Cover.png';">
+                                                            <img loading="lazy" decoding="async" src="<?php echo htmlspecialchars(catalog_cover($uq['art']), ENT_QUOTES, 'UTF-8'); ?>" alt="" style="width: 24px; height: 24px; border: 1px solid #d49f05; display: block; object-fit: cover;" onerror="this.onerror=null;this.src='/files/Cover.png';">
                                                         </td>
                                                         <td style="vertical-align: middle; line-height: 1.25; overflow: hidden;">
                                                             <div class="req-queue-title" style="color: #fcc42e; font-size: 12px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; *zoom: 1;">
@@ -938,8 +289,8 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                             <?php 
                                                                 if (!empty($uq['is_playing_now'])) {
                                                                     echo '<span style="color: #4caf50; font-weight: bold;">Играет сейчас</span>';
-                                                                } elseif ($qIdx === 0) {
-                                                                    echo '<span style="color: #fcc42e; font-weight: bold;">Следующая</span>';
+                                                                } elseif (isset($uq['estimated_wait_seconds'])) {
+                                                                    echo '<span style="color: #fcc42e;">' . request_wait_label($uq['estimated_wait_seconds']) . '</span>';
                                                                 } else {
                                                                     echo '<span style="color: #888888;">#' . ($qIdx + 1) . ' в очереди</span>';
                                                                 }
@@ -950,7 +301,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                             <?php endforeach; ?>
                                         <?php else: ?>
                                             <div style="color: #888888; font-size: 12px; text-align: center; padding-top: 25px;">
-                                                Очередь заказов пуста. Закажите трек, и он заиграет следующим!
+                                                Очередь заказов пуста. Выберите песню в каталоге.
                                             </div>
                                         <?php endif; ?>
                                     </div>
@@ -1000,7 +351,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                         $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                                         $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
                                                         $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
-                                                        $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
+                                                        $tArt = htmlspecialchars(catalog_cover($t['art'] ?: '/files/Cover.png'), ENT_QUOTES, 'UTF-8');
                                                         $tOrders = (int)($t['orders_count'] ?? 0);
                                                         $tRank = (int)($t['rank'] ?? 1);
                                                         $tRating = (float)($t['rating'] ?? 0.0);
@@ -1017,7 +368,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                             <div class="req-rank-badge <?php echo $rankClass; ?>"><?php echo $tRank; ?></div>
                                                         </td>
                                                         <td class="req-top-col-cover">
-                                                            <img src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.src='/files/Cover.png'">
+                                                            <img loading="lazy" decoding="async" src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.onerror=null;this.src='/files/Cover.png'">
                                                         </td>
                                                         <td class="req-top-col-info">
                                                             <div class="req-top-track-title" title="<?php echo $tTitle; ?>"><?php echo $tTitle; ?></div>
@@ -1057,7 +408,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                         $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                                         $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
                                                         $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
-                                                        $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
+                                                        $tArt = htmlspecialchars(catalog_cover($t['art'] ?: '/files/Cover.png'), ENT_QUOTES, 'UTF-8');
                                                         $tOrders = (int)($t['orders_count'] ?? 0);
                                                         $tRank = (int)($t['rank'] ?? 1);
                                                         $tRating = (float)($t['rating'] ?? 0.0);
@@ -1074,7 +425,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                             <div class="req-rank-badge <?php echo $rankClass; ?>"><?php echo $tRank; ?></div>
                                                         </td>
                                                         <td class="req-top-col-cover">
-                                                            <img src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.src='/files/Cover.png'">
+                                                            <img loading="lazy" decoding="async" src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.onerror=null;this.src='/files/Cover.png'">
                                                         </td>
                                                         <td class="req-top-col-info">
                                                             <div class="req-top-track-title" title="<?php echo $tTitle; ?>"><?php echo $tTitle; ?></div>
@@ -1108,7 +459,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                             $tReqId = htmlspecialchars($t['request_id'], ENT_QUOTES, 'UTF-8');
                                             $tTitle = htmlspecialchars($t['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
                                             $tArtist = htmlspecialchars(primary_artist($t['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
-                                            $tArt = htmlspecialchars($t['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
+                                            $tArt = htmlspecialchars(catalog_cover($t['art'] ?: '/files/Cover.png'), ENT_QUOTES, 'UTF-8');
                                             $tOrders = (int)($t['orders_count'] ?? 0);
                                             $tRank = (int)($t['rank'] ?? 1);
                                             $tRating = (float)($t['rating'] ?? 0.0);
@@ -1125,7 +476,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                                     <div class="req-rank-badge <?php echo $rankClass; ?>"><?php echo $tRank; ?></div>
                                                 </div>
                                                 <div class="req-top-cover">
-                                                    <img src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.src='/files/Cover.png'">
+                                                    <img loading="lazy" decoding="async" src="<?php echo $tArt; ?>" alt="" class="req-top-img" onerror="this.onerror=null;this.src='/files/Cover.png'">
                                                 </div>
                                                 <div class="req-top-info">
                                                     <div class="req-top-track-title" title="<?php echo $tTitle; ?>"><?php echo $tTitle; ?></div>
@@ -1151,53 +502,12 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                         </div>
                     <?php endif; ?>
 
-                    <!-- SEARCH FORM (STATIC HTML FORM) -->
-                    <div class="req-search-wrapper">
-                        <form action="/requests" method="GET" style="margin: 0; padding: 0;">
-                            <?php if ($isLegacyIE): ?>
-                            <table class="req-search-legacy" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td><div class="req-search-input-box">
-                                        <input type="text" name="q" id="req-search-field" value="<?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?>" class="req-search-input" placeholder="Поиск песни или исполнителя" autocomplete="off">
-                                    </div></td>
-                                    <td width="1" nowrap="nowrap"><div class="req-search-btn-cell">
-                                        <?php if (!empty($query)): ?>
-                                            <a href="/requests" target="_self" class="cta-btn req-reset-btn">Сброс</a>
-                                        <?php endif; ?>
-                                        <?php if (preg_match('/MSIE [67]\./i', $_SERVER['HTTP_USER_AGENT'] ?? '')): ?>
-                                            <input type="submit" value="Найти" class="cta-btn y-btn-grad2 req-btn req-search-btn">
-                                        <?php else: ?>
-                                            <button type="submit" class="cta-btn y-btn-grad2 req-btn req-search-btn">Найти</button>
-                                        <?php endif; ?>
-                                    </div></td>
-                                </tr>
-                            </table>
-                            <?php else: ?>
-                            <div class="req-search-flex">
-                                <div class="req-search-input-box">
-                                    <input type="text" name="q" id="req-search-field" value="<?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?>" class="req-search-input" placeholder="Поиск песни или исполнителя" autocomplete="off">
-                                </div>
-                                <div class="req-search-btn-cell">
-                                    <button type="submit" class="cta-btn y-btn-grad2 req-btn req-search-btn">
-                                        Найти
-                                    </button>
-                                </div>
-                                <?php if (!empty($query)): ?>
-                                    <a href="/requests" target="_self" class="cta-btn req-reset-btn">
-                                        Сброс
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                            <?php endif; ?>
-                        </form>
-                    </div>
-
                     <!-- SEARCH SUMMARY -->
                     <div class="req-summary" style="margin-bottom: 12px; font-size: 13px; color: #aaaaaa;">
                         <?php if (!empty($query)): ?>
                             По запросу «<strong style="color: #fcc42e;"><?php echo htmlspecialchars($query, ENT_QUOTES, 'UTF-8'); ?></strong>» найдено песен: <strong style="color: #ffffff;"><?php echo $totalTracks; ?></strong>
                         <?php else: ?>
-                            Всего в фонотеке станции: <strong style="color: #fcc42e;"><?php echo $totalTracks; ?></strong> песен
+                            Песен в фонотеке: <strong style="color: #fcc42e;"><?php echo $totalTracks; ?></strong>
                         <?php endif; ?>
                         <?php if ($totalPages > 1): ?>
                             (страница <?php echo $page; ?> из <?php echo $totalPages; ?>)
@@ -1218,14 +528,14 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                     $title = htmlspecialchars($tr['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
                                     $artist = htmlspecialchars(primary_artist($tr['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                     $album = htmlspecialchars($tr['album'] ?: '', ENT_QUOTES, 'UTF-8');
-                                    $art = htmlspecialchars($tr['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
+                                    $art = htmlspecialchars(catalog_cover($tr['art'] ?: '/files/Cover.png'), ENT_QUOTES, 'UTF-8');
                                     $returnUrl = make_page_url($page, $query);
                                     $tRating = isset($allRatings[$tr['request_id']]) ? $allRatings[$tr['request_id']] : ['rating' => 0.0, 'votes' => 0];
                                     $hasVoted = isset($userVotes[$tr['request_id']]);
                                 ?>
                                     <tr class="req-row">
                                         <td class="req-cover-cell">
-                                            <img src="<?php echo $art; ?>" class="req-cover-img" alt="Обложка" onerror="this.src='/files/Cover.png'">
+                                            <img loading="lazy" decoding="async" src="<?php echo $art; ?>" class="req-cover-img" alt="Обложка" onerror="this.onerror=null;this.src='/files/Cover.png'">
                                         </td>
                                         <td class="req-track-cell">
                                             <div class="req-track-title" title="<?php echo $title; ?>"><?php echo $title; ?></div>
@@ -1256,14 +566,14 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                                     $title = htmlspecialchars($tr['title'] ?: 'Без названия', ENT_QUOTES, 'UTF-8');
                                     $artist = htmlspecialchars(primary_artist($tr['artist']) ?: 'Неизвестный исполнитель', ENT_QUOTES, 'UTF-8');
                                     $album = htmlspecialchars($tr['album'] ?: '', ENT_QUOTES, 'UTF-8');
-                                    $art = htmlspecialchars($tr['art'] ?: '/files/Cover.png', ENT_QUOTES, 'UTF-8');
+                                    $art = htmlspecialchars(catalog_cover($tr['art'] ?: '/files/Cover.png'), ENT_QUOTES, 'UTF-8');
                                     $returnUrl = make_page_url($page, $query);
                                     $tRating = isset($allRatings[$tr['request_id']]) ? $allRatings[$tr['request_id']] : ['rating' => 0.0, 'votes' => 0];
                                     $hasVoted = isset($userVotes[$tr['request_id']]);
                                 ?>
                                     <div class="req-cat-card">
                                         <div class="req-cat-cover">
-                                            <img src="<?php echo $art; ?>" class="req-cat-img" alt="Обложка" onerror="this.src='/files/Cover.png'">
+                                            <img loading="lazy" decoding="async" src="<?php echo $art; ?>" class="req-cat-img" alt="Обложка" onerror="this.onerror=null;this.src='/files/Cover.png'">
                                         </div>
                                         <div class="req-cat-info">
                                             <div class="req-cat-title" title="<?php echo $title; ?>"><?php echo $title; ?></div>
@@ -1329,50 +639,8 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
         </div>
     </div>
 
+    <script type="text/javascript" src="/files/js/ratings.js?v=1"></script>
     <script>
-    function getXHR() {
-        if (window.XMLHttpRequest) {
-            return new XMLHttpRequest();
-        }
-        if (window.ActiveXObject) {
-            try { return new ActiveXObject("Msxml2.XMLHTTP"); } catch (e) {}
-            try { return new ActiveXObject("Microsoft.XMLHTTP"); } catch (e) {}
-        }
-        return null;
-    }
-
-    function getParentWidget(el) {
-        var cur = el;
-        while (cur && cur !== document.body) {
-            if (cur.className && cur.className.indexOf('req-star-widget') !== -1) {
-                return cur;
-            }
-            cur = cur.parentNode;
-        }
-        return null;
-    }
-
-    function setStarVisual(starSpan, isGold) {
-        var img = starSpan.getElementsByTagName('img')[0];
-        var isSm = img ? img.className.indexOf('req-star-img-sm') !== -1 : starSpan.className.indexOf('req-star-sm') !== -1;
-        starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
-        if (!img) {
-            img = document.createElement('img');
-            img.className = 'req-star-img' + (isSm ? ' req-star-img-sm' : '');
-            img.width = isSm ? 11 : 14;
-            img.height = isSm ? 11 : 14;
-            img.alt = '';
-            img.style.verticalAlign = 'middle';
-            img.style.border = '0';
-            starSpan.innerHTML = '';
-            starSpan.appendChild(img);
-        }
-        var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
-        var fallback = base + (isSm ? '_sm.gif?v=2' : '.gif?v=2');
-        if (img.getAttribute('srcset') !== base + '.svg?v=2 1x') img.setAttribute('srcset', base + '.svg?v=2 1x');
-        if (img.getAttribute('src') !== fallback) img.src = fallback;
-    }
-
     function hoverWidgetStars(starEl, val) {
         var widget = getParentWidget(starEl);
         if (!widget || widget.getAttribute('data-voted') === '1') return;
@@ -1453,6 +721,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                     : 'Нет оценок. Нажмите на звезду, чтобы оценить.';
 
                 var childSpans = el.getElementsByTagName('span');
+                setupStarKeys(el);
                 for (var j = 0; j < childSpans.length; j++) {
                     var child = childSpans[j];
                     if (child.className && child.className.indexOf('req-star') !== -1 && child.className.indexOf('req-star-score') === -1) {
@@ -1487,6 +756,7 @@ $upcomingQueue = function_exists('get_upcoming_requests_queue') ? get_upcoming_r
                     el.className = el.className + ' req-voted';
                 }
                 var childSpans = el.getElementsByTagName('span');
+                setupStarKeys(el);
                 for (var j = 0; j < childSpans.length; j++) {
                     var child = childSpans[j];
                     if (child.className && child.className.indexOf('req-star') !== -1 && child.className.indexOf('req-star-score') === -1) {

@@ -25,7 +25,7 @@ header("Expires: 0");
     <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
-    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
         button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {

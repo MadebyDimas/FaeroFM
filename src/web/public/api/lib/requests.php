@@ -294,7 +294,7 @@ function submit_checked_request($requestId, $clientIp = '') {
             'artist' => $eligibility['track']['artist'] ?? '',
             'title' => $eligibility['track']['title'] ?? '', 'time' => time()
         ]);
-        return ['success' => true, 'message' => 'Трек успешно заказан! Он заиграет сразу следующим после текущей песни.'];
+        return ['success' => true, 'message' => 'Заказ принят. Трек добавлен в очередь.'];
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
@@ -378,7 +378,8 @@ function get_upcoming_requests_queue($includeNowPlaying = true) {
                 'album' => $nowAlbum,
                 'art' => $nowCover,
                 'time' => $reqMatch['time'] ?? $now,
-                'is_playing_now' => true
+                'is_playing_now' => true,
+                'estimated_wait_seconds' => 0
             ];
         }
     }
@@ -422,7 +423,8 @@ function get_upcoming_requests_queue($includeNowPlaying = true) {
                         'album' => $alb,
                         'art' => $coverUrl,
                         'time' => $qItem['time'] ?? time(),
-                        'is_playing_now' => false
+                        'is_playing_now' => false,
+                        'estimated_wait_seconds' => $qItem['estimated_wait_seconds'] ?? null
                     ];
                 }
             }

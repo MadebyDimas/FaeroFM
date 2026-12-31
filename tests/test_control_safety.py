@@ -1,4 +1,5 @@
 import ast
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -8,6 +9,28 @@ from aiohttp.test_utils import TestClient, TestServer
 
 
 tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
+
+
+class OrderWaitTests(unittest.IsolatedAsyncioTestCase):
+    async def test_estimates_include_unlisted_tracks_and_stop_at_unknown_duration(self):
+        handler = next(node for node in tree.body if isinstance(node, ast.AsyncFunctionDef)
+                       and node.name == "handle_station_queue")
+        radio = SimpleNamespace(now_playing_cache={"remaining": 75, "is_online": True}, queue=[
+            {"id": "rotation", "duration": 60, "source": "Ротация медиатеки"},
+            {"id": "one", "duration": 120, "is_request": True},
+            {"id": "two", "duration": 0, "is_request": True},
+            {"id": "three", "duration": 90, "is_request": True},
+        ])
+        scope = {"web": web, "radio": radio}
+        exec(compile(ast.Module(body=[handler], type_ignores=[]), "server.py", "exec"), scope)
+        req = SimpleNamespace(query={"orders_only": "1"})
+        async def read():
+            return json.loads((await scope["handle_station_queue"](req)).text)
+        self.assertEqual([row["estimated_wait_seconds"] for row in await read()], [135, 255, None])
+        radio.now_playing_cache["is_online"] = False
+        self.assertIsNone((await read())[0]["estimated_wait_seconds"])
+        req.query.clear()
+        self.assertEqual(await read(), radio.queue)
 
 
 class QueueClearTests(unittest.TestCase):

@@ -105,7 +105,7 @@ if (function_exists('get_fm_status')) {
     <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
-    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <script type="text/javascript">
         // iPadOS can report a desktop Mac user agent.
@@ -113,67 +113,10 @@ if (function_exists('get_fm_status')) {
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (fmSystemVolumeOnly) document.documentElement.className += ' fm-system-volume';
     </script>
+    <link rel="stylesheet" href="/files/css/ratings.css?v=1">
     <style>
         .fm-system-volume #fm-controls-box td.fm-volume-cell {
             display: none !important;
-        }
-
-        /* Star rating */
-        .req-star-widget {
-            display: inline-block;
-            vertical-align: middle;
-            line-height: 1;
-        }
-        .req-stars-row {
-            display: inline-block;
-            vertical-align: middle;
-            line-height: 1;
-            white-space: nowrap;
-        }
-        .req-star {
-            font-size: 16px;
-            line-height: 1;
-            cursor: pointer;
-            display: inline-block;
-            *display: inline;
-            *zoom: 1;
-            padding: 0 1px;
-            font-family: 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif !important;
-        }
-        .req-star.grey {
-            color: #555555 !important;
-        }
-        .req-star.gold {
-            color: #fcc42e !important;
-        }
-        .req-star img {
-            cursor: pointer;
-            vertical-align: middle;
-        }
-        .req-star-widget.req-voted .req-star,
-        .req-voted .req-star,
-        .req-star-widget.req-voted .req-star img,
-        .req-voted .req-star img {
-            cursor: default !important;
-        }
-        .req-star-score {
-            margin-left: 6px;
-            font-size: 11px;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        .score-val {
-            color: #fcc42e;
-            font-weight: bold;
-            font-size: 12px;
-        }
-        .score-count {
-            color: #888888;
-            font-size: 11px;
-        }
-        .score-none {
-            color: #666666;
-            font-size: 11px;
         }
 
         /* Square buttons */
@@ -369,6 +312,7 @@ if (function_exists('get_fm_status')) {
     </audio>
 
     <!-- CLIENT-SIDE ES3 JAVASCRIPT FOR METADATA POLLING & AUDIO CONTROL -->
+    <script type="text/javascript" src="/files/js/ratings.js?v=1"></script>
     <script type="text/javascript">
         // Polyfill String.prototype.trim for IE6-8
         if (!String.prototype.trim) {
@@ -384,17 +328,6 @@ if (function_exists('get_fm_status')) {
                 }
                 return -1;
             };
-        }
-
-        function getParentWidget(el) {
-            var cur = el;
-            while (cur && cur !== document.body) {
-                if (cur.className && cur.className.indexOf('req-star-widget') !== -1) {
-                    return cur;
-                }
-                cur = cur.parentNode;
-            }
-            return null;
         }
 
         var isPlaying = false;
@@ -451,10 +384,40 @@ if (function_exists('get_fm_status')) {
             } catch (e) {}
         }
 
+        var retryTimer = null, stallTimer = null, retryCount = 0, playAttempt = 0;
+        function clearReconnect() {
+            clearTimeout(retryTimer);
+            clearTimeout(stallTimer);
+            retryTimer = stallTimer = null;
+        }
+
+        function retryStream() {
+            if (!isPlaying || retryTimer !== null) return;
+            clearTimeout(stallTimer);
+            var delay = Math.min(30, 2 * Math.pow(2, Math.min(4, retryCount++)));
+            showPlayerError('Связь с эфиром прервалась. Повтор через ' + delay + ' с.');
+            if (playBtn) playBtn.innerHTML = 'Остановить';
+            retryTimer = setTimeout(function() {
+                if (isPlaying) playAudio();
+            }, delay * 1000);
+        }
+
+        function watchBuffer() {
+            if (!isPlaying || stallTimer !== null || retryTimer !== null) return;
+            var time = audioEl.currentTime;
+            stallTimer = setTimeout(function() {
+                stallTimer = null;
+                if (isPlaying && audioEl.currentTime === time) retryStream();
+            }, 15000);
+        }
+
         function playAudio() {
+            clearReconnect();
+            var attempt = ++playAttempt;
             try {
                 if (!audioEl) audioEl = document.getElementById('fm-audio');
                 if (audioEl && canPlayHtml5()) {
+                    isPlaying = true;
                     var stream = getStreamUrl();
                     audioEl.src = stream + (stream.indexOf('?') === -1 ? '?' : '&') + 'r=' + (new Date().getTime());
                     
@@ -466,27 +429,37 @@ if (function_exists('get_fm_status')) {
                     var playPromise = audioEl.play();
                     if (playPromise && typeof playPromise['catch'] === 'function') {
                         playPromise['catch'](function(err) {
-                            isPlaying = false;
-                            if (playBtn) playBtn.innerHTML = "Воспроизвести";
+                            if (attempt !== playAttempt || !isPlaying) return;
+                            if (err && err.name !== 'NotAllowedError' &&
+                                (err.name !== 'NotSupportedError' || retryCount || audioEl.error || navigator.onLine === false)) {
+                                retryStream();
+                                return;
+                            }
+                            pauseAudio();
                             var name = (err && err.name) ? err.name : 'ошибка';
                             showPlayerError('Не удалось включить эфир (' + name + '). Проверьте громкость, вывод звука и поддержку MP3 в браузере. Прямая ссылка: ' + getStreamUrl());
                         });
                     }
 
-                    isPlaying = true;
+                    watchBuffer();
                     if (playBtn) playBtn.innerHTML = "Пауза";
                 } else {
                     window.location.href = "/playlist.m3u";
                 }
             } catch (e) {
+                pauseAudio();
                 window.location.href = "/playlist.m3u";
             }
         }
 
         function pauseAudio() {
+            isPlaying = false;
+            playAttempt++;
+            retryCount = 0;
+            clearReconnect();
+            clearPlayerError();
             try {
                 if (audioEl && canPlayHtml5()) audioEl.pause();
-                isPlaying = false;
                 if (playBtn) playBtn.innerHTML = "Воспроизвести";
             } catch (e) {}
         }
@@ -494,14 +467,22 @@ if (function_exists('get_fm_status')) {
         // Only attach audio events if HTML5 Audio is actually supported
         if (canPlayHtml5() && audioEl) {
             try {
-                audioEl.onerror = function() {
-                    isPlaying = false;
-                    if (playBtn) playBtn.innerHTML = "Воспроизвести";
-                    showPlayerError('Поток не открылся. Проверьте интернет и поддержку MP3 в браузере. Прямая ссылка: ' + getStreamUrl());
+                audioEl.onerror = audioEl.onended = retryStream;
+                audioEl.onwaiting = audioEl.onstalled = watchBuffer;
+                audioEl.onplaying = function() {
+                    if (audioEl.paused) return;
+                    isPlaying = true;
+                    retryCount = 0;
+                    clearReconnect();
+                    clearPlayerError();
+                    if (playBtn) playBtn.innerHTML = "Пауза";
                 };
-                audioEl.onplay = function() { isPlaying = true; if (playBtn) playBtn.innerHTML = "Пауза"; clearPlayerError(); };
-                audioEl.onpause = function() { isPlaying = false; if (playBtn) playBtn.innerHTML = "Воспроизвести"; };
-                audioEl.onended = function() { isPlaying = false; if (playBtn) playBtn.innerHTML = "Воспроизвести"; };
+                audioEl.onpause = function() {
+                    if (isPlaying && audioEl.paused && !audioEl.error && !audioEl.ended && !retryTimer) pauseAudio();
+                };
+                if (window.addEventListener) window.addEventListener('online', function() {
+                    if (isPlaying && retryTimer !== null) playAudio();
+                }, false);
             } catch(e) {}
         }
 
@@ -678,17 +659,6 @@ if (function_exists('get_fm_status')) {
             box.style.display = 'block';
         }
 
-        function getXHR() {
-            if (window.XMLHttpRequest) {
-                return new XMLHttpRequest();
-            }
-            if (window.ActiveXObject) {
-                try { return new ActiveXObject("Msxml2.XMLHTTP"); } catch (e1) {}
-                try { return new ActiveXObject("Microsoft.XMLHTTP"); } catch (e2) {}
-            }
-            return null;
-        }
-
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -698,13 +668,25 @@ if (function_exists('get_fm_status')) {
                 .replace(/"/g, '&quot;');
         }
 
+        var statusRequest = null;
         function updateTrackStatus() {
+            if ((document.hidden && !isPlaying) || statusRequest) return;
             var xhr = getXHR();
             if (!xhr) return;
             
             xhr.open("GET", "/api/status.php?r=" + Math.random(), true);
+            statusRequest = xhr;
+            var timeout = setTimeout(function() {
+                if (statusRequest === xhr) {
+                    statusRequest = null;
+                    xhr.abort();
+                }
+            }, 10000);
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
+                    clearTimeout(timeout);
+                    if (statusRequest !== xhr) return;
+                    statusRequest = null;
                     if (xhr.status === 200) {
                         try {
                             var data;
@@ -765,18 +747,6 @@ if (function_exists('get_fm_status')) {
         var hoveredNowStars = 0;
         var pendingNowVote = '';
 
-        function setNowStarVisual(starSpan, isGold) {
-            starSpan.className = isGold ? 'req-star gold' : 'req-star grey';
-            var img = starSpan.getElementsByTagName('img')[0];
-            if (!img) {
-                starSpan.innerHTML = '<img width="14" height="14" class="req-star-img" alt="" style="vertical-align: middle; border: 0;">';
-                img = starSpan.getElementsByTagName('img')[0];
-            }
-            var base = '/files/img/star_' + (isGold ? 'gold' : 'grey');
-            if (img.getAttribute('srcset') !== base + '.svg?v=2 1x') img.setAttribute('srcset', base + '.svg?v=2 1x');
-            if (img.getAttribute('src') !== base + '.gif?v=2') img.src = base + '.gif?v=2';
-        }
-
         function hoverNowStars(val) {
             var widget = document.getElementById('fm-now-star-widget');
             if (!widget || widget.getAttribute('data-voted') === '1' || currentNowHasVoted) return;
@@ -786,7 +756,7 @@ if (function_exists('get_fm_status')) {
                 if (spans[i].className && spans[i].className.indexOf('req-star') !== -1 && spans[i].className.indexOf('req-star-score') === -1) {
                     var sVal = parseInt(spans[i].getAttribute('data-val'), 10);
                     if (sVal) {
-                        setNowStarVisual(spans[i], sVal <= val);
+                        setStarVisual(spans[i], sVal <= val);
                     }
                 }
             }
@@ -806,7 +776,7 @@ if (function_exists('get_fm_status')) {
                 if (spans[i].className && spans[i].className.indexOf('req-star') !== -1 && spans[i].className.indexOf('req-star-score') === -1) {
                     var sVal = parseInt(spans[i].getAttribute('data-val'), 10);
                     if (sVal) {
-                        setNowStarVisual(spans[i], votes > 0 && sVal <= activeStars);
+                        setStarVisual(spans[i], votes > 0 && sVal <= activeStars);
                         spans[i].style.cursor = hasVoted ? 'default' : 'pointer';
                     }
                 }
@@ -815,6 +785,7 @@ if (function_exists('get_fm_status')) {
 
         function renderNowPlayingStars(reqId, rating, votes, hasVoted) {
             if (reqId && pendingNowVote === reqId) return;
+            var changed = reqId !== currentNowPlayingReqId || !!hasVoted !== currentNowHasVoted;
             if (reqId !== currentNowPlayingReqId || hasVoted) hoveredNowStars = 0;
             currentNowPlayingReqId = reqId || "";
             currentNowRating = parseFloat(rating) || 0;
@@ -837,6 +808,7 @@ if (function_exists('get_fm_status')) {
                 widget.setAttribute('data-votes', currentNowVotes);
                 widget.setAttribute('data-voted', currentNowHasVoted ? '1' : '0');
                 widget.className = 'req-star-widget' + (currentNowHasVoted ? ' req-voted' : '');
+                if (changed) setupStarKeys(widget);
                 var formattedRating = (Math.round(currentNowRating * 10) / 10).toFixed(1);
                 var titleText = currentNowVotes > 0 
                     ? ('Оценка: ' + formattedRating + ' из 5 (голосов: ' + currentNowVotes + ')') 
@@ -849,7 +821,7 @@ if (function_exists('get_fm_status')) {
                     if (spans[i].className && spans[i].className.indexOf('req-star') !== -1 && spans[i].className.indexOf('req-star-score') === -1) {
                         var sVal = parseInt(spans[i].getAttribute('data-val'), 10);
                         if (sVal) {
-                            setNowStarVisual(spans[i], sVal <= (hoveredNowStars || activeStars));
+                            setStarVisual(spans[i], sVal <= (hoveredNowStars || activeStars));
                             if (currentNowHasVoted) {
                                 spans[i].onclick = null;
                                 spans[i].onmouseover = null;
@@ -896,6 +868,7 @@ if (function_exists('get_fm_status')) {
             hoveredNowStars = 0;
             currentNowHasVoted = true;
             widget.setAttribute('data-voted', '1');
+            setupStarKeys(widget);
             if (widget.className.indexOf('req-voted') === -1) {
                 widget.className += ' req-voted';
             }
@@ -925,6 +898,9 @@ if (function_exists('get_fm_status')) {
 
         // Poll track status every 3 seconds
         setInterval(updateTrackStatus, 3000);
+        if (document.addEventListener) document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) updateTrackStatus();
+        }, false);
     </script>
 </body>
 </html>

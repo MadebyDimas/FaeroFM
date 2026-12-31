@@ -7,6 +7,8 @@
 !src/engine/favicon.ico
 !src/engine/templates/
 !src/engine/templates/*.html
+!src/engine/templates/*.css
+!src/engine/templates/*.js
 !src/web/
 !src/web/app/**
 !src/web/public/**

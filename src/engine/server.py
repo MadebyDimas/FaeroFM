@@ -2025,6 +2025,21 @@ podcasts = Podcasts(DATA_DIR / "podcasts.json", PODCASTS_DIR, atomic_write_json)
 radio = RadioController()
 
 # --- WEB PANEL HANDLERS ---
+STUDIO_ASSETS = {name: (TEMPLATES_DIR / name).read_bytes()
+                 for name in ("studio.css", "panel.css", "panel.js", "trim.js")}
+STUDIO_REVISION = hashlib.sha256(b"".join(STUDIO_ASSETS.values())).hexdigest()[:16]
+
+
+async def handle_studio_asset(request):
+    name = request.match_info["name"]
+    if name not in STUDIO_ASSETS:
+        raise web.HTTPNotFound()
+    cache = "private, max-age=31536000, immutable" if request.query.get("v") == STUDIO_REVISION else "no-store"
+    return web.Response(body=STUDIO_ASSETS[name], charset="utf-8",
+                        content_type="text/css" if name.endswith(".css") else "application/javascript",
+                        headers={"Cache-Control": cache})
+
+
 def get_html_panel() -> str:
     if PANEL_TEMPLATE_PATH.exists():
         logout = '<form action="/logout" method="post"><button class="btn btn-flat btn-sm">Выйти</button></form>' if CONTAINER else ''
@@ -2032,7 +2047,7 @@ def get_html_panel() -> str:
         if STATION != 'FaeroFM' and not (SITE_DIR/'files/station.png').exists():
             panel = re.sub(r'<img class="studio-logo" [^>]+>', STATION, panel)
         return (panel.replace('@@SITE@@', SITE_URL)
-                .replace('@@STYLES@@', (TEMPLATES_DIR/'studio.css').read_text(encoding='utf-8'))
+                .replace('@@REV@@', STUDIO_REVISION)
                 .replace('@@LOGOUT@@', logout).replace('@@LOWER@@', STATION.lower()).replace('@@NAME@@', STATION))
     return f"<h1>{STATION} Studio</h1>"
 
@@ -2247,8 +2262,18 @@ async def handle_request_submit(request):
 
 async def handle_station_queue(request):
     queue = []
+    orders_only = any(request.query.get(key) == "1" for key in ("orders_only", "requests_only", "only_orders"))
+    live = radio.now_playing_cache or {}
+    wait = live.get("remaining") if live.get("is_online") else None
     for entry in radio.queue:
         item = dict(entry)
+        if orders_only:
+            # Include rotation tracks ahead of an order even though they aren't displayed.
+            item["estimated_wait_seconds"] = round(wait) if wait is not None else None
+            duration = item.get("duration")
+            wait = wait + duration if wait is not None and duration and duration > 0 else None
+            if not item.get("is_request") and item.get("source") == "Ротация медиатеки":
+                continue
         artist = item.get("artist") or ""
         title = item.get("title") or ""
         if artist and title:
@@ -2258,9 +2283,6 @@ async def handle_station_queue(request):
             if isinstance(item.get("song"), dict):
                 item["song"] = dict(item["song"], art=art)
         queue.append(item)
-    if request.query.get("orders_only") == "1" or request.query.get("requests_only") == "1" or request.query.get("only_orders") == "1":
-        orders = [it for it in queue if it.get("is_request") or it.get("source") != "Ротация медиатеки"]
-        return web.json_response(orders)
     return web.json_response(queue)
 
 async def handle_queue_remove(request):
@@ -2963,17 +2985,11 @@ async def handle_media_delete(request):
     success = radio.delete_track(req_id)
     return web.json_response({"success": success})
 
-def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
-    if days not in (7, 30):
-        raise ValueError("Выберите период 7 или 30 дней")
+@functools.lru_cache(maxsize=2)
+def _listener_history(days, log_dir, minute):
+    # Snapshot only finished sessions. Live sessions are merged on every request.
     now = time.time()
     cutoff = now - days * 86400
-    active_ips = {}
-    for c in active_clients:
-        cip = c.get("ip", "")
-        if cip and cip not in ("127.0.0.1", "::1", "localhost"):
-            active_ips.setdefault(cip, []).append(c)
-
     ip_data = {}
     legacy = {}
     mapping = Path(log_dir) / "listener-history.json"
@@ -3030,7 +3046,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
                                 "last_seen_raw": date_raw,
                                 "raw_user_agent": ua,
                                 "user_agent": clean_user_agent(ua),
-                                "is_online": ip in active_ips,
+                                "is_online": False,
                                 "client_id": None
                             }
                         d = ip_data[ip]
@@ -3050,6 +3066,22 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
         except OSError as exc:
             raise RuntimeError("Не удалось прочитать журнал Icecast") from exc
 
+    return ip_data
+
+
+def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
+    if days not in (7, 30):
+        raise ValueError("Выберите период 7 или 30 дней")
+    now = time.time()
+    active_ips = {}
+    for c in active_clients:
+        cip = c.get("ip", "")
+        if cip and cip not in ("127.0.0.1", "::1", "localhost"):
+            active_ips.setdefault(cip, []).append(c)
+
+    history = _listener_history(days, log_dir, int(now // 60))
+    ip_data = {ip: row.copy() for ip, row in history.items()}
+    bytes_per_second = int(os.getenv("FM_BITRATE") or 192) * 125
     for ip, sessions in active_ips.items():
         ac = sessions[0]
         ac_ua = ac.get("user_agent", "")
@@ -3059,7 +3091,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
                 "ip": ip,
                 "location": ac.get("network") or resolve_ip_location(ip),
                 "connections": len(sessions),
-                "bytes": int(ac_conn * 24000),
+                "bytes": int(ac_conn * bytes_per_second),
                 "seconds": ac_conn,
                 "last_seen_ts": now,
                 "last_seen": "Сейчас",
@@ -3079,7 +3111,7 @@ def _read_ip_stats_sync(active_clients, days=7, log_dir="/var/log/icecast2"):
             d["active_sessions"] = len(sessions)
             d["connections"] += len(sessions)
             d["seconds"] += ac_conn
-            d["bytes"] += int(ac_conn * 24000)
+            d["bytes"] += int(ac_conn * bytes_per_second)
             if ac_ua and ac_ua != "-":
                 d["raw_user_agent"] = ac_ua
                 d["user_agent"] = clean_user_agent(ac_ua)
@@ -3327,7 +3359,13 @@ async def api_input_errors(request, handler):
             for key in ("order", "order_ids", "ids"):
                 if key in data and (not isinstance(data[key], list) or not all(isinstance(item, str) for item in data[key])):
                     raise ValueError("Ожидается массив идентификаторов")
-        return await handler(request)
+        response = await handler(request)
+        if (request.method == "GET" and isinstance(response, web.Response)
+                and response.content_type in ("text/css", "application/javascript", "text/html", "application/json")
+                and request.path != "/login" and (response.content_length or 0) >= 2048):
+            response.enable_compression()
+            response.headers.add("Vary", "Accept-Encoding")
+        return response
     except (ValueError, TypeError):
         return web.json_response({"success": False, "error": "Некорректные параметры запроса"}, status=400)
 
@@ -3340,6 +3378,7 @@ def make_app():
     # Web & Assets
     app.router.add_get("/", handle_index)
     app.router.add_get("/admin", handle_index)
+    app.router.add_get("/studio/{name}", handle_studio_asset)
     app.router.add_get("/favicon.ico", handle_favicon)
     app.router.add_get("/favicon.png", handle_favicon)
     app.router.add_get("/studio-logo.png", handle_studio_logo)

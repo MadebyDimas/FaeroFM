@@ -27,7 +27,7 @@ header("Expires: 0");
     <meta name="keywords" content="<?= FM_NAME ?>, radio, интернет радио">
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
-    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
     <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
     <style>
         button, input[type="button"], input[type="submit"], input[type="reset"], .cta-btn, button.cta-btn, .y-btn-grad2 {
@@ -535,6 +535,7 @@ icy-metaint: 16000</div>
             </div>
             <div class="api-category-desc">
                 Возвращает список заказанных песен, ожидающих воспроизведения. Если сейчас играет недавно заказанный трек, он также может присутствовать в списке с <code>is_playing_now: true</code>.
+                <code>estimated_wait_seconds</code> — примерное время до начала в секундах на момент запроса. Для текущего трека — 0, если время неизвестно — <code>null</code>. Переходы, джинглы и изменения очереди могут сдвинуть начало.
             </div>
 
             <div><span class="badge-get">GET</span> <strong>URL запрос:</strong></div>
@@ -552,6 +553,7 @@ icy-metaint: 16000</div>
       "album": "Hybrid Theory",
       "art": "/api/requests.php?action=art&artist=Linkin+Park&title=In+The+End",
       "time": 1791452100,
+      "estimated_wait_seconds": 145,
       "is_playing_now": false
     }
   ]

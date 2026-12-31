@@ -1,6 +1,7 @@
 import ast
 import asyncio
 import gzip
+import functools
 import ipaddress
 import hashlib
 import json
@@ -21,7 +22,9 @@ from aiohttp.test_utils import TestClient, TestServer
 source = (Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8")
 module = ast.parse(source)
 function = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "_read_ip_stats_sync")
+history = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "_listener_history")
 namespace = {
+    "functools": functools,
     "STREAM_PROXY": "10.100.0.1",
     "os": os, "gzip": gzip, "re": re, "time": time, "Path": Path,
     "parse_access_date": lambda value: (float(value), value),
@@ -30,10 +33,21 @@ namespace = {
 }
 identity = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "listener_identity")
 namespace.update(ipaddress=ipaddress, hashlib=hashlib, json=json)
-exec(compile(ast.Module(body=[identity, function], type_ignores=[]), "server.py", "exec"), namespace)
+exec(compile(ast.Module(body=[identity, history, function], type_ignores=[]), "server.py", "exec"), namespace)
 
 
 class ListenerStatsTests(unittest.TestCase):
+    def test_history_cache_does_not_accumulate_active_sessions(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, FM_BITRATE="128"), patch('time.time', return_value=1000):
+            (Path(temp) / "access.log").write_text('203.0.113.1 - - [995] "GET /radio.mp3 HTTP/1.1" 200 50 "-" "player" 5\n')
+            fn = namespace["_read_ip_stats_sync"]
+            live = fn([{"ip":"203.0.113.1", "connected":10}], log_dir=temp)
+            self.assertEqual(live["items"][0]["bytes"], 160050)
+            with patch("builtins.open", side_effect=AssertionError("log read twice")):
+                ended = fn([], log_dir=temp)
+            self.assertEqual(ended["items"][0]["bytes"], 50)
+            self.assertFalse(ended["items"][0]["is_online"])
+
     def test_only_the_stream_proxy_can_supply_listener_addresses(self):
         agent = "FM-Client/203.0.113.5 VLC"
         identify = namespace["listener_identity"]
