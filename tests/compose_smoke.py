@@ -23,7 +23,7 @@ def check(site, studio):
         raise AssertionError('Unauthenticated Studio')
     password = os.getenv('FM_STUDIO_PASSWORD') or Path('Data/Config/fm_studio_password.txt').read_text().strip()
     client = build_opener(HTTPCookieProcessor(CookieJar()))
-    payload = urlencode({'username': 'admin', 'password': password}).encode()
+    payload = urlencode({'username': os.getenv('FM_STUDIO_USER') or 'admin', 'password': password}).encode()
     with client.open(Request(studio+'/login', data=payload, headers={'Origin': studio}), timeout=8) as response:
         assert b'/logout' in response.read()
     with client.open(address, timeout=8) as response:

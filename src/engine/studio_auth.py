@@ -12,7 +12,9 @@ COOKIE = 'station_studio'
 TTL = 12 * 3600
 
 
-def install(app, name, password):
+def install(app, name, password, user='admin'):
+    if not isinstance(user, str) or not user or len(user) > 64 or any(c.isspace() for c in user):
+        raise ValueError('Invalid Studio username')
     salt = secrets.token_bytes(16)
     def digest(value):
         return hashlib.scrypt(value.encode(), salt=salt, n=16384, r=8, p=1)
@@ -57,7 +59,9 @@ button{{background:#7addcf;font-weight:bold}}p{{color:#ffbfaa}}</style>
         attempts.append(now)
         data = await request.post()
         value = data.get('password', '')
-        if not isinstance(value, str) or not hmac.compare_digest(await asyncio.to_thread(digest, value), expected) or data.get('username') != 'admin':
+        submitted = data.get('username', '')
+        user_ok = isinstance(submitted, str) and hmac.compare_digest(submitted.encode(), user.encode())
+        if not isinstance(value, str) or not hmac.compare_digest(await asyncio.to_thread(digest, value), expected) or not user_ok:
             return page('Проверьте логин и пароль.', 401)
         for token in list(sessions):
             if sessions[token] <= now:

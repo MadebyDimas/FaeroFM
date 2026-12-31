@@ -32,6 +32,7 @@ services:
       FM_TRUSTED_PROXY: ${FM_TRUSTED_PROXY:-}
       ICECAST_SOURCE_PASS: ${ICECAST_SOURCE_PASS:-}
       ICECAST_ADMIN_PASS: ${ICECAST_ADMIN_PASS:-}
+      FM_STUDIO_USER: ${FM_STUDIO_USER:-admin}
       FM_STUDIO_PASSWORD: ${FM_STUDIO_PASSWORD:-}
     volumes:
       - ./Data/Branding:/branding:ro

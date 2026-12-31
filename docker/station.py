@@ -96,9 +96,13 @@ def prepare():
     legacy = EXTERNAL and os.getenv('FAEROFM_LEGACY_SOURCE') == '1'
     if not legacy and (not re.fullmatch('[A-Za-z0-9]{16,}', source) or source == admin or len(admin) < 16):
         raise ValueError('Invalid or duplicate Icecast credentials')
+    studio_user = (os.getenv('FM_STUDIO_USER') or 'admin').strip()
+    if not re.fullmatch(r'[\w.-]{1,64}', studio_user):
+        raise ValueError('Invalid FM_STUDIO_USER')
     studio = password('FM_STUDIO_PASSWORD')
     if len(studio.encode()) < 12 or len(studio.encode()) > 72 or any(c in studio for c in '\r\n'):
         raise ValueError('Use a Studio password of 12 to 72 bytes')
+    public['FM_STUDIO_USER'] = studio_user
     public['FM_STUDIO_PASSWORD'] = studio
     if not EXTERNAL:
         for directory in (CONFIG, Path('data')):
@@ -137,12 +141,13 @@ def check():
 
 def launch(role):
     env = json.loads((RUN/'env.json').read_text())
-    for key in ('ICECAST_SOURCE_PASS', 'ICECAST_ADMIN_PASS', 'FM_STUDIO_PASSWORD'):
+    for key in ('ICECAST_SOURCE_PASS', 'ICECAST_ADMIN_PASS', 'FM_STUDIO_PASSWORD', 'FM_STUDIO_USER'):
         os.environ.pop(key, None)
     if role != 'php':
         os.environ.pop('ID_CLIENT_KEY', None)
     if role != 'engine':
         env.pop('FM_STUDIO_PASSWORD', None)
+        env.pop('FM_STUDIO_USER', None)
     if role == 'nginx':
         os.execlp('nginx', 'nginx', '-g', 'daemon off;')
     if role == 'php':

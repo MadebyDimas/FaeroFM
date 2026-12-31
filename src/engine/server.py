@@ -3260,7 +3260,7 @@ def make_app():
 
     if CONTAINER:
         import studio_auth
-        studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'))
+        studio_auth.install(app, STATION, os.environ.pop('FM_STUDIO_PASSWORD'), os.environ.pop('FM_STUDIO_USER', 'admin'))
     # Web & Assets
     app.router.add_get("/", handle_index)
     app.router.add_get("/admin", handle_index)
