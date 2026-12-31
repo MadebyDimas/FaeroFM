@@ -1,60 +1,68 @@
 .fm-info {
-    font: 18px/1.55 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif;
+    font: 15px/1.45 'Fira Sans Condensed', 'Ubuntu', Arial, sans-serif;
     word-wrap: break-word;
 }
 .fm-info .fm-page-title {
-    font-size: 29px !important;
-    margin-bottom: 18px !important;
+    font-size: 23px !important;
+    margin-bottom: 12px !important;
 }
 .fm-info p, .fm-info .fm-content-text, .fm-info .fm-content-list {
-    font-size: 18px !important;
-    line-height: 1.55 !important;
-    margin: 0 0 16px;
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+    margin: 0 0 10px;
 }
 .fm-info .fm-section-title {
-    font-size: 22px !important;
+    font-size: 18px !important;
     color: #fcc42e !important;
-    margin: 28px 0 10px;
+    margin: 18px 0 6px;
 }
-.fm-info .fm-content-list li { margin-bottom: 10px; }
+.fm-info .fm-content-list li { margin-bottom: 6px; }
 .fm-info .fm-content-list li::marker { color: #fcc42e; }
 .fm-info .fm-content-text a { text-underline-offset: 3px; }
-.fm-info .cta-btn { font-size: 15px !important; }
-.client-row { display: flex; align-items: center; padding: 14px 0; }
+.fm-info .cta-btn { font-size: 13px !important; }
+.client-row { display: flex; align-items: center; padding: 9px 0; }
 .client-row + .client-row { border-top: 1px solid #333; }
 .client-row .fm-content-text {
     flex: 1;
     min-width: 0;
     margin: 0;
     padding-right: 12px;
-    font-size: 16px !important;
+    font-size: 14px !important;
     line-height: 1.4 !important;
 }
 .client-row .fm-section-title {
-    margin: 0 0 4px;
-    font-size: 20px !important;
+    margin: 0 0 2px;
+    font-size: 16px !important;
     color: #fff !important;
 }
-.client-actions { width: 180px; text-align: center; }
+.client-actions { width: 144px; text-align: center; }
 .client-actions .cta-btn {
     display: block;
-    padding: 9px 4px !important;
+    padding: 5px 4px !important;
     white-space: normal;
 }
 .client-actions .client-proxy {
     display: inline-block;
-    padding: 6px 0;
-    font-size: 15px;
+    padding: 3px 0;
+    font-size: 13px;
     color: #dedbd2 !important;
 }
 .client-actions .client-proxy:hover { color: #fcc42e !important; }
 @media screen and (max-width: 849px) {
-    .fm-info { font-size: 17px; }
-    .fm-info p, .fm-info .fm-content-text, .fm-info .fm-content-list { font-size: 17px !important; }
-    .fm-info .fm-page-title { font-size: 24px !important; }
-    .fm-info .fm-section-title { font-size: 20px !important; }
-    .fm-info .client-row .fm-content-text { font-size: 15px !important; }
-    .fm-info .client-row .fm-section-title { font-size: 18px !important; }
+    .fm-info { font-size: 17px; line-height: 1.55; }
+    .fm-info p, .fm-info .fm-content-text, .fm-info .fm-content-list {
+        font-size: 17px !important;
+        line-height: 1.55 !important;
+        margin-bottom: 16px;
+    }
+    .fm-info .fm-content-list li { margin-bottom: 10px; }
+    .fm-info .fm-page-title { font-size: 24px !important; margin-bottom: 18px !important; }
+    .fm-info .fm-section-title { font-size: 20px !important; margin: 28px 0 10px; }
+    .fm-info .cta-btn { font-size: 15px !important; }
+    .client-row { padding: 14px 0; }
+    .fm-info .client-row .fm-content-text { font-size: 15px !important; line-height: 1.4 !important; margin: 0; }
+    .fm-info .client-row .fm-section-title { font-size: 18px !important; margin: 0 0 4px; }
+    .client-actions .client-proxy { padding: 6px 0; font-size: 15px; }
     .client-actions { width: 130px; }
     .client-actions .cta-btn { font-size: 14px !important; padding: 11px 4px !important; }
     .client-author { display: block; }
