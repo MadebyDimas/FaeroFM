@@ -67,14 +67,6 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                     <iframe id="suggest-login" title="FaeroAccount" src="/account/auto" style="display:none"></iframe>
                     <p class="fm-content-text">Чтобы предложить песню, войдите в FaeroAccount.</p>
                     <a id="suggest-account-link" class="cta-btn y-btn-grad2" href="/account/login?next=suggest" target="_blank" rel="noopener">Войти через FaeroAccount</a>
-                    <?php
-                    $bar = dirname(__DIR__).'/app/shared/topbar.php';
-                    if (is_readable($bar)) {
-                        define('TOPBAR_LIBRARY', true);
-                        require_once $bar;
-                        if (function_exists('accountTab')) { accountTab('suggest-account-link','fm'); }
-                    }
-                    ?>
                     <?php else: ?>
                     <form id="song-form" class="song-form fm-content-text" method="post" action="/api/suggest.php">
                         <label for="song-name">Напишите название и исполнителя песни</label>

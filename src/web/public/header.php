@@ -1,13 +1,21 @@
 <?php
 require_once __DIR__.'/api/lib/station.php';
 // The original portal navigation is only used by its own installation.
-$centralTopbar = dirname(__DIR__).'/app/faero/topbar.php';
-if (!getenv('FM_STANDALONE') && file_exists($centralTopbar)) {
+$navigationUrl = $_SERVER['FM_NAVIGATION_URL'] ?? '';
+if (!getenv('FM_STANDALONE') && $navigationUrl && FM_ID) {
     require_once __DIR__.'/api/lib/account.php';
     [, $fmIdentity] = fmProfile();
     $topbarNick = $fmIdentity['topbar_label'] ?? $fmIdentity['nick'] ?? null;
     $topbarAccountUrl = $fmIdentity ? FM_ID.'/?from=fm' : '/account/login';
-    include $centralTopbar;
+    $request = curl_init($navigationUrl);
+    curl_setopt_array($request, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT_MS => 350, CURLOPT_PROXY => '']);
+    $bar = curl_exec($request);
+    if (is_string($bar) && curl_getinfo($request, CURLINFO_RESPONSE_CODE) === 200) {
+        echo strtr($bar, ['{{account_url}}' => fmEsc($topbarAccountUrl),
+                          '{{account_label}}' => fmEsc($topbarNick ?: 'FaeroAccount')]);
+    } else {
+        echo '<a id="topbar-account" href="'.fmEsc($topbarAccountUrl).'">'.fmEsc($topbarNick ?: 'FaeroAccount').'</a>';
+    }
 ?>
 <script type="text/javascript">
 (function () {
