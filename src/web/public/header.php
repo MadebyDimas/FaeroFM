@@ -6,7 +6,7 @@ if (!getenv('FM_STANDALONE') && $navigationUrl && FM_ID) {
     require_once __DIR__.'/api/lib/account.php';
     [, $fmIdentity] = fmProfile();
     $topbarNick = $fmIdentity['topbar_label'] ?? $fmIdentity['nick'] ?? null;
-    $topbarAccountUrl = $fmIdentity ? FM_ID.'/?from=fm' : '/account/login';
+    $topbarAccountUrl = $fmIdentity ? FM_ID.'/account?from=fm' : '/account/login';
     $request = curl_init($navigationUrl);
     curl_setopt_array($request, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT_MS => 350, CURLOPT_PROXY => '']);
     $bar = curl_exec($request);
@@ -41,7 +41,7 @@ if (!getenv('FM_STANDALONE') && $navigationUrl && FM_ID) {
                 busy = false;
                 if (req.status !== 200) return;
                 var nick = req.responseText;
-                link.href = nick ? '<?= fmEsc(FM_ID) ?>/?from=fm' : '/account/login';
+                link.href = nick ? '<?= fmEsc(FM_ID) ?>/account?from=fm' : '/account/login';
                 while (link.firstChild) link.removeChild(link.firstChild);
                 link.appendChild(document.createTextNode(nick || 'FaeroAccount'));
                 if (!nick && connected !== true) connect();

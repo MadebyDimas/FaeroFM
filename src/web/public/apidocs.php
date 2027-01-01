@@ -669,7 +669,7 @@ icy-metaint: 16000</div>
         <div class="api-category" id="api-suggest">
             <div class="api-category-title">11. Предложить песню</div>
             <div class="api-category-desc">Откройте <a href="/suggest">форму предложения</a> и войдите через
-                <a href="<?= fmEsc(FM_ID) ?>/">FaeroAccount</a>. Предложение отправляется на рассмотрение,
+                <a href="<?= fmEsc(FM_ID) ?><?= getenv('FM_STANDALONE') ? '/' : '/account' ?>">FaeroAccount</a>. Предложение отправляется на рассмотрение,
                 а не в очередь эфира. Обычный заказ из каталога доступен без входа.</div>
             <div><span class="badge-post">POST</span> <strong>/api/suggest.php</strong></div>
             <div class="url-box">Content-Type: application/x-www-form-urlencoded</div>

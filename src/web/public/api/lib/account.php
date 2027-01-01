@@ -51,6 +51,7 @@ function fmAccountRoute(string $path): never
     header('Cache-Control: private, no-store');
     header('Referrer-Policy: no-referrer');
     $id = str_starts_with(FM_ID, '//') ? fmScheme().':'.FM_ID : FM_ID;
+    $account = $id . (getenv('FM_STANDALONE') ? '' : '/account');
     $auto = $path === '/account/auto';
     if ($auto) {
         header("Content-Security-Policy: frame-ancestors 'self'; default-src 'none'; script-src 'self'");
@@ -60,7 +61,7 @@ function fmAccountRoute(string $path): never
             }
             $proof = bin2hex(random_bytes(32));
             fmSetCookie('Auto',$proof,time()+180);
-            header('Location: '.$id.'/silent?client=fm&challenge='.hash('sha256',$proof),true,303);
+            header('Location: '.$account.'/silent?client=fm&challenge='.hash('sha256',$proof),true,303);
             exit;
         }
     }
@@ -75,7 +76,7 @@ function fmAccountRoute(string $path): never
         $proof = bin2hex(random_bytes(32));
         fmSetCookie('Proof',$proof,time()+1200);
         fmSetCookie('Next',($_GET['next'] ?? '') === 'suggest' ? 'suggest' : 'home',time()+1200);
-        header('Location: '.$id.'/authorize?client=fm&challenge='.hash('sha256',$proof),true,303);
+        header('Location: '.$account.'/authorize?client=fm&challenge='.hash('sha256',$proof),true,303);
         exit;
     }
     $code = $_POST['code'] ?? '';
