@@ -42,8 +42,8 @@ mkdir -p Music Jingles Podcasts
 Добавьте в `.env` или измените уже имеющиеся строки. При сборке с GitHub сохраните строку `FM_BUILD_CONTEXT` из первого шага.
 
 ```dotenv
-FM_NAME=Моя станция
-FM_DESCRIPTION=Музыка нулевых круглые сутки
+FM_NAME=хиты 2007 супер ваууу
+FM_DESCRIPTION=муызка крутаяв очьен
 FM_STUDIO_USER=admin
 ```
 
