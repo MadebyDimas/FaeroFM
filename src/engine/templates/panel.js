@@ -161,7 +161,7 @@
     function switchTab(tabId) {
       const targetPanel = document.getElementById('tab-' + tabId);
       if (!targetPanel?.classList.contains('tab-panel')) return;
-      document.querySelectorAll('studio-player audio, #mix-audio').forEach(audio => audio.pause());
+      document.querySelectorAll('studio-player audio').forEach(audio => audio.pause());
       toggleMenu(false);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const selected = btn.getAttribute('onclick') === `switchTab('${tabId}')`;
@@ -180,7 +180,9 @@
       loadTab(tabId);
     }
     function restoreTab() {
-      const id = location.hash.slice(1);
+      const hash = location.hash.slice(1);
+      const id = hash === 'diagnostics' ? 'ipstats' : hash === 'calendar' ? 'podcasts' : hash;
+      if (id !== hash || hash === 'transition') history.replaceState(null, '', '#' + (hash === 'transition' ? 'nowplaying' : id));
       switchTab(document.getElementById('tab-' + id)?.classList.contains('tab-panel') ? id : 'nowplaying');
     }
     window.addEventListener('hashchange', restoreTab);
@@ -195,7 +197,7 @@
       const loaders = {
         queue: loadQueue, orders: loadOrders, podcasts: loadPodcasts, library: loadLibrary,
         downloads: loadPlaylistSync, duplicates: loadDuplicates, jingles: loadJingles,
-        history: loadHistory, ipstats: loadIpStats, ...studioTools
+        history: loadHistory, ipstats: loadIpStats
       };
       if (loaders[tabId]) return loaders[tabId]();
     }
@@ -1380,6 +1382,7 @@
 
     let ipStatsRequest = 0;
     async function loadIpStats(quiet = false) {
+      if (!quiet) updateStationSummary();
       const tbody = document.getElementById('ipstats-table-body');
       const requestId = ++ipStatsRequest;
       const days = document.getElementById('ipstats-period').value;
@@ -1516,8 +1519,7 @@
     }
     pollWhenActive(updateStudioHealth, 30000);
     pollWhenActive(() => {
-      if (document.querySelector('#tab-diagnostics.active')) studioTools.diagnostics();
-      if (document.querySelector('#tab-calendar.active')) studioTools.calendar(true);
+      if (document.querySelector('#tab-ipstats.active')) updateStationSummary();
     }, 5000);
     pollWhenActive(() => {
       if (document.querySelector('#tab-podcasts.active')) loadPodcasts(true);

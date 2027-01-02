@@ -174,7 +174,12 @@ class StationTests(unittest.IsolatedAsyncioTestCase):
     async def test_ui_assets_and_validation(self):
         page = await (await self.client.get("/")).text()
         for name in ("diagnostics", "transition", "calendar"):
-            self.assertIn('id="tab-'+name+'"', page)
+            self.assertNotIn('id="tab-'+name+'"', page)
+            self.assertNotIn("switchTab('" + name + "')", page)
+        stats = page.split('id="tab-ipstats"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('id="station-summary"', stats)
+        self.assertIn('id="ipstats-table-body"', stats)
+        self.assertIn('id="schedule-dialog"', page)
         for name in self.server.STUDIO_ASSETS:
             response = await self.client.get("/studio/"+name+"?v="+self.server.STUDIO_REVISION)
             self.assertIn("immutable", response.headers["Cache-Control"])

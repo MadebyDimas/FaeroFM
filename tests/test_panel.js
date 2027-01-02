@@ -98,23 +98,35 @@ async function main() {
   assert.strictEqual(trimElements['trim-preview'].currentTime, 80);
 
   const statElements = {'ipstats-period': {value: '30'}};
-  const statDocument = {getElementById(id) {
-    if (!statElements[id]) statElements[id] = {textContent: '', innerHTML: ''};
+  const statDocument = {createElement: () => ({append(...children) {this.children = children;}}), getElementById(id) {
+    if (!statElements[id]) statElements[id] = {textContent: '', innerHTML: '', dataset: {},
+      replaceChildren(...children) {this.children = children;}};
     return statElements[id];
   }};
   let requestedStatsUrl = '';
   const statsCtx = vm.createContext({
     document: statDocument,
+    podcastRequest: async url => url.endsWith('/status')
+      ? {services: {'faerofm-engine': true, icecast2: true}}
+      : {online: true, cpu: 20, memory: 104857600, uptime: 120, queue: 15},
     studioFetch: async url => {
       requestedStatsUrl = url;
       return {ok: true, json: async () => ({online_count: 2, total_unique: 3,
         total_connections: 7, total_traffic_str: '1 МБ', total_hours_str: '5м', items: []})};
     }
   });
+  vm.runInContext(template('tools.js'), statsCtx);
   vm.runInContext(extract('    let ipStatsRequest = 0;', '    async function kickListener('), statsCtx);
   await statsCtx.loadIpStats();
   assert.strictEqual(requestedStatsUrl, '/api/station/1/ip_stats?days=30');
   assert.strictEqual(statElements['stat-card-connections'].textContent, 7);
+  assert.strictEqual(statElements['stat-card-online'].textContent, 2);
+  assert.strictEqual(statElements['station-state'].textContent, 'Эфир в сети');
+  assert.strictEqual(statElements['station-memory'].textContent, 'Память 100 МиБ');
+  statsCtx.podcastRequest = async () => {throw new Error('offline');};
+  await vm.runInContext('updateStationSummary()', statsCtx);
+  assert.strictEqual(statElements['station-state'].textContent, 'Нет данных');
+  assert.strictEqual(statElements['station-metrics'].children.length, 0);
   assert.strictEqual(statElements['stat-card-online'].textContent, 2);
   console.log('Panel tests passed');
 }
