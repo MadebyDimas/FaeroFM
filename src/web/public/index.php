@@ -106,14 +106,14 @@ if (function_exists('get_fm_status')) {
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
-    <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
+    <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=<?= filemtime(__DIR__.'/files/css/mobile.css') ?>">
     <script type="text/javascript">
         // iPadOS can report a desktop Mac user agent.
         var fmSystemVolumeOnly = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (fmSystemVolumeOnly) document.documentElement.className += ' fm-system-volume';
     </script>
-    <link rel="stylesheet" href="/files/css/ratings.css?v=2">
+    <link rel="stylesheet" href="/files/css/ratings.css?v=<?= filemtime(__DIR__.'/files/css/ratings.css') ?>">
     <style>
         .fm-system-volume #fm-controls-box td.fm-volume-cell {
             display: none !important;
@@ -312,7 +312,7 @@ if (function_exists('get_fm_status')) {
     </audio>
 
     <!-- CLIENT-SIDE ES3 JAVASCRIPT FOR METADATA POLLING & AUDIO CONTROL -->
-    <script type="text/javascript" src="/files/js/ratings.js?v=1"></script>
+    <script type="text/javascript" src="/files/js/ratings.js?v=<?= filemtime(__DIR__.'/files/js/ratings.js') ?>"></script>
     <script type="text/javascript">
         // Polyfill String.prototype.trim for IE6-8
         if (!String.prototype.trim) {

@@ -172,9 +172,9 @@ if (!empty($orderStatus['success'])) {
     <link rel="stylesheet" type="text/css" href="/fonts/ubuntu.css?v=1">
     <link rel="stylesheet" type="text/css" href="/fonts/fira-sans-condensed.css?v=1">
     <link rel="stylesheet" type="text/css" href="/files/css/player.css?v=<?= filemtime(__DIR__.'/files/css/player.css') ?>">
-    <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=88">
-    <link rel="stylesheet" href="/files/css/ratings.css?v=2">
-    <link rel="stylesheet" href="/files/css/requests.css?v=1">
+    <link rel="stylesheet" type="text/css" href="/files/css/mobile.css?v=<?= filemtime(__DIR__.'/files/css/mobile.css') ?>">
+    <link rel="stylesheet" href="/files/css/ratings.css?v=<?= filemtime(__DIR__.'/files/css/ratings.css') ?>">
+    <link rel="stylesheet" href="/files/css/requests.css?v=<?= filemtime(__DIR__.'/files/css/requests.css') ?>">
 </head>
 
 <body>
@@ -639,7 +639,7 @@ if (!empty($orderStatus['success'])) {
         </div>
     </div>
 
-    <script type="text/javascript" src="/files/js/ratings.js?v=1"></script>
+    <script type="text/javascript" src="/files/js/ratings.js?v=<?= filemtime(__DIR__.'/files/js/ratings.js') ?>"></script>
     <script>
     function hoverWidgetStars(starEl, val) {
         var widget = getParentWidget(starEl);
