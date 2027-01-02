@@ -8,6 +8,7 @@ import math
 from automix import annotations as automix_annotations
 from playlist_sync import PlaylistSync
 from podcasts import Podcasts
+import studio_tools
 import time
 import json
 import uuid
@@ -246,7 +247,7 @@ def restart_service(service):
 
 
 BASE_DIR = Path(__file__).resolve().parent
-ROOT_DIR = BASE_DIR.parent
+ROOT_DIR = Path(os.environ.get("FAEROFM_ROOT_DIR", BASE_DIR.parent))
 CONFIG_DIR = ROOT_DIR / "config"
 MEDIA_DIR = (ROOT_DIR / "media").resolve()
 SITE_DIR = Path(os.environ.get("FAEROFM_SITE_DIR", "/var/www/fm.faero.top/site"))
@@ -322,6 +323,8 @@ DEFAULT_SOUND_CONFIG = {
 
 class RadioController:
     def __init__(self):
+        self.scan_lock = asyncio.Lock()
+        self.library_revision = 0
         self.library: List[Dict[str, Any]] = []
         self.library_by_id: Dict[str, Dict[str, Any]] = {}
         self.history: List[Dict[str, Any]] = []
@@ -393,6 +396,7 @@ class RadioController:
             self.rotation_played.clear()
 
     def send_telnet(self, cmd: str, timeout: float = 2.0) -> str:
+        s = None
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             s.settimeout(timeout)
@@ -410,13 +414,16 @@ class RadioController:
                 s.sendall(b"quit\r\n")
             except Exception:
                 pass
-            s.close()
             return data.decode("utf-8", "ignore")
         except Exception as e:
             return f"ERROR: {e}\n"
+        finally:
+            if s is not None:
+                s.close()
 
     def send_telnet_batch(self, commands: List[str], timeout: float = 2.0) -> Dict[str, str]:
         results = {}
+        s = None
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             s.settimeout(timeout)
@@ -436,9 +443,11 @@ class RadioController:
                 s.sendall(b"quit\r\n")
             except Exception:
                 pass
-            s.close()
-        except Exception:
-            pass
+        except OSError:
+            logging.warning("Liquidsoap: потеряно соединение при опросе состояния")
+        finally:
+            if s is not None:
+                s.close()
         return results
 
     def parse_metadata_output(self, raw: str) -> Dict[str, str]:
@@ -447,7 +456,7 @@ class RadioController:
             return meta
         if re.search(r"(?m)^--- \d+ ---\s*$", raw):
             blocks = [b.strip() for b in re.split(r"(?m)^--- \d+ ---\s*$", raw) if b.strip()]
-            target = blocks[-1]
+            target = blocks[-1] if blocks else ""
         else:
             target = raw
 
@@ -974,14 +983,12 @@ class RadioController:
                 path = Path(root) / name
                 if path.suffix.lower() not in (".mp3", ".flac", ".m4a", ".ogg", ".wav"):
                     continue
-                if "jingle" in str(path).lower() or "/jingles/" in str(path).lower():
-                    continue
                 stat = path.stat()
                 files.append((str(path), stat.st_size, stat.st_mtime_ns))
         return tuple(sorted(files))
 
-    def refresh_library_after_external_change(self):
-        if not self.scan_library(allow_empty=False):
+    async def refresh_library_after_external_change(self):
+        if not await self.rescan(allow_empty=False):
             logging.warning("FaeroFM: automatic library scan found no tracks; not changing the queue")
             return False
         self.rotation_prepare()
@@ -1003,7 +1010,7 @@ class RadioController:
         if changed:
             # This clears only waiting requests, never skips the audible track.
             self.reconcile_waiting_track()
-        self.reload_library_in_engine()
+        await asyncio.to_thread(self.reload_library_in_engine)
         self.save_cache()
         return True
 
@@ -1043,7 +1050,7 @@ class RadioController:
             try:
                 snapshot = await asyncio.to_thread(self.music_snapshot)
                 if snapshot and snapshot == previous and snapshot != applied:
-                    if self.refresh_library_after_external_change():
+                    if await self.refresh_library_after_external_change():
                         applied = snapshot
                         analysis_pending = True
                 previous = snapshot
@@ -1054,7 +1061,31 @@ class RadioController:
                 previous = None
             await asyncio.sleep(20.0)
 
-    def scan_library(self, allow_empty=True):
+    async def rescan(self, allow_empty=True):
+        # Only parse files in the worker. Publish both indexes together on the event loop.
+        async with self.scan_lock:
+            while True:
+                revision = self.library_revision
+                try:
+                    tracks = await asyncio.to_thread(self.read_library)
+                except FileNotFoundError:
+                    if revision != self.library_revision:
+                        continue
+                    raise
+                if revision == self.library_revision:
+                    break
+            if not tracks and not allow_empty:
+                return False
+            self.apply_library(tracks)
+            return True
+
+    def scan_library(self):
+        self.apply_library(self.read_library())
+
+    @staticmethod
+    def read_library():
+        if not MUSIC_DIR.is_dir():
+            raise OSError("Music directory is unavailable")
         tracks = []
         supported = (".mp3", ".flac", ".m4a", ".ogg", ".wav")
         for root, dirs, files in os.walk(MUSIC_DIR):
@@ -1062,8 +1093,6 @@ class RadioController:
             for file in sorted(files):
                 p = Path(root) / file
                 if p.suffix.lower() in supported:
-                    if "jingle" in str(p).lower() or "/jingles/" in str(p).lower():
-                        continue
                     rel_path = str(p.relative_to(MUSIC_DIR))
                     file_id = hashlib.md5(rel_path.encode("utf-8")).hexdigest()
 
@@ -1136,14 +1165,27 @@ class RadioController:
                         "format": p.suffix.upper().lstrip(".")
                     })
 
-        if not tracks and not allow_empty:
-            return False
+        return tracks
+
+    def apply_library(self, tracks):
+        atomic_write_json(LIBRARY_CACHE_FILE, tracks)
         self.library = tracks
         self.library_by_id = {t["request_id"]: t for t in tracks}
-        self.save_cache()
-        return True
 
     def scan_jingles(self):
+        self.jingles = self.read_jingles()
+        try:
+            atomic_write_json(JINGLES_CACHE_FILE, self.jingles)
+        except OSError:
+            logging.exception("Failed to save jingle cache")
+
+    async def rescan_jingles(self):
+        async with self.scan_lock:
+            self.jingles = await asyncio.to_thread(self.read_jingles)
+            await asyncio.to_thread(atomic_write_json, JINGLES_CACHE_FILE, self.jingles)
+
+    @staticmethod
+    def read_jingles():
         j_list = []
         supported = (".mp3", ".flac", ".m4a", ".ogg", ".wav")
         if JINGLES_DIR.exists():
@@ -1175,11 +1217,7 @@ class RadioController:
                         "size_mb": round(p.stat().st_size / (1024 * 1024), 2),
                         "format": p.suffix.upper().lstrip(".")
                     })
-        self.jingles = j_list
-        try:
-            atomic_write_json(JINGLES_CACHE_FILE, self.jingles)
-        except Exception:
-            pass
+        return j_list
 
     def edit_track_tags(self, track_id: str, new_title: str, new_artist: str, new_album: str, new_year: str) -> bool:
         item = self.library_by_id.get(track_id)
@@ -1226,6 +1264,7 @@ class RadioController:
             item["song"]["album"] = new_album
             item["song"]["text"] = item["text"]
             item["song"]["custom_fields"]["year"] = new_year
+            self.library_revision += 1
 
             self.save_cache()
             return True
@@ -1243,6 +1282,7 @@ class RadioController:
                 p.unlink()
             self.library = [it for it in self.library if it["request_id"] != track_id]
             self.library_by_id.pop(track_id, None)
+            self.library_revision += 1
             self.queue = [it for it in self.queue if it.get("path") != str(p)]
             self.save_cache()
             self.reload_library_in_engine()
@@ -1479,8 +1519,7 @@ def is_jingle_track(m) =
   string.contains(substring="/Jingles/", m["filename"]) or
   string.contains(substring="/jingles/", m["filename"]) or
   string.contains(substring="/Jingles/", m["initial_uri"]) or
-  string.contains(substring="/jingles/", m["initial_uri"]) or
-  (m["artist"] == "{STATION}" and (m["title"] == "{STATION}" or string.contains(substring="Jingle", m["title"]) or string.contains(substring="jingle", m["title"])))
+  string.contains(substring="/jingles/", m["initial_uri"])
 end
 
 def smart_transition(a, b) =
@@ -1608,8 +1647,8 @@ output.icecast(
 
     async def kick_listener(self, client_id: str) -> bool:
         try:
-            auth = aiohttp.BasicAuth(ICECAST_ADMIN_USER, ICECAST_ADMIN_PASS)
-            async with ClientSession(auth=auth) as session:
+            token = base64.b64encode(f"{ICECAST_ADMIN_USER}:{ICECAST_ADMIN_PASS}".encode()).decode("ascii")
+            async with ClientSession(headers={"Authorization": "Basic " + token}) as session:
                 async with session.get(f"{ICECAST_ADMIN_URL}/killclient?mount=/radio.mp3&id={client_id}", timeout=2.0) as resp:
                     return resp.status == 200
         except Exception:
@@ -1716,7 +1755,7 @@ output.icecast(
     async def poll_status_loop(self):
         while True:
             try:
-                batch = self.send_telnet_batch([
+                batch = await asyncio.to_thread(self.send_telnet_batch, [
                     "request.on_air",
                     "requests.queue",
                     "jingles.queue",
@@ -1744,7 +1783,7 @@ output.icecast(
                 if meta:
                     current_rid = str(meta.get("rid") or current_rid)
                 elif current_rid:
-                    req_meta_raw = self.send_telnet(f"request.metadata {current_rid}", timeout=1.0)
+                    req_meta_raw = await asyncio.to_thread(self.send_telnet, f"request.metadata {current_rid}", timeout=1.0)
                     meta = self.parse_metadata_output(req_meta_raw)
 
                 filename = meta.get("filename") or meta.get("initial_uri") or ""
@@ -1759,11 +1798,9 @@ output.icecast(
                     or meta.get("source") == "jingles"
                     or "/jingles/" in filename.lower()
                     or "/jingles/" in str(meta.get("initial_uri", "")).lower()
-                    or (artist.lower() == STATION.lower() and title.lower() in (STATION.lower(), STATION.lower()+" jingle", STATION.lower()+" id"))
                 )
 
                 now = time.time()
-                remaining = 0.0
                 elapsed = 0.0
 
                 if is_jingle:
@@ -1775,7 +1812,6 @@ output.icecast(
                         current_song = dict(self.last_real_song)
                         duration = self.last_real_song_duration
                         elapsed = duration
-                        remaining = 0
                     else:
                         current_song = {
                             "id": "faerofm_stream",
@@ -1817,7 +1853,6 @@ output.icecast(
                     if podcast and podcast.get("duration"):
                         duration = podcast["duration"]
                     elapsed = min(duration, elapsed)
-                    remaining = duration - elapsed
 
                     current_song = {
                         "id": track_id,
@@ -2026,7 +2061,7 @@ radio = RadioController()
 
 # --- WEB PANEL HANDLERS ---
 STUDIO_ASSETS = {name: (TEMPLATES_DIR / name).read_bytes()
-                 for name in ("studio.css", "panel.css", "panel.js", "trim.js")}
+                 for name in ("studio.css", "panel.css", "panel.js", "trim.js", "tools.js")}
 STUDIO_REVISION = hashlib.sha256(b"".join(STUDIO_ASSETS.values())).hexdigest()[:16]
 
 
@@ -2352,7 +2387,7 @@ async def handle_recent_orders(request):
     log_path = SITE_REQUESTS_LOG
     if log_path.exists():
         try:
-            raw = json.loads(log_path.read_text(encoding="utf-8"))
+            raw = await asyncio.to_thread(lambda: json.loads(log_path.read_text(encoding="utf-8")))
             if isinstance(raw, list):
                 for item in reversed(raw[-50:]):
                     art = item.get("artist", "")
@@ -2426,8 +2461,8 @@ async def handle_skip(request):
     return web.json_response({"success": success})
 
 async def handle_rescan(request):
-    radio.scan_library()
-    radio.reload_library_in_engine()
+    await radio.rescan()
+    await asyncio.to_thread(radio.reload_library_in_engine)
     return web.json_response({"success": True, "count": len(radio.library)})
 
 async def receive_audio_upload(request, directory):
@@ -2467,8 +2502,8 @@ async def receive_audio_upload(request, directory):
                     total += len(chunk)
                     if total > 2 * 1024**3:
                         raise ValueError("Файл слишком большой")
-                    output.write(chunk)
-            probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0",
+                    await asyncio.to_thread(output.write, chunk)
+            probe = await asyncio.to_thread(subprocess.run, ["ffprobe", "-v", "error", "-select_streams", "a:0",
                                     "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(current)],
                                    capture_output=True, text=True, timeout=15)
             if probe.returncode or "audio" not in probe.stdout:
@@ -2485,8 +2520,8 @@ async def receive_audio_upload(request, directory):
 
 async def handle_library_upload(request):
     saved = await receive_audio_upload(request, MUSIC_DIR)
-    radio.scan_library()
-    radio.reload_library_in_engine()
+    await radio.rescan()
+    await asyncio.to_thread(radio.reload_library_in_engine)
     names = [p.name for p in saved]
     return web.json_response({"success": True, "message": "Загружено: " + ", ".join(names), "files": names})
 
@@ -2566,7 +2601,7 @@ async def handle_podcast_upload(request):
         raise ValueError("Загрузите один файл")
     path = saved[0]
     try:
-        audio = MutagenFile(str(path), easy=True) if MutagenFile else None
+        audio = await asyncio.to_thread(MutagenFile, str(path), easy=True) if MutagenFile else None
         def field(name, fallback=""):
             value = audio.get(name, [fallback])[0] if audio else fallback
             return re.sub(r"[\x00-\x1f\x7f\\]", " ", str(value)).strip()[:200] or fallback
@@ -2628,14 +2663,16 @@ async def handle_podcast_cover(request):
         raise web.HTTPNotFound()
     with tempfile.TemporaryDirectory(dir=PODCASTS_DIR) as tmp:
         source, output = Path(tmp) / "input", Path(tmp) / "cover.jpg"
-        source.write_bytes(data)
-        result = subprocess.run(["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-f", "image2",
+        await asyncio.to_thread(source.write_bytes, data)
+        result = await asyncio.to_thread(subprocess.run, ["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-f", "image2",
                                  "-pattern_type", "none", "-i", str(source), "-frames:v", "1",
                                  "-vf", "scale=600:600:force_original_aspect_ratio=decrease",
                                  "-y", str(output)], capture_output=True, timeout=20)
         if result.returncode or not output.exists():
             raise ValueError("Не удалось прочитать изображение")
-        image = output.read_bytes()
+        image = await asyncio.to_thread(output.read_bytes)
+    if podcasts.get(item["id"]) is not item:
+        raise web.HTTPNotFound()
     podcasts.publish_cover(item, SITE_COVERS_DIR, image)
     return web.json_response({"success": True})
 
@@ -2671,8 +2708,8 @@ async def handle_library_delete(request):
     except Exception as e:
         return web.json_response({"success": False, "message": "Не удалось удалить файл: " + str(e)}, status=500)
 
-    radio.scan_library()
-    radio.reload_library_in_engine()
+    await radio.rescan()
+    await asyncio.to_thread(radio.reload_library_in_engine)
     return web.json_response({"success": True, "message": "Удалено: " + title})
 
 
@@ -2718,7 +2755,7 @@ async def handle_sound_config_post(request):
     return web.json_response({"success": True, "message": "Настройки сохранены. Перезапуск эфира…"})
 
 async def handle_jingles_list(request):
-    radio.scan_jingles()
+    await radio.rescan_jingles()
     return web.json_response({
         "jingles": radio.jingles,
         "config": {
@@ -2747,7 +2784,7 @@ async def handle_jingle_play(request):
 
 async def handle_jingle_upload(request):
     saved = await receive_audio_upload(request, JINGLES_DIR)
-    radio.scan_jingles()
+    await radio.rescan_jingles()
     return web.json_response({"success": True, "message": f"Загружено {len(saved)} джинглов", "files": [p.name for p in saved]})
 
 async def handle_jingle_delete(request):
@@ -2915,12 +2952,12 @@ async def handle_media_trim(request):
                 os.chown(temporary, original_stat.st_uid, original_stat.st_gid)
             os.replace(temporary, source)
             try:
-                radio.scan_library()
+                await radio.rescan()
                 for item in radio.queue:
                     if item.get("path") == str(source):
                         item["duration"] = radio.library_by_id.get(request.match_info.get("id"), {}).get("duration", end - start)
                 radio.save_cache()
-                radio.reload_library_in_engine()
+                await asyncio.to_thread(radio.reload_library_in_engine)
             except Exception:
                 logging.exception("Cannot refresh library after editing audio")
                 return web.json_response({"success": True, "filename": source.name,
@@ -3184,12 +3221,13 @@ async def handle_station_ip_stats(request):
         return web.json_response({"error": str(e), "items": []}, status=500)
 
 async def handle_logs(request):
-    log_type = request.match_info.get("type", "liquidsoap")
+    return await asyncio.to_thread(read_logs, request.match_info.get("type", "liquidsoap"))
+
+def read_logs(log_type):
     if log_type == "panel":
         try:
             if CONTAINER:
-                lines = PANEL_LOG.read_text(errors='replace').splitlines()[-80:]
-                return web.json_response({'log': '\n'.join(lines) or 'Лог пуст.'})
+                return web.json_response({'log': studio_tools.tail(PANEL_LOG) or 'Лог пуст.'})
             proc = subprocess.run(["journalctl", "-u", "faerofm-panel", "-n", "80", "--no-pager"], capture_output=True, text=True)
             return web.json_response({"log": proc.stdout or "Лог пуст."})
         except Exception as e:
@@ -3200,12 +3238,7 @@ async def handle_logs(request):
         return web.json_response({"log": f"Файл журнала {log_file} еще не создан."})
 
     try:
-        with open(log_file, "r", errors="replace") as fh:
-            if log_type == "liquidsoap":
-                lines = [line for line in fh if "[server:3]" not in line]
-            else:
-                lines = fh.readlines()
-        text = "".join(lines[-80:])
+        text = studio_tools.tail(log_file, exclude="[server:3]" if log_type == "liquidsoap" else None)
         return web.json_response({"log": text or "Лог пуст."})
     except Exception as e:
         return web.json_response({"log": f"Ошибка чтения лога: {e}"})
@@ -3224,7 +3257,7 @@ async def handle_services_status(request):
                 res[service] = False
         return web.json_response({'services': res, 'success': True})
     for s in services:
-        proc = subprocess.run(["systemctl", "is-active", s], capture_output=True, text=True)
+        proc = await asyncio.to_thread(subprocess.run, ["systemctl", "is-active", s], capture_output=True, text=True, timeout=3)
         res[s] = proc.stdout.strip() == "active"
     return web.json_response({"services": res, "success": True})
 
@@ -3303,7 +3336,9 @@ async def handle_playlist_duplicate_resolve(request):
     try:
         data = await request.json()
 
+        deleted = False
         def delete_duplicate(path_string):
+            nonlocal deleted
             track = next((t for t in radio.library if t.get("path") == path_string), None)
             path = Path(path_string)
             if not track or path.is_symlink() or not path.is_file():
@@ -3311,18 +3346,21 @@ async def handle_playlist_duplicate_resolve(request):
             try:
                 path.resolve().relative_to(MUSIC_DIR.resolve())
             except ValueError:
-                raise ValueError("Недопустимый путь к треку")
+                raise ValueError("Недопустимый путь к треку") from None
             if radio.track_delete_guard(str(path)) is not True:
                 raise ValueError("Трек играет или подготовлен к эфиру; попробуйте позже")
             path.unlink()
+            deleted = True
+            radio.queue = [item for item in radio.queue if item.get("path") != str(path)]
+
+        playlist_sync.resolve_duplicate(data.get("id"), data.get("choice"), delete_duplicate)
+        if deleted:
             try:
-                radio.queue = [item for item in radio.queue if item.get("path") != str(path)]
-                radio.scan_library()
-                radio.reload_library_in_engine()
+                await radio.rescan()
+                await asyncio.to_thread(radio.reload_library_in_engine)
             except Exception:
                 logging.exception("Cannot refresh library after deleting duplicate")
 
-        playlist_sync.resolve_duplicate(data.get("id"), data.get("choice"), delete_duplicate)
         return web.json_response({"success": True})
     except (ValueError, OSError) as exc:
         return web.json_response({"error": str(exc)}, status=400)
@@ -3443,6 +3481,7 @@ def make_app():
     app.router.add_post("/api/playlist-sync/run", handle_playlist_sync_run)
     app.router.add_get("/api/playlist-sync/duplicates", handle_playlist_duplicates)
     app.router.add_get("/api/studio/health", handle_studio_health)
+    studio_tools.install(app, radio, MUSIC_DIR, DATA_DIR)
     app.router.add_post("/api/playlist-sync/duplicates/resolve", handle_playlist_duplicate_resolve)
 
     # DSP & Logs

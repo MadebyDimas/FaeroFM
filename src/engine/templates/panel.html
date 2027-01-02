@@ -271,14 +271,17 @@ Apache License
     </div>
     <button class="tab-btn active" onclick="switchTab('nowplaying')"><svg class="icon" aria-hidden="true"><use href="#icon-sensors"/></svg>Эфир</button>
     <button class="tab-btn" onclick="switchTab('queue')"><svg class="icon" aria-hidden="true"><use href="#icon-queue_music"/></svg>Очередь</button>
+    <button class="tab-btn" onclick="switchTab('transition')"><svg class="icon" aria-hidden="true"><use href="#icon-headphones"/></svg>Переходы</button>
     <button class="tab-btn" onclick="switchTab('orders')"><svg class="icon" aria-hidden="true"><use href="#icon-assignment"/></svg>Заказы</button>
     <button class="tab-btn" onclick="switchTab('library')"><svg class="icon" aria-hidden="true"><use href="#icon-library_music"/></svg>Фонотека</button>
     <button class="tab-btn" onclick="switchTab('downloads')"><svg class="icon" aria-hidden="true"><use href="#icon-cloud_download"/></svg>Автозагрузка</button>
     <button class="tab-btn" onclick="switchTab('duplicates')"><svg class="icon" aria-hidden="true"><use href="#icon-content_copy"/></svg>Дубликаты</button>
     <button class="tab-btn" onclick="switchTab('jingles')"><svg class="icon" aria-hidden="true"><use href="#icon-music_note"/></svg>Джинглы</button>
     <button class="tab-btn" onclick="switchTab('podcasts')"><svg class="icon" aria-hidden="true"><use href="#icon-podcasts"/></svg>Подкасты</button>
+    <button class="tab-btn" onclick="switchTab('calendar')"><svg class="icon" aria-hidden="true"><use href="#icon-schedule"/></svg>Календарь</button>
     <button class="tab-btn" onclick="switchTab('history')"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg>История</button>
     <button class="tab-btn" onclick="switchTab('ipstats')"><svg class="icon" aria-hidden="true"><use href="#icon-bar_chart"/></svg>Статистика</button>
+    <button class="tab-btn" onclick="switchTab('diagnostics')"><svg class="icon" aria-hidden="true"><use href="#icon-cable"/></svg>Диагностика</button>
   </nav>
   <button class="sidebar-backdrop" type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)"></button>
 
@@ -380,6 +383,53 @@ Apache License
       </div>
     </section>
 
+    <section id="tab-transition" class="tab-panel">
+      <form class="md-card tool" id="mix-form">
+        <div class="card-header"><h2 class="card-title">Предпрослушивание перехода</h2>
+          <button class="btn btn-outline" type="button" id="mix-swap">Поменять местами</button>
+        </div>
+        <div class="tool-grid">
+          <label>Конец первого трека<select id="mix-first" required></select></label>
+          <label>Начало второго трека<select id="mix-second" required></select></label>
+          <label>Перекрытие, секунд<input id="mix-seconds" type="number" min="0.1" max="30" step="0.1" placeholder="Автоматически"></label>
+        </div>
+        <p class="card-subtitle">Приблизительное сведение по настройкам станции и меткам Automix, без эфирного компрессора. Очередь и файлы не изменятся.</p>
+        <button class="btn btn-raised" id="mix-build">Подготовить переход</button>
+        <p role="status" id="mix-message"></p>
+        <audio controls hidden id="mix-audio" preload="metadata"></audio>
+      </form>
+    </section>
+    <section id="tab-calendar" class="tab-panel">
+      <div class="md-card tool">
+        <div class="card-header">
+          <h2 class="card-title" id="month-name"></h2>
+          <div class="tool-actions">
+            <button class="btn btn-outline" id="month-prev" aria-label="Предыдущий месяц">‹</button>
+            <button class="btn btn-flat" id="month-today">Сегодня</button>
+            <button class="btn btn-outline" id="month-next" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div id="month-days"></div>
+        <p id="calendar-zone" class="card-subtitle"></p>
+      </div>
+      <div class="md-card tool">
+        <h2 class="card-title" id="day-name"></h2>
+        <div id="day-events"></div>
+        <form id="calendar-form" class="tool-grid">
+          <label>Выпуск подкаста<select id="calendar-episode" required></select></label>
+          <label>Время начала<input type="time" required id="calendar-time" value="12:00"></label>
+          <button class="btn btn-raised" id="calendar-submit">Запланировать</button>
+        </form>
+        <p id="calendar-message" role="status"></p>
+      </div>
+    </section>
+    <section id="tab-diagnostics" class="tab-panel">
+      <div class="md-card tool">
+        <div class="card-header"><h2 class="card-title">Состояние станции</h2><span id="diag-time" role="status"></span></div>
+        <div id="diag-values" class="tool-grid"></div>
+        <p class="card-subtitle">Обновление каждые 5 секунд. Графики показывают последние 5 минут наблюдения. Для CPU 100% соответствует одному ядру.</p>
+      </div>
+    </section>
     <section id="tab-podcasts" class="tab-panel">
       <div class="md-card">
         <div class="podcast-upload">
@@ -739,6 +789,7 @@ Apache License
     <button class="btn btn-flat" type="button" onclick="resumeSession()">Продолжить</button>
     <div role="status"></div>
   </dialog>
+  <script src="/studio/tools.js?v=@@REV@@"></script>
   <script src="/studio/panel.js?v=@@REV@@"></script>
 </body>
 </html>

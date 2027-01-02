@@ -420,12 +420,12 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
             pair = sync.duplicate_list()[0]
             radio = SimpleNamespace(library=[{"path": str(old)}, {"path": str(new)}],
                                     queue=[], track_delete_guard=lambda path: False,
-                                    scan_library=lambda: None, reload_library_in_engine=lambda: None)
+                                    rescan=AsyncMock(), reload_library_in_engine=lambda: None)
             tree = ast.parse((Path(__file__).resolve().parents[1] / "src/engine").joinpath("server.py").read_text(encoding="utf-8"))
             handlers = [n for n in tree.body if isinstance(n, ast.AsyncFunctionDef)
                         and n.name == "handle_playlist_duplicate_resolve"]
             namespace = {"web": web, "playlist_sync": sync, "radio": radio, "Path": Path,
-                         "MUSIC_DIR": music, "os": os, "uuid": uuid, "logging": logging}
+                         "MUSIC_DIR": music, "os": os, "uuid": uuid, "logging": logging, "asyncio": asyncio}
             exec(compile(ast.Module(body=handlers, type_ignores=[]), "server.py", "exec"), namespace)
             app = web.Application()
             app.router.add_post("/resolve", namespace["handle_playlist_duplicate_resolve"])
@@ -438,6 +438,7 @@ class PlaylistApiTests(unittest.IsolatedAsyncioTestCase):
                 response = await client.post("/resolve", json={"id": pair["id"], "choice": "downloaded"})
                 self.assertEqual(response.status, 200)
                 self.assertFalse(new.exists())
+                radio.rescan.assert_awaited_once()
                 self.assertEqual(old.read_bytes(), b"old")
                 self.assertFalse((root / ".faerofm-duplicate-trash").exists())
                 self.assertEqual(sync.state["processed"]["AAAAAAAAAAA"], "removed_by_user")

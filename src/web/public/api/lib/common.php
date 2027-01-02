@@ -22,22 +22,22 @@ function fm_json_read($file) {
 }
 
 function fm_json_write($file, $data) {
-    $fp = @fopen($file, 'cb');
-    if (!$fp) return false;
     $json = json_encode($data, JSON_UNESCAPED_UNICODE);
-    if ($json === false) {
-        flock($fp, LOCK_UN);
+    if ($json === false) return false;
+    // Same directory: readers always see a complete old or new snapshot.
+    $tmp = dirname($file).'/.fm-'.bin2hex(random_bytes(12));
+    $fp = @fopen($tmp, 'xb');
+    if (!$fp) return false;
+    try {
+        if (fwrite($fp, $json) !== strlen($json) || !fflush($fp)) return false;
         fclose($fp);
-        return false;
+        if (!rename($tmp, $file)) return false;
+        $tmp = null;
+        return true;
+    } finally {
+        if (is_resource($fp)) fclose($fp);
+        if ($tmp !== null) @unlink($tmp);
     }
-    flock($fp, LOCK_EX);
-    ftruncate($fp, 0);
-    rewind($fp);
-    $written = fwrite($fp, $json);
-    fflush($fp);
-    flock($fp, LOCK_UN);
-    fclose($fp);
-    return $written !== false;
 }
 
 // Атомарно добавляет заявку в общий лог (с блокировкой и лимитом размера).
@@ -46,8 +46,7 @@ function fm_append_request_log($entry, $maxEntries = 5000, $ttl = 2592000) {
     $logFile = dirname(__DIR__, 2) . '/cache/requests_log.json';
     $lockFile = dirname(__DIR__, 2) . '/cache/requests_log.lock';
     $lock = @fopen($lockFile, 'cb');
-    if (!$lock) return false;
-    flock($lock, LOCK_EX);
+    if (!$lock || !flock($lock, LOCK_EX)) return false;
     $log = fm_json_read($logFile);
     $now = time();
     $filtered = [];
@@ -60,10 +59,10 @@ function fm_append_request_log($entry, $maxEntries = 5000, $ttl = 2592000) {
     if (count($filtered) > $maxEntries) {
         $filtered = array_slice($filtered, -$maxEntries);
     }
-    fm_json_write($logFile, $filtered);
+    $ok = fm_json_write($logFile, $filtered);
     flock($lock, LOCK_UN);
     fclose($lock);
-    return true;
+    return $ok;
 }
 
 function escape_liquidsoap_tag($val) {

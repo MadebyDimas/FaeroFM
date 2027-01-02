@@ -54,7 +54,7 @@ function get_all_requestable_tracks($forceRefresh = false) {
                 ];
             }
 
-            @file_put_contents($cacheFile, json_encode($allTracks, JSON_UNESCAPED_UNICODE));
+            fm_json_write($cacheFile, $allTracks);
             return $allTracks;
         }
     }
@@ -270,8 +270,7 @@ function submit_checked_request($requestId, $clientIp = '') {
     $requestId = trim((string)$requestId);
     if ($requestId === '') return ['success' => false, 'message' => 'Не указан идентификатор трека.'];
     $lock = @fopen(dirname(__DIR__, 2) . '/cache/request_submit.lock', 'cb');
-    if (!$lock) return ['success' => false, 'message' => 'Не удалось обработать заказ. Попробуйте позже.'];
-    flock($lock, LOCK_EX);
+    if (!$lock || !flock($lock, LOCK_EX)) return ['success' => false, 'message' => 'Не удалось обработать заказ. Попробуйте позже.'];
     try {
         $eligibility = check_request_eligibility($requestId, $clientIp);
         if (!$eligibility['can_request']) {
@@ -289,11 +288,12 @@ function submit_checked_request($requestId, $clientIp = '') {
         if (!push_immediate_request($requestId, $clientIp)) {
             return ['success' => false, 'message' => 'Не удалось добавить трек в очередь вещания. Попробуйте еще раз.'];
         }
-        fm_append_request_log([
+        $logged = fm_append_request_log([
             'ip' => $clientIp, 'request_id' => $requestId,
             'artist' => $eligibility['track']['artist'] ?? '',
             'title' => $eligibility['track']['title'] ?? '', 'time' => time()
         ]);
+        if (!$logged) error_log('FaeroFM: accepted order could not be saved in the request log');
         return ['success' => true, 'message' => 'Заказ принят. Трек добавлен в очередь.'];
     } finally {
         flock($lock, LOCK_UN);
@@ -432,30 +432,27 @@ function get_upcoming_requests_queue($includeNowPlaying = true) {
     }
 
     if ($includeNowPlaying) {
-        @file_put_contents($cacheFile, json_encode($items, JSON_UNESCAPED_UNICODE));
+        fm_json_write($cacheFile, $items);
     }
     return $items;
 }
 
+// A pending snapshot is authoritative if a worker stopped between the two
+// renames. Keep the existing JSON files compatible with older installations.
+function fm_rating_data($name) {
+    $dir = dirname(__DIR__, 2) . '/cache/';
+    $pending = fm_json_read($dir . '.ratings-pending.json');
+    return $pending[$name] ?? fm_json_read($dir . $name . '.json');
+}
+
 function get_all_ratings() {
-    $ratingsFile = dirname(__DIR__, 2) . '/cache/ratings.json';
-    if (file_exists($ratingsFile)) {
-        $data = @json_decode(@file_get_contents($ratingsFile), true);
-        if (is_array($data)) return $data;
-    }
-    return [];
+    return fm_rating_data('ratings');
 }
 
 function get_user_votes($clientIp = '') {
     if (empty($clientIp)) $clientIp = get_client_ip();
-    $votesFile = dirname(__DIR__, 2) . '/cache/ratings_votes.json';
-    if (file_exists($votesFile)) {
-        $allVotes = @json_decode(@file_get_contents($votesFile), true);
-        if (is_array($allVotes) && isset($allVotes[$clientIp]) && is_array($allVotes[$clientIp])) {
-            return $allVotes[$clientIp];
-        }
-    }
-    return [];
+    $allVotes = fm_rating_data('ratings_votes');
+    return is_array($allVotes[$clientIp] ?? null) ? $allVotes[$clientIp] : [];
 }
 
 function rate_track($requestId, $rating, $clientIp = '') {
@@ -474,11 +471,10 @@ function rate_track($requestId, $rating, $clientIp = '') {
     $lockFile = dirname(__DIR__, 2) . '/cache/ratings.lock';
 
     $lock = @fopen($lockFile, 'cb');
-    if (!$lock) return ['success' => false, 'message' => 'Не удалось получить блокировку.'];
-    flock($lock, LOCK_EX);
+    if (!$lock || !flock($lock, LOCK_EX)) return ['success' => false, 'message' => 'Не удалось получить блокировку.'];
 
-    $ratings = fm_json_read($ratingsFile);
-    $allVotes = fm_json_read($votesFile);
+    $ratings = fm_rating_data('ratings');
+    $allVotes = fm_rating_data('ratings_votes');
 
     $userVotes = isset($allVotes[$clientIp]) && is_array($allVotes[$clientIp]) ? $allVotes[$clientIp] : [];
     $prevVote = isset($userVotes[$requestId]) ? (int)$userVotes[$requestId] : null;
@@ -505,10 +501,18 @@ function rate_track($requestId, $rating, $clientIp = '') {
     $ratings[$requestId] = $trackRating;
     $allVotes[$clientIp][$requestId] = $rating;
 
-    fm_json_write($ratingsFile, $ratings);
-    fm_json_write($votesFile, $allVotes);
+    $pending = dirname($ratingsFile).'/.ratings-pending.json';
+    $saved = fm_json_write($pending, ['ratings'=>$ratings, 'ratings_votes'=>$allVotes]);
+    if ($saved) {
+        if (fm_json_write($votesFile, $allVotes) && fm_json_write($ratingsFile, $ratings)) {
+            unlink($pending);
+        } else {
+            error_log('FaeroFM: ratings saved in pending snapshot; retrying on next vote');
+        }
+    }
 
     flock($lock, LOCK_UN); fclose($lock);
+    if (!$saved) return ['success' => false, 'message' => 'Не удалось сохранить оценку.'];
 
     return [
         'success' => true,

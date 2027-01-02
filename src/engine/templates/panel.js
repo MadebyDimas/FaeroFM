@@ -161,7 +161,7 @@
     function switchTab(tabId) {
       const targetPanel = document.getElementById('tab-' + tabId);
       if (!targetPanel?.classList.contains('tab-panel')) return;
-      document.querySelectorAll('studio-player audio').forEach(audio => audio.pause());
+      document.querySelectorAll('studio-player audio, #mix-audio').forEach(audio => audio.pause());
       toggleMenu(false);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const selected = btn.getAttribute('onclick') === `switchTab('${tabId}')`;
@@ -195,7 +195,7 @@
       const loaders = {
         queue: loadQueue, orders: loadOrders, podcasts: loadPodcasts, library: loadLibrary,
         downloads: loadPlaylistSync, duplicates: loadDuplicates, jingles: loadJingles,
-        history: loadHistory, ipstats: loadIpStats
+        history: loadHistory, ipstats: loadIpStats, ...studioTools
       };
       if (loaders[tabId]) return loaders[tabId]();
     }
@@ -1515,6 +1515,10 @@
       setInterval(() => { if (!document.hidden && !sessionDialog.open) task(); }, delay);
     }
     pollWhenActive(updateStudioHealth, 30000);
+    pollWhenActive(() => {
+      if (document.querySelector('#tab-diagnostics.active')) studioTools.diagnostics();
+      if (document.querySelector('#tab-calendar.active')) studioTools.calendar(true);
+    }, 5000);
     pollWhenActive(() => {
       if (document.querySelector('#tab-podcasts.active')) loadPodcasts(true);
     }, 5000);

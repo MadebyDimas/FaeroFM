@@ -1,3 +1,4 @@
+import asyncio
 import json
 import ast
 import hashlib
@@ -49,6 +50,16 @@ class PodcastTests(unittest.TestCase):
         self.store.schedule(self.episode["id"], 3000, now=2100)
         self.store.cancel(self.episode["id"])
         self.assertEqual(self.episode["status"], "played")
+
+    def test_calendar_prevents_overlap_but_accepts_adjacent_slots(self):
+        other = self.store.add(self.root / "next.mp3", {"title": "Next", "duration": 120})
+        self.store.schedule(self.episode["id"], 2000, now=1000)
+        for at in (1881, 2000, 5599):
+            with self.assertRaisesRegex(ValueError, "запланирован"):
+                self.store.schedule(other["id"], at, now=1000)
+        self.store.schedule(other["id"], 5600, now=1000)
+        self.store.schedule(other["id"], 1880, now=1000)
+        self.assertEqual(other["scheduled_at"], 1880)
 
     def test_immediate_play_is_not_submitted_twice(self):
         controller = Mock(current_on_air_path="song")
@@ -126,7 +137,7 @@ class PodcastApiTests(unittest.IsolatedAsyncioTestCase):
                          "PODCASTS_DIR": root / "media",
                          "SITE_COVERS_DIR": root / "covers", "MutagenFile": MutagenFile,
                          "Path": Path, "re": re, "uuid": uuid, "subprocess": subprocess,
-                         "tempfile": tempfile, "hashlib": hashlib}
+                         "tempfile": tempfile, "hashlib": hashlib, "asyncio": asyncio}
             exec(compile(ast.Module(body=nodes, type_ignores=[]), "server.py", "exec"), namespace)
             app = web.Application(client_max_size=10 * 1024 * 1024)
             app.router.add_post("/upload", namespace["handle_podcast_upload"])

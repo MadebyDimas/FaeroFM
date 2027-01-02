@@ -1,3 +1,22 @@
+    .tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:16px; align-items:end; }
+    #diag-values { align-items:stretch; }
+    .tool-grid label { min-width:0; color:var(--muted); }
+    .tool-grid select,.tool-grid input { display:block; width:100%; min-width:0; height:42px; margin-top:6px; padding:0 10px; font:inherit; }
+    .tool-actions,.day-event { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .day-event { margin:12px 0; padding-bottom:10px; border-bottom:1px solid var(--line); }
+    .day-event strong { flex:1 1 140px; overflow-wrap:anywhere; }
+    #calendar-form,#mix-build,#mix-audio,.tool p[role=status]:not(:empty) { margin-top:16px; }
+    #mix-audio { width:100%; }
+    #month-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; color:var(--muted); }
+    #month-days button { background:var(--input); border:1px solid var(--line); font:inherit; min-height:54px; cursor:pointer; color:var(--text); }
+    #month-days button[aria-pressed=true] { background:#493813; border-color:var(--accent); }
+    #month-days button[aria-current=date] { color:var(--accent); font-weight:bold; }
+    #month-days small { display:block; color:var(--positive); }
+    #diag-values article { background:var(--input); padding:14px; min-height:96px; color:var(--muted); }
+    #diag-values strong { display:block; font-size:20px; font-weight:500; color:var(--text); }
+    #diag-values svg { display:block; width:100%; height:38px; margin-top:8px; }
+    #diag-values [data-ok=true] strong { color:var(--positive); }
+    #diag-values [data-ok=false] strong { color:var(--danger); }
     .icon {
       width:18px;
       height:18px;

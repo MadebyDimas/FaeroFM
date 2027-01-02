@@ -22,6 +22,9 @@ config.json
 /src/engine/venv/
 venv/
 .venv/
+.coverage
+.coverage.*
+htmlcov/
 site/cache/
 site/forclient/
 site/playlist.m3u

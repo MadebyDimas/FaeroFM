@@ -197,6 +197,13 @@ class Podcasts:
         timestamp = float(timestamp)
         if not now + 10 <= timestamp <= now + 3 * 366 * 86400:
             raise ValueError("Выберите дату и время в будущем")
+        end = timestamp + max(1, item["duration"])
+        for other in self.items:
+            if other is item or other["status"] != "scheduled":
+                continue
+            start = other["scheduled_at"]
+            if start < end and timestamp < start + max(1, other["duration"]):
+                raise ValueError("В это время уже запланирован выпуск: " + other["title"])
         if item["status"] == "played" and not item.get("played_at"):
             item["played_at"] = item.get("scheduled_at")
         item.update(status="scheduled", scheduled_at=timestamp)

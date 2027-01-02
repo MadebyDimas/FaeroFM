@@ -4,8 +4,7 @@ def is_jingle_track(m) =
   string.contains(substring="/Jingles/", m["filename"]) or
   string.contains(substring="/jingles/", m["filename"]) or
   string.contains(substring="/Jingles/", m["initial_uri"]) or
-  string.contains(substring="/jingles/", m["initial_uri"]) or
-  (m["artist"] == "FaeroFM" and (m["title"] == "FaeroFM" or string.contains(substring="Jingle", m["title"]) or string.contains(substring="jingle", m["title"])))
+  string.contains(substring="/jingles/", m["initial_uri"])
 end
 
 def smart_transition(a, b) =

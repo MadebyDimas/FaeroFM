@@ -27,7 +27,7 @@ class WavTagsTests(unittest.TestCase):
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                             "sine=frequency=440:duration=1", str(path)], check=True)
             item = {"path": str(path), "song": {"custom_fields": {}}}
-            radio = SimpleNamespace(library_by_id={"id": item}, save_cache=lambda: None)
+            radio = SimpleNamespace(library_by_id={"id": item}, library_revision=0, save_cache=lambda: None)
             self.assertTrue(namespace["edit_track_tags"](radio, "id", "Title",
                                                            "Artist", "Album", "2020"))
             reopened = MutagenFile(str(path))

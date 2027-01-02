@@ -114,12 +114,12 @@ if ($action === 'art') {
                 $itunes = fetch_itunes_fallback($artist, $title);
                 if (!empty($itunes['cover_url']) && download_image_to_file($itunes['cover_url'], $localFile)) {
                     $downloaded = true;
-                    @file_put_contents($metaFile, json_encode([
+                    fm_json_write($metaFile, [
                         'cover' => '/cache/covers/' . $hash . '.jpg',
                         'album' => $itunes['album'] ?? '',
                         'source' => 'itunes',
                         'cached_at' => time()
-                    ], JSON_UNESCAPED_UNICODE));
+                    ]);
                 }
             }
 

@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
-from types import SimpleNamespace
 import unittest
 import urllib.parse
 
@@ -18,7 +17,7 @@ class LibraryScanTests(unittest.TestCase):
         controller = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                           and node.name == "RadioController")
         methods = [node for node in controller.body if isinstance(node, ast.FunctionDef)
-                   and node.name in ("scan_library", "scan_jingles")]
+                   and node.name in ("read_library", "read_jingles")]
         self.assertEqual(len(methods), 2)
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -36,8 +35,5 @@ class LibraryScanTests(unittest.TestCase):
                      "JINGLES_CACHE_FILE": root / "jingles.json",
                      "atomic_write_json": lambda *args: None}
             exec(compile(ast.Module(body=methods, type_ignores=[]), "server.py", "exec"), scope)
-            radio = SimpleNamespace(save_cache=lambda: None)
-            self.assertTrue(scope["scan_library"](radio))
-            scope["scan_jingles"](radio)
-            self.assertEqual(radio.library[0]["duration"], 3)
-            self.assertEqual(radio.jingles[0]["duration"], 3)
+            self.assertEqual(scope["read_library"]()[0]["duration"], 3)
+            self.assertEqual(scope["read_jingles"]()[0]["duration"], 3)

@@ -107,6 +107,19 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
+    // Serialize the fallback read/modify/write, never the network request.
+    $cacheDir = dirname(__DIR__, 2).'/cache/tracks';
+    if (!is_dir($cacheDir)) @mkdir($cacheDir, 0775, true);
+    $lock = @fopen($cacheDir.'/history.lock', 'cb');
+    if (!$lock || !flock($lock, LOCK_EX)) return [];
+    try {
+        return fm_merge_history($currentArtist, $currentTitle, $httpCode, $res);
+    } finally {
+        fclose($lock);
+    }
+}
+
+function fm_merge_history($currentArtist, $currentTitle, $httpCode, $res) {
     if ($httpCode === 200 && !empty($res)) {
         $json = @json_decode($res, true);
         if (!empty($json['song_history']) && is_array($json['song_history'])) {
@@ -119,7 +132,7 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
                 if (!empty($sh['song']['title'])) {
                     $sArtist = trim($sh['song']['artist'] ?? '');
                     $sTitle = trim($sh['song']['title'] ?? '');
-                    if ($sArtist === FM_NAME && ($sTitle === FM_NAME || $sTitle === 'Прямой Эфир' || stripos($sTitle, 'jingle') !== false)) {
+                    if ($sArtist === FM_NAME && ($sTitle === FM_NAME || $sTitle === 'Прямой Эфир')) {
                         continue;
                     }
                     $trackStr = stripslashes(!empty($sArtist) ? $sArtist . ' — ' . $sTitle : $sTitle);
@@ -141,9 +154,7 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
                     'current' => $currentTrackStr ?: ($json['now_playing']['song']['text'] ?? ''),
                     'history' => array_slice($azHistory, 0, 3)
                 ];
-                $cacheDir = dirname(__DIR__, 2) . '/cache/tracks';
-                if (!is_dir($cacheDir)) @mkdir($cacheDir, 0777, true);
-                @file_put_contents($historyFile, json_encode($data, JSON_UNESCAPED_UNICODE));
+                fm_json_write($historyFile, $data);
 
                 return array_slice($azHistory, 0, 3);
             }
@@ -200,19 +211,15 @@ function get_track_history($currentArtist = '', $currentTitle = '') {
                 $data['history'] = array_slice($newHistory, 0, 3);
                 $data['current'] = $currentTrackStr;
 
-                $cacheDir = dirname(__DIR__, 2) . '/cache/tracks';
-                if (!is_dir($cacheDir)) @mkdir($cacheDir, 0777, true);
-                @file_put_contents($historyFile, json_encode($data, JSON_UNESCAPED_UNICODE));
+                fm_json_write($historyFile, $data);
             } elseif ($normCurrent === $normSavedCurrent && $data['current'] !== $currentTrackStr) {
                 // If it is the same track but just updated string formatting, don't trigger history change
                 $data['current'] = $currentTrackStr;
-                @file_put_contents($historyFile, json_encode($data, JSON_UNESCAPED_UNICODE));
+                fm_json_write($historyFile, $data);
             }
         } else {
             $data['current'] = $currentTrackStr;
-            $cacheDir = dirname(__DIR__, 2) . '/cache/tracks';
-            if (!is_dir($cacheDir)) @mkdir($cacheDir, 0777, true);
-            @file_put_contents($historyFile, json_encode($data, JSON_UNESCAPED_UNICODE));
+            fm_json_write($historyFile, $data);
         }
     }
 
@@ -293,9 +300,7 @@ function get_fm_status() {
     $isJingleOrStation = ($artist === FM_NAME && (
         $title === FM_NAME ||
         $title === 'Прямой Эфир' || 
-        $title === 'Загрузка эфира...' || 
-        stripos($title, 'jingle') !== false || 
-        stripos($rawTitle, 'jingle') !== false
+        $title === 'Загрузка эфира...'
     ));
 
     if (empty($rawTitle) || $isJingleOrStation) {
@@ -376,12 +381,12 @@ function get_fm_status() {
         }
 
         // 4. Save metadata cache to server disk
-        @file_put_contents($coverMetaFile, json_encode([
+        fm_json_write($coverMetaFile, [
             'cover' => $coverAsset,
             'album' => $album,
             'source' => $coverSource,
             'cached_at' => time()
-        ], JSON_UNESCAPED_UNICODE));
+        ]);
     }
 
     $history = get_track_history($artist, $title);
@@ -408,8 +413,7 @@ function get_fm_status() {
     $cacheData = $response;
     $cacheData['_full_artist'] = $artist;
     $cacheData['has_voted'] = false;
-    $jsonOutput = json_encode($cacheData, JSON_UNESCAPED_UNICODE);
-    @file_put_contents($cacheFile, $jsonOutput);
+    fm_json_write($cacheFile, $cacheData);
 
     return $response;
 }
