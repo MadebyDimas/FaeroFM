@@ -14,6 +14,15 @@ function extract(start, end) {
 }
 
 async function main() {
+  const podcast = vm.createContext({});
+  vm.runInContext(extract('    function podcastAirTime(', '    let podcastRequestId'), podcast);
+  const time = new Date(2026, 11, 31, 19, 5).getTime() / 1000;
+  const episode = {status:'played', scheduled_at:time, played_at:time + 120};
+  assert.strictEqual(podcast.podcastAirTime(episode, false), '31.12.2026, 19:07');
+  assert.strictEqual(podcast.podcastAirTime({...episode, live:true}, false), '');
+  assert.strictEqual(podcast.podcastAirTime({...episode, status:'scheduled'}, true), '31.12.2026, 19:05');
+  assert.strictEqual(podcast.podcastAirTime({...episode, played_at:null}, false), 'по плану 31.12.2026, 19:05');
+  assert.strictEqual(podcast.podcastAirTime({status:'played'}, false), '');
   const artistCtx = vm.createContext({});
   vm.runInContext(extract('    function primaryArtist(value)', '    async function updateSiteAlbum(data)'), artistCtx);
   assert.strictEqual(artistCtx.primaryArtist('ТНМК, Олег Михайлюта'), 'ТНМК');

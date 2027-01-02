@@ -408,6 +408,18 @@
       } finally { button.disabled = false; }
     }
 
+    function podcastAirTime(item, upcoming) {
+      const played = item.status === 'played';
+      if (item.live || (!played && !upcoming)) return '';
+      const timestamp = played ? item.played_at || item.scheduled_at : item.scheduled_at;
+      const date = new Date(timestamp * 1000);
+      if (!timestamp || !Number.isFinite(date.getTime())) return '';
+      const when = date.toLocaleString('ru-RU', {
+        day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
+      });
+      return played && !item.played_at ? 'по плану ' + when : when;
+    }
+
     let podcastRequestId = 0;
     async function loadPodcasts(background = false) {
       const requestId = ++podcastRequestId;
@@ -427,9 +439,7 @@
         const cards = data.items.map(item => {
           const id = escapeHtml(item.id);
           const upcoming = item.status === 'scheduled' && item.scheduled_at * 1000 > Date.now();
-          const when = upcoming ? new Date(item.scheduled_at * 1000).toLocaleString('ru-RU', {
-            day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
-          }) : '';
+          const when = podcastAirTime(item, upcoming);
           const status = item.live ? 'Сейчас в эфире' : item.status === 'scheduled' && !upcoming ? 'Ожидает начала' : statuses[item.status] || item.status;
           const editable = !item.live && ['draft','scheduled','played','missed'].includes(item.status);
           const info = [item.album, item.season && 'Сезон ' + item.season, item.episode && 'Выпуск ' + item.episode,
