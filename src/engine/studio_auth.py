@@ -32,11 +32,10 @@ def install(app, name, password, user='admin', *, site_dir=Path('/var/www/fm.fae
     if logo.is_file():
         assets['logo'] = logo
         brand = f'<img src="/login?asset=logo" alt="{brand}">'
-    template = ((templates / 'login.html').read_text(encoding='utf-8')
-                .replace('@@STYLES@@', (templates / 'studio.css').read_text(encoding='utf-8'))
-                .replace('@@NAME@@', html.escape(name)).replace('@@BRAND@@', brand))
-
     def page(error='', status=200, submitted=''):
+        template = ((templates / 'login.html').read_text(encoding='utf-8')
+                    .replace('@@STYLES@@', (templates / 'studio.css').read_text(encoding='utf-8'))
+                    .replace('@@NAME@@', html.escape(name)).replace('@@BRAND@@', brand))
         nonce = secrets.token_urlsafe(24)
         headers = {'Cache-Control': 'no-store', 'Content-Security-Policy':
                    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; "

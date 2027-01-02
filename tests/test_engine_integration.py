@@ -154,6 +154,23 @@ class StationTests(unittest.IsolatedAsyncioTestCase):
         await self.post("media/delete/"+key, {})
         self.assertFalse((self.music / "Uploaded.wav").exists())
 
+    async def test_ui_refresh_without_controller_restart(self):
+        controller = self.server.radio
+        old = self.server.STUDIO_REVISION
+        templates = self.music.parent / "updated"
+        shutil.copytree(ENGINE / "templates", templates)
+        self.server.TEMPLATES_DIR = templates
+        (templates / "tools.js").write_text("// updated")
+        page = await (await self.client.get("/")).text()
+        new = self.server.STUDIO_REVISION
+        self.assertNotEqual(old, new)
+        self.assertIn("/studio/tools.js?v=" + new, page)
+        response = await self.client.get("/studio/tools.js?v=" + new)
+        self.assertEqual(await response.text(), "// updated")
+        self.assertEqual((await self.client.get("/studio/tools.js?v=" + old)).headers["Cache-Control"], "no-store")
+        self.assertIs(controller, self.server.radio)
+        controller.send_telnet.assert_not_called()
+
     async def test_ui_assets_and_validation(self):
         page = await (await self.client.get("/")).text()
         for name in ("diagnostics", "transition", "calendar"):

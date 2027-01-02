@@ -2060,9 +2060,13 @@ podcasts = Podcasts(DATA_DIR / "podcasts.json", PODCASTS_DIR, atomic_write_json)
 radio = RadioController()
 
 # --- WEB PANEL HANDLERS ---
-STUDIO_ASSETS = {name: (TEMPLATES_DIR / name).read_bytes()
-                 for name in ("studio.css", "panel.css", "panel.js", "trim.js", "tools.js")}
-STUDIO_REVISION = hashlib.sha256(b"".join(STUDIO_ASSETS.values())).hexdigest()[:16]
+def studio_assets():
+    assets = {name: (TEMPLATES_DIR / name).read_bytes()
+              for name in ("studio.css", "panel.css", "panel.js", "trim.js", "tools.js")}
+    return assets, hashlib.sha256(b"".join(assets.values())).hexdigest()[:16]
+
+
+STUDIO_ASSETS, STUDIO_REVISION = studio_assets()
 
 
 async def handle_studio_asset(request):
@@ -2087,6 +2091,9 @@ def get_html_panel() -> str:
     return f"<h1>{STATION} Studio</h1>"
 
 async def handle_index(request):
+    # Refresh static files on a new page load without restarting the controller.
+    global STUDIO_ASSETS, STUDIO_REVISION
+    STUDIO_ASSETS, STUDIO_REVISION = await asyncio.to_thread(studio_assets)
     return web.Response(
         text=get_html_panel(),
         content_type="text/html",
